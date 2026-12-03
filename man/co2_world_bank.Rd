@@ -25,9 +25,10 @@ emissions trading systems) with price, coverage, and revenue data.
 }
 \details{
 \strong{Manual download may be required.} Since 2026 the dashboard host
-rejects non-browser HTTP clients (every request returns HTTP 403,
-regardless of user agent), so this function often cannot fetch the
-file for you. When the automatic download fails it reports the
+has answered automated requests from some networks with HTTP 403,
+whatever the user agent, while others still get the file. From a
+blocked network this function cannot fetch the file for you. When
+the automatic download fails it reports the
 direct file URL: download that in a browser and pass the local path
 via \code{path}. The file is republished roughly twice a year, so a
 manual copy stays current for months.

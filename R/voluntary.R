@@ -102,14 +102,20 @@ co2_vrod <- function(sheet = "PROJECTS", refresh = FALSE) {
 #' reading requires an installed Parquet reader; the `arrow`
 #' package is the recommended suggest.
 #'
+#' **Updates are paused.** CarbonPlan has published no snapshot since
+#' 1 June 2026, and says it has paused updating OffsetsDB while it deals
+#' with changes in upstream data access. When the walk back from `date`
+#' finds nothing within `max_lookback` days, the function returns that
+#' last snapshot and warns how old it is. Newer snapshots are picked up
+#' automatically if publication resumes.
+#'
 #' @param kind Character. `"projects"` (default) or `"credits"`.
 #' @param date Optional character. ISO date of the snapshot to fetch.
 #'   The function walks backwards from this date to find a published
 #'   snapshot. Default `Sys.Date()`.
-#' @param max_lookback Integer. How many days to walk back before
-#'   giving up. Default 180, because CarbonPlan's publication cadence
-#'   became irregular during 2026 and the last snapshot seen was
-#'   1 June 2026.
+#' @param max_lookback Integer. How many days to walk back, checking
+#'   every day, before falling back to the last snapshot CarbonPlan
+#'   published (1 June 2026). Default 180.
 #' @param refresh Re-download? Default `FALSE`.
 #'
 #' @return A file path to the downloaded Parquet file. The caller
@@ -134,43 +140,29 @@ co2_offsets_db <- function(kind = c("projects", "credits"),
   kind <- match.arg(kind)
   date <- date %||% format(Sys.Date(), "%Y-%m-%d")
   date <- co2_validate_date(date, "date")
-
-  # Publication went from daily to irregular during 2026, so a coarse
-  # step can jump straight over an isolated snapshot. Probe every day:
-  # when the bucket is healthy this stops within one or two requests,
-  # and the long walk only runs when the source has gone quiet.
-  found_url <- NULL
-  found_date <- NULL
-  for (offset in seq.int(0L, as.integer(max_lookback))) {
-    try_date <- format(as.Date(date) - offset, "%Y-%m-%d")
-    candidate <- sprintf(
-      "https://carbonplan-offsets-db.s3.amazonaws.com/final/%s/%s-augmented.parquet",
-      try_date, kind
-    )
-    # Bare request: these are tiny HEAD probes against S3 and there may
-    # be a lot of them, so skip the shared throttle and retry policy (but
-    # keep the stall timeouts).
-    req <- httr2::req_error(
-      co2_base_request(candidate),
-      is_error = function(resp) FALSE
-    )
-    req <- httr2::req_method(req, "HEAD")
-    resp <- tryCatch(httr2::req_perform(req), error = function(e) NULL)
-    if (!is.null(resp) && httr2::resp_status(resp) == 200L) {
-      found_url <- candidate
-      found_date <- try_date
-      break
-    }
+  if (!is.numeric(max_lookback) || length(max_lookback) != 1L ||
+      is.na(max_lookback) || max_lookback < 0) {
+    cli_abort("{.arg max_lookback} must be a single non-negative number of days.")
   }
-  if (is.null(found_url)) {
+
+  snap <- offsetsdb_snapshot(kind, date, max_lookback)
+  if (is.null(snap)) {
+    last <- .offsetsdb_last_snapshot
     cli_abort(c(
       "No CarbonPlan OffsetsDB snapshot found within {max_lookback} days of {date}.",
-      "i" = "CarbonPlan stopped publishing daily snapshots during 2026.",
+      "i" = "CarbonPlan paused OffsetsDB after its {last} snapshot.",
       "i" = "Try {.code co2_vrod()} for an actively maintained voluntary market dataset."
     ))
   }
+  found_date <- snap$date
+  found_url <- offsetsdb_url(found_date, kind)
   stale_days <- as.integer(as.Date(date) - as.Date(found_date))
-  if (stale_days > 14L) {
+  if (snap$fallback) {
+    cli_warn(c(
+      "!" = "No OffsetsDB snapshot within {max_lookback} days of {date}, so returning the last one CarbonPlan published ({found_date}, {stale_days} days old).",
+      "i" = "CarbonPlan has paused updating OffsetsDB."
+    ))
+  } else if (stale_days > 14L) {
     cli_warn(c(
       "!" = "Newest OffsetsDB snapshot is {stale_days} days old ({found_date}).",
       "i" = "CarbonPlan's publication cadence became irregular in 2026."
@@ -193,6 +185,71 @@ co2_offsets_db <- function(kind = c("projects", "credits"),
     ))
   }
   dest
+}
+
+# CarbonPlan paused OffsetsDB after this snapshot: every later date to
+# 2026-12-03 answered 403 when checked that day. The bucket refuses
+# listing, so a walk that starts more than max_lookback days later cannot
+# reach it on its own.
+.offsetsdb_last_snapshot <- "2026-06-01"
+
+offsetsdb_url <- function(date, kind) {
+  sprintf(
+    "https://carbonplan-offsets-db.s3.amazonaws.com/final/%s/%s-augmented.parquet",
+    date, kind
+  )
+}
+
+# Newest snapshot on or before `date`: checks every day back to
+# `max_lookback` days, newest first, then falls back to the last snapshot
+# CarbonPlan published. Returns list(date, fallback), or NULL when there
+# is none. `exists` maps dates to TRUE or FALSE, NA when the host did not
+# answer; tests pass a fake.
+offsetsdb_snapshot <- function(kind, date, max_lookback,
+                               exists = offsetsdb_exists) {
+  days <- format(as.Date(date) - seq.int(0L, as.integer(max_lookback)),
+                 "%Y-%m-%d")
+  answered <- FALSE
+  # Publication went from daily to irregular before it paused, so a
+  # coarse step could jump over an isolated snapshot: check every day,
+  # thirty at a time in parallel. A healthy bucket answers in the first
+  # round; a quiet one costs a few rounds rather than one request after
+  # another (about half a second each from Europe).
+  for (batch in split(days, ceiling(seq_along(days) / 30L))) {
+    ok <- exists(batch, kind)
+    answered <- answered || any(!is.na(ok))
+    hit <- batch[ok %in% TRUE]
+    if (length(hit) > 0L) return(list(date = hit[1L], fallback = FALSE))
+  }
+  last <- .offsetsdb_last_snapshot
+  if (as.Date(last) < as.Date(days[length(days)])) {
+    ok <- exists(last, kind)
+    answered <- answered || !is.na(ok)
+    if (isTRUE(ok)) return(list(date = last, fallback = TRUE))
+  }
+  if (!answered) {
+    cli_abort(c(
+      "Could not reach the CarbonPlan OffsetsDB bucket.",
+      "i" = "Check the connection and try again."
+    ))
+  }
+  NULL
+}
+
+# Which of `dates` have a published snapshot. Bare HEAD requests: skip the
+# shared throttle and retry policy but keep the stall timeouts. A missing
+# key answers 403 rather than 404, because the bucket refuses listing.
+offsetsdb_exists <- function(dates, kind) {
+  reqs <- lapply(offsetsdb_url(dates, kind), function(u) {
+    req <- httr2::req_error(co2_base_request(u), is_error = function(resp) FALSE)
+    httr2::req_method(req, "HEAD")
+  })
+  resps <- httr2::req_perform_parallel(reqs, on_error = "continue",
+                                       progress = FALSE)
+  vapply(resps, function(r) {
+    if (!inherits(r, "httr2_response")) return(NA)
+    httr2::resp_status(r) == 200L
+  }, logical(1))
 }
 
 #' Climate Action Data Trust (not supported)

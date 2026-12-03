@@ -18,10 +18,9 @@ co2_offsets_db(
 The function walks backwards from this date to find a published
 snapshot. Default \code{Sys.Date()}.}
 
-\item{max_lookback}{Integer. How many days to walk back before
-giving up. Default 180, because CarbonPlan's publication cadence
-became irregular during 2026 and the last snapshot seen was
-1 June 2026.}
+\item{max_lookback}{Integer. How many days to walk back, checking
+every day, before falling back to the last snapshot CarbonPlan
+published (1 June 2026). Default 180.}
 
 \item{refresh}{Re-download? Default \code{FALSE}.}
 }
@@ -40,6 +39,13 @@ The CarbonPlan REST API at \code{offsets-db-api.carbonplan.org} was
 deprecated; this function uses the S3 bucket directly. Parquet
 reading requires an installed Parquet reader; the \code{arrow}
 package is the recommended suggest.
+
+\strong{Updates are paused.} CarbonPlan has published no snapshot since
+1 June 2026, and says it has paused updating OffsetsDB while it deals
+with changes in upstream data access. When the walk back from \code{date}
+finds nothing within \code{max_lookback} days, the function returns that
+last snapshot and warns how old it is. Newer snapshots are picked up
+automatically if publication resumes.
 }
 \examples{
 \donttest{
