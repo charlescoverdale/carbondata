@@ -210,9 +210,10 @@ co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
 #' emissions trading systems) with price, coverage, and revenue data.
 #'
 #' **Manual download may be required.** Since 2026 the dashboard host
-#' rejects non-browser HTTP clients (every request returns HTTP 403,
-#' regardless of user agent), so this function often cannot fetch the
-#' file for you. When the automatic download fails it reports the
+#' has answered automated requests from some networks with HTTP 403,
+#' whatever the user agent, while others still get the file. From a
+#' blocked network this function cannot fetch the file for you. When
+#' the automatic download fails it reports the
 #' direct file URL: download that in a browser and pass the local path
 #' via `path`. The file is republished roughly twice a year, so a
 #' manual copy stays current for months.
@@ -261,7 +262,7 @@ co2_world_bank <- function(path = NULL, sheet = 1L, refresh = FALSE) {
       if (file.exists(dest)) unlink(dest)
       cli_abort(c(
         "The World Bank dashboard host refused the request (HTTP 403).",
-        "i" = "It blocks non-browser clients, so {.pkg carbondata} cannot fetch this file for you.",
+        "i" = "It blocks automated clients from some networks, so {.pkg carbondata} cannot fetch this file from here.",
         "*" = "Download {.url {url}} in a browser, then pass the local path:",
         " " = "{.code co2_world_bank(path = \"~/Downloads/{filename}\")}"
       ))

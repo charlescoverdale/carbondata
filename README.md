@@ -52,7 +52,7 @@ devtools::install_github("charlescoverdale/carbondata")
 | **Berkeley VROD** | Voluntary market aggregator (Verra, Gold Standard, ACR, CAR, ART TREES) |
 | **CarbonPlan OffsetsDB** | Voluntary market aggregator, parquet snapshots |
 
-All sources are free. Two need extra steps: the World Bank dashboard blocks programmatic clients, so `co2_world_bank()` takes a manually downloaded file, and full World Carbon Pricing Database downloads now need a token requested from the publisher (the derived ECP data behind `co2_ecp_prices()` stays open).
+All sources are free. Two need extra steps: the World Bank dashboard blocks automated clients from some networks, where `co2_world_bank()` needs a manually downloaded file, and full World Carbon Pricing Database downloads now need a token requested from the publisher (the derived ECP data behind `co2_ecp_prices()` stays open).
 
 
 ## Quick start
@@ -183,11 +183,11 @@ co2_euets_emissions(country = "DE", year = 2024, scheme = "all")   # both, do no
 
 ## Source availability
 
-Carbon market publishers move files without notice, so this package tracks source health explicitly. As of August 2026:
+Carbon market publishers move files without notice, so this package tracks source health explicitly. As of December 2026:
 
-- **World Bank Carbon Pricing Dashboard**: the host rejects non-browser clients (HTTP 403 regardless of user agent). Download the file in a browser and pass it: `co2_world_bank(path = "~/Downloads/data_08_2025.xlsx")`. The function reports the current URL when the automatic fetch fails.
+- **World Bank Carbon Pricing Dashboard**: the host answers automated requests from some networks with HTTP 403, whatever the user agent, while others (GitHub's servers among them) get the file. Where it is blocked, download the file in a browser and pass it: `co2_world_bank(path = "~/Downloads/data_08_2025.xlsx")`. The function reports the current URL when the automatic fetch fails.
 - **RFF World Carbon Pricing Database**: left GitHub on 30 May 2026. `co2_rff_pricing()` reads the last openly published release, `v2025.0.0`. For newer vintages request a token from the publisher, or use `co2_ecp_prices()`, which stays open and updates with each release.
-- **CarbonPlan OffsetsDB**: daily publishing became irregular during 2026, with the last snapshot seen on 1 June 2026. `co2_offsets_db()` walks back to find the newest available and warns when it is more than a fortnight old.
+- **CarbonPlan OffsetsDB**: CarbonPlan has paused updates, and its last snapshot is dated 1 June 2026. `co2_offsets_db()` checks for anything newer, falls back to that snapshot when it finds none, and warns when what it returns is more than a fortnight old.
 - **Climate Action Data Trust**: no unauthenticated public API. `co2_cad_trust()` errors with guidance on self-hosting or requesting partnership access.
 - **EU ETS installation registry**: DG CLIMA's only bulk registry file is a snapshot dated 28 August 2012. `co2_euets_installations()` warns on every call. For current installation detail, use the identifiers on `co2_euets_emissions()`.
 
