@@ -145,7 +145,7 @@
 </tr>
 </tbody>
 </table>
-<p>All sources are free. Two need extra steps: the World Bank dashboard blocks programmatic clients, so <code><a href="reference/co2_world_bank.html">co2_world_bank()</a></code> takes a manually downloaded file, and full World Carbon Pricing Database downloads now need a token requested from the publisher (the derived ECP data behind <code><a href="reference/co2_ecp_prices.html">co2_ecp_prices()</a></code> stays open).</p>
+<p>All sources are free. Two need extra steps: the World Bank dashboard blocks automated clients from some networks, where <code><a href="reference/co2_world_bank.html">co2_world_bank()</a></code> needs a manually downloaded file, and full World Carbon Pricing Database downloads now need a token requested from the publisher (the derived ECP data behind <code><a href="reference/co2_ecp_prices.html">co2_ecp_prices()</a></code> stays open).</p>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
@@ -387,14 +387,14 @@
 <div class="section level2">
 <h2 id="source-availability">Source availability<a class="anchor" aria-label="anchor" href="#source-availability"></a>
 </h2>
-<p>Carbon market publishers move files without notice, so this package tracks source health explicitly. As of August 2026:</p>
+<p>Carbon market publishers move files without notice, so this package tracks source health explicitly. As of December 2026:</p>
 <ul>
 <li>
-<strong>World Bank Carbon Pricing Dashboard</strong>: the host rejects non-browser clients (HTTP 403 regardless of user agent). Download the file in a browser and pass it: <code>co2_world_bank(path = "~/Downloads/data_08_2025.xlsx")</code>. The function reports the current URL when the automatic fetch fails.</li>
+<strong>World Bank Carbon Pricing Dashboard</strong>: the host answers automated requests from some networks with HTTP 403, whatever the user agent, while others (GitHub’s servers among them) get the file. Where it is blocked, download the file in a browser and pass it: <code>co2_world_bank(path = "~/Downloads/data_08_2025.xlsx")</code>. The function reports the current URL when the automatic fetch fails.</li>
 <li>
 <strong>RFF World Carbon Pricing Database</strong>: left GitHub on 30 May 2026. <code><a href="reference/co2_rff_pricing.html">co2_rff_pricing()</a></code> reads the last openly published release, <code>v2025.0.0</code>. For newer vintages request a token from the publisher, or use <code><a href="reference/co2_ecp_prices.html">co2_ecp_prices()</a></code>, which stays open and updates with each release.</li>
 <li>
-<strong>CarbonPlan OffsetsDB</strong>: daily publishing became irregular during 2026, with the last snapshot seen on 1 June 2026. <code><a href="reference/co2_offsets_db.html">co2_offsets_db()</a></code> walks back to find the newest available and warns when it is more than a fortnight old.</li>
+<strong>CarbonPlan OffsetsDB</strong>: CarbonPlan has paused updates, and its last snapshot is dated 1 June 2026. <code><a href="reference/co2_offsets_db.html">co2_offsets_db()</a></code> checks for anything newer, falls back to that snapshot when it finds none, and warns when what it returns is more than a fortnight old.</li>
 <li>
 <strong>Climate Action Data Trust</strong>: no unauthenticated public API. <code><a href="reference/co2_cad_trust.html">co2_cad_trust()</a></code> errors with guidance on self-hosting or requesting partnership access.</li>
 <li>

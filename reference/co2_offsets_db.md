@@ -30,9 +30,9 @@ co2_offsets_db(
 
 - max_lookback:
 
-  Integer. How many days to walk back before giving up. Default 180,
-  because CarbonPlan's publication cadence became irregular during 2026
-  and the last snapshot seen was 1 June 2026.
+  Integer. How many days to walk back, checking every day, before
+  falling back to the last snapshot CarbonPlan published (1 June 2026).
+  Default 180.
 
 - refresh:
 
@@ -49,6 +49,13 @@ The CarbonPlan REST API at `offsets-db-api.carbonplan.org` was
 deprecated; this function uses the S3 bucket directly. Parquet reading
 requires an installed Parquet reader; the `arrow` package is the
 recommended suggest.
+
+**Updates are paused.** CarbonPlan has published no snapshot since 1
+June 2026, and says it has paused updating OffsetsDB while it deals with
+changes in upstream data access. When the walk back from `date` finds
+nothing within `max_lookback` days, the function returns that last
+snapshot and warns how old it is. Newer snapshots are picked up
+automatically if publication resumes.
 
 ## See also
 
@@ -67,8 +74,9 @@ try({
   df <- arrow::read_parquet(path)
   }
 })
-#> Warning: ! Newest OffsetsDB snapshot is 172 days old (2026-06-01).
-#> ℹ CarbonPlan's publication cadence became irregular in 2026.
+#> Warning: ! No OffsetsDB snapshot within 180 days of 2026-12-03, so returning the last
+#>   one CarbonPlan published (2026-06-01, 185 days old).
+#> ℹ CarbonPlan has paused updating OffsetsDB.
 #> ℹ Downloading OffsetsDB projects snapshot from 2026-06-01...
 options(op)
 # }

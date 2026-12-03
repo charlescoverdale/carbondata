@@ -2,6 +2,21 @@
 
 ## carbondata (development version)
 
+- [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.md)
+  failed on every call from 29 November 2026. CarbonPlan has paused
+  OffsetsDB and published nothing since its 1 June 2026 snapshot, which
+  then fell outside the 180-day walk back. When the walk finds nothing,
+  the function now returns that last snapshot with a warning giving its
+  age. The walk also checks thirty days at a time in parallel, so a full
+  180 days takes about ten seconds rather than a minute and a half, and
+  an unreachable bucket is reported as such rather than as a missing
+  snapshot.
+
+- [`co2_world_bank()`](https://charlescoverdale.github.io/carbondata/reference/co2_world_bank.md)
+  documentation and error message no longer say the dashboard host
+  refuses every automated request: it refuses some networks (HTTP 403)
+  and serves others.
+
 - HTTP requests had no timeout. httr2 sets none by default, so a
   publisher server that accepted the connection and then stopped sending
   hung the R session indefinitely, for any user calling a download or
