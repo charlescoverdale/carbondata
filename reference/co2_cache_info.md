@@ -28,7 +28,7 @@ Other configuration:
 op <- options(carbondata.cache_dir = tempdir())
 co2_cache_info()
 #> $dir
-#> [1] "/tmp/RtmpWm7gvt"
+#> [1] "/tmp/RtmpVZTjZj"
 #> 
 #> $n_files
 #> [1] 2
@@ -41,8 +41,8 @@ co2_cache_info()
 #> 
 #> $files
 #>                                     name size_bytes            modified
-#> 1 bslib-212b6d9daf40e18d5f9f1b3279be9899       4096 2026-12-03 07:40:05
-#> 2                                downlit       4096 2026-12-03 07:40:07
+#> 1 bslib-212b6d9daf40e18d5f9f1b3279be9899       4096 2026-12-05 16:30:49
+#> 2                                downlit       4096 2026-12-05 16:30:52
 #> 
 options(op)
 # }

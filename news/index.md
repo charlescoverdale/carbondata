@@ -1,6 +1,6 @@
 # Changelog
 
-## carbondata (development version)
+## carbondata 0.2.2
 
 - [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.md)
   failed on every call from 29 November 2026. CarbonPlan has paused

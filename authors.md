@@ -11,12 +11,12 @@ Source:
 
 Coverdale C (2026). *carbondata: Access Carbon Market Data from
 Emissions Trading Systems and Voluntary Registries*. R package version
-0.2.1.9000, <https://charlescoverdale.github.io/carbondata/>.
+0.2.2, <https://charlescoverdale.github.io/carbondata/>.
 
     @Manual{,
       title = {carbondata: Access Carbon Market Data from Emissions Trading Systems and Voluntary Registries},
       author = {Charles Coverdale},
       year = {2026},
-      note = {R package version 0.2.1.9000},
+      note = {R package version 0.2.2},
       url = {https://charlescoverdale.github.io/carbondata/},
     }

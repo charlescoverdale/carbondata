@@ -24,7 +24,7 @@ Other configuration:
 # \donttest{
 op <- options(carbondata.cache_dir = tempdir())
 co2_clear_cache()
-#> Removed 4 cached files from /tmp/RtmpWm7gvt.
+#> Removed 4 cached files from /tmp/RtmpVZTjZj.
 options(op)
 # }
 ```
