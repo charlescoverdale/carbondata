@@ -2,7 +2,7 @@
 
 > Unified access to carbon market data from compliance emissions trading systems ('EU ETS', 'UK ETS', 'RGGI', California Cap-and-Trade) and voluntary carbon markets (Verra, Gold Standard, American Ca...
 
-- Version: 0.2.1
+- Version: 0.2.2
 - Install: `install.packages("carbondata")`
 - CRAN: https://CRAN.R-project.org/package=carbondata
 - GitHub: https://github.com/charlescoverdale/carbondata
@@ -515,7 +515,7 @@ co2_offsets_db(
 
 - `kind`: Character. `"projects"` (default) or `"credits"`.
 - `date`: Optional character. ISO date of the snapshot to fetch. The function walks backwards from this date to find a published snapshot. Default `Sys.Date()`.
-- `max_lookback`: Integer. How many days to walk back before giving up. Default 180, because CarbonPlan's publication cadence became irregular during 2026 and the last snapshot seen was 1 June 2026.
+- `max_lookback`: Integer. How many days to walk back, checking every day, before falling back to the last snapshot CarbonPlan published (1 June 2026). Default 180.
 - `refresh`: Re-download? Default `FALSE`.
 
 **Returns**

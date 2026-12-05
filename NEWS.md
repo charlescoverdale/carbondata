@@ -1,4 +1,4 @@
-# carbondata (development version)
+# carbondata 0.2.2
 
 * `co2_offsets_db()` failed on every call from 29 November 2026.
   CarbonPlan has paused OffsetsDB and published nothing since its
