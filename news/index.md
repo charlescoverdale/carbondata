@@ -2,6 +2,8 @@
 
 ## carbondata 0.2.2
 
+CRAN release: 2026-12-05
+
 - [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.md)
   failed on every call from 29 November 2026. CarbonPlan has paused
   OffsetsDB and published nothing since its 1 June 2026 snapshot, which
