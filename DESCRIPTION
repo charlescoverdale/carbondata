@@ -2,7 +2,8 @@ Package: carbondata
 Title: Access Carbon Market Data from Emissions Trading Systems and Voluntary Registries
 Version: 0.2.2
 Authors@R:
-    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"))
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Unified access to carbon market data from compliance
     emissions trading systems ('EU ETS', 'UK ETS', 'RGGI', California
     Cap-and-Trade) and voluntary carbon markets (Verra, Gold Standard,
