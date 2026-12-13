@@ -43,7 +43,10 @@ options(op)
 
 **Climate Action Data Trust (not supported)**
 
-CAD Trust is the Chia-Network "cadt" software designed to be self-hosted. There is no unauthenticated public API. To use CAD Trust data you must either: Self-host a cadt node, or Arrange a private partnership for API access via https://climateactiondata.org/how-to-connect/
+CAD Trust is the Chia-Network "cadt" software designed to be self-hosted. There is no unauthenticated public API. To use CAD Trust data you must either:
+
+- Self-host a cadt node, or
+- Arrange a private partnership for API access via https://climateactiondata.org/how-to-connect/
 
 **Usage**
 
