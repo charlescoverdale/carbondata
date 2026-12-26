@@ -1,7 +1,8 @@
 # Clear the carbondata cache
 
-Deletes all locally cached carbon market data files. The next call to
-any data function will re-download.
+Deletes the data files this package has downloaded. The next call to any
+data function will re-download. Anything else in the cache folder is
+left alone.
 
 ## Usage
 
@@ -22,9 +23,9 @@ Other configuration:
 
 ``` r
 # \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 co2_clear_cache()
-#> Removed 4 cached files from /tmp/RtmpFAVPPL.
+#> Removed 2 cached files from /tmp/RtmpRDqGf6/carbondata.
 options(op)
 # }
 ```

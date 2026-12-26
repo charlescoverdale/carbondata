@@ -36,7 +36,7 @@ On 30 May 2026 the maintainer stopped distributing WCPD through GitHub
 and stripped the data files from the default branch; new releases moved
 to <https://worldcarbonpricing.org> behind an emailed download token.
 This function therefore reads the last openly published snapshot, the
-`v2025.0.0` tag, which remains available and covers 1990 to 2023. For
+`v2025.0.0` tag, which remains available and covers 1989 to 2022. For
 newer vintages, request access on the WCPD site. For the companion
 emissions-weighted carbon price, which is still served openly, see
 [`co2_ecp_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_ecp_prices.md).
@@ -59,11 +59,16 @@ Other aggregators:
 
 ``` r
 # \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   uk <- co2_rff_pricing("United_Kingdom")
 })
 #> ℹ Downloading RFF World Carbon Pricing Database for United_Kingdom...
+#> Error in value[[3L]](cond) : Failed to download
+#> <https://raw.githubusercontent.com/g-dolphin/WorldCarbonPricingDatabase/v2025.0.0/_dataset/data/CO2/national/wcpd_co2_United_Kingdom.csv>.
+#> ✖ HTTP 503 Service Unavailable.
+#> ℹ If the publisher has moved the file, please report at
+#>   https://github.com/charlescoverdale/carbondata/issues.
 options(op)
 # }
 ```

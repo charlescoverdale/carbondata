@@ -1,8 +1,9 @@
-# RGGI cumulative state proceeds by auction
+# RGGI state proceeds by auction
 
-Fetches cumulative auction proceeds time series for one RGGI state,
-indexed by auction number. Derived from the per-state XLSX files on
-rggi.org. Combining all states gives the full RGGI auction time series.
+Fetches allowances sold and proceeds for one RGGI state at each auction
+since 2008, from the per-state XLSX files on rggi.org. The columns are
+the same for every state, so states can be combined with
+[`rbind()`](https://rdrr.io/r/base/cbind.html).
 
 ## Usage
 
@@ -19,11 +20,18 @@ co2_rggi_state_proceeds(state, refresh = FALSE)
 
 - refresh:
 
-  Re-download? Default `FALSE`.
+  Re-download? Default `FALSE`. The cached copy is refreshed
+  automatically when it is more than 30 days old.
 
 ## Value
 
-A data frame.
+A data frame with one row per auction: `auction`, numeric columns for
+allowances sold and proceeds (USD) by control period,
+`Total Allowances Sold`, `Total Auction Proceeds`, and `state`. The
+figures are for that auction alone, not cumulative. A cell is `NA` where
+the state sold nothing for that control period. Virginia and New Jersey
+have a row such as `"Auctions 63-72"` for a run of auctions they took no
+part in.
 
 ## See also
 
@@ -38,11 +46,11 @@ Other compliance markets:
 
 ``` r
 # \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   ny <- co2_rggi_state_proceeds("NY")
 })
-#> ℹ Downloading RGGI NY cumulative proceeds...
+#> ℹ Downloading RGGI NY proceeds...
 options(op)
 # }
 ```

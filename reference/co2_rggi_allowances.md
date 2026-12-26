@@ -18,7 +18,8 @@ co2_rggi_allowances(year = NULL, refresh = FALSE)
 
 - refresh:
 
-  Re-download? Default `FALSE`.
+  Re-download? Default `FALSE`. The cached copy is refreshed
+  automatically when it is more than 30 days old.
 
 ## Value
 
@@ -48,7 +49,7 @@ Other compliance markets:
 
 ``` r
 # \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   a <- co2_rggi_allowances(year = 2026)
 })

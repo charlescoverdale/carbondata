@@ -67,15 +67,15 @@ Other voluntary markets:
 
 ``` r
 # \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   path <- co2_offsets_db("projects")
   if (requireNamespace("arrow", quietly = TRUE)) {
   df <- arrow::read_parquet(path)
   }
 })
-#> Warning: ! No OffsetsDB snapshot within 180 days of 2026-12-15, so returning the last
-#>   one CarbonPlan published (2026-06-01, 197 days old).
+#> Warning: ! No OffsetsDB snapshot within 180 days of 2026-12-26, so returning the last
+#>   one CarbonPlan published (2026-06-01, 208 days old).
 #> ℹ CarbonPlan has paused updating OffsetsDB.
 #> ℹ Downloading OffsetsDB projects snapshot from 2026-06-01...
 options(op)

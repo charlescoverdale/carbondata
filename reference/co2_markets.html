@@ -9,7 +9,7 @@ voluntary) supported by this package, with coverage metadata."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">carbondata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,17 +74,17 @@ or <code>"voluntary"</code>.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8         ecp        Emissions-weighted carbon price (ECP) compliance</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9        vrod Berkeley Voluntary Registry Offsets Database  voluntary</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10 offsets_db                         CarbonPlan OffsetsDB  voluntary</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    coverage_start                          jurisdiction</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            2005                              EU + EEA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            2021                        United Kingdom</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3            2009              US Northeast (11 states)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4            2013                            California</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5            2005                    Global (multi-ETS)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6            1990           Global (carbon taxes + ETS)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7            1990             National (200+ countries)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8            1990 Global (jurisdiction, sector, region)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9            1996       Global (5 voluntary registries)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10           1996                    Global (voluntary)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    coverage_start                    jurisdiction</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1            2008                        EU + EEA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2            2021                  United Kingdom</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3            2008        US Northeast (11 states)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4            2013                      California</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5            2005              Global (multi-ETS)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6            1990     Global (carbon taxes + ETS)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7            1989       National (200+ countries)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8            1989        Global (by jurisdiction)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9            1996 Global (5 voluntary registries)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10           1996              Global (voluntary)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                   function_name</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  co2_euets_emissions, co2_euets_allocations, co2_euets_surrendered, co2_euets_price, co2_euets_installations, co2_euets_files</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                              co2_ukets, co2_ukets_allocations</span>
@@ -96,36 +96,36 @@ or <code>"voluntary"</code>.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                                                                co2_ecp_prices</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                                                                                      co2_vrod</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                                                                               co2_offsets_db</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                   notes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  Largest ETS globally; covers ~10k installations in stationary sectors plus aviation.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      Launched 2021 post-Brexit; covers power and industry; linked carbon price floor.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                            Power sector only across 11 US states; quarterly auctions.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    Multi-sector; linked with Quebec (Western Climate Initiative); quarterly auctions.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5             Curated price series across 20+ ETS; single best cross-market comparator.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      Biannual dashboard. Host blocks programmatic access; may need a manual download.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                      Frozen at the v2025.0.0 release; WCPD left GitHub on 2026-05-30.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  Emissions-weighted carbon prices and coverage; the live successor to WCPD on GitHub.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9             Aggregates Verra, Gold Standard, ACR, CAR, ART TREES. Released bimonthly.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10   S3 parquet snapshots; publication became irregular in 2026 (last seen 2026-06-01).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                     notes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                        Covers ~10k installations in stationary sectors plus aviation, and shipping from 2024. Auction prices from 2017.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                        Launched 2021 post-Brexit; covers power and industry; linked carbon price floor.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                         Power sector only across 11 US states; quarterly auctions since September 2008.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                      Multi-sector; linked with Quebec (Western Climate Initiative); quarterly auctions.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                               Curated price series across 20+ ETS; single best cross-market comparator.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                        Biannual dashboard. Host blocks programmatic access; may need a manual download.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                        Frozen at the v2025.0.0 release; WCPD left GitHub on 2026-05-30.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  Emissions-weighted carbon prices and coverage; the live successor to WCPD on GitHub. Sector files malformed at source (December 2026).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                                                               Aggregates Verra, Gold Standard, ACR, CAR, ART TREES. Released bimonthly.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10                                                     S3 parquet snapshots; publication became irregular in 2026 (last seen 2026-06-01).</span>
 <span class="r-in"><span><span class="fu">co2_markets</span><span class="op">(</span>type <span class="op">=</span> <span class="st">"compliance"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       market                                  name       type coverage_start</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     eu_ets           EU Emissions Trading System compliance           2005</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     eu_ets           EU Emissions Trading System compliance           2008</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2     uk_ets           UK Emissions Trading Scheme compliance           2021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       rggi    Regional Greenhouse Gas Initiative compliance           2009</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       rggi    Regional Greenhouse Gas Initiative compliance           2008</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 california              California Cap-and-Trade compliance           2013</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5       icap         ICAP Allowance Price Explorer compliance           2005</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6 world_bank   World Bank Carbon Pricing Dashboard compliance           1990</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7        rff     RFF World Carbon Pricing Database compliance           1990</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8        ecp Emissions-weighted carbon price (ECP) compliance           1990</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                            jurisdiction</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                              EU + EEA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                        United Kingdom</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3              US Northeast (11 states)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                            California</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                    Global (multi-ETS)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           Global (carbon taxes + ETS)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7             National (200+ countries)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8 Global (jurisdiction, sector, region)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7        rff     RFF World Carbon Pricing Database compliance           1989</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8        ecp Emissions-weighted carbon price (ECP) compliance           1989</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  jurisdiction</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                    EU + EEA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2              United Kingdom</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    US Northeast (11 states)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                  California</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5          Global (multi-ETS)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Global (carbon taxes + ETS)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   National (200+ countries)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8    Global (by jurisdiction)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                  function_name</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 co2_euets_emissions, co2_euets_allocations, co2_euets_surrendered, co2_euets_price, co2_euets_installations, co2_euets_files</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                             co2_ukets, co2_ukets_allocations</span>
@@ -135,15 +135,15 @@ or <code>"voluntary"</code>.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                                                               co2_world_bank</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                                              co2_rff_pricing</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                                                               co2_ecp_prices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                  notes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Largest ETS globally; covers ~10k installations in stationary sectors plus aviation.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     Launched 2021 post-Brexit; covers power and industry; linked carbon price floor.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                           Power sector only across 11 US states; quarterly auctions.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   Multi-sector; linked with Quebec (Western Climate Initiative); quarterly auctions.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5            Curated price series across 20+ ETS; single best cross-market comparator.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     Biannual dashboard. Host blocks programmatic access; may need a manual download.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                     Frozen at the v2025.0.0 release; WCPD left GitHub on 2026-05-30.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8 Emissions-weighted carbon prices and coverage; the live successor to WCPD on GitHub.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                    notes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                       Covers ~10k installations in stationary sectors plus aviation, and shipping from 2024. Auction prices from 2017.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                       Launched 2021 post-Brexit; covers power and industry; linked carbon price floor.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                        Power sector only across 11 US states; quarterly auctions since September 2008.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                     Multi-sector; linked with Quebec (Western Climate Initiative); quarterly auctions.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                              Curated price series across 20+ ETS; single best cross-market comparator.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                       Biannual dashboard. Host blocks programmatic access; may need a manual download.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                       Frozen at the v2025.0.0 release; WCPD left GitHub on 2026-05-30.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 Emissions-weighted carbon prices and coverage; the live successor to WCPD on GitHub. Sector files malformed at source (December 2026).</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

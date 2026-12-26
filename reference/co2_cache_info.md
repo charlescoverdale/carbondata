@@ -1,8 +1,10 @@
 # Inspect the local carbondata cache
 
 Returns information about the local cache: directory, file count, size,
-and list of cached files. Useful for debugging stale results or deciding
-whether to call
+and list of the files this package has downloaded, the same ones
+[`co2_clear_cache()`](https://charlescoverdale.github.io/carbondata/reference/co2_clear_cache.md)
+would delete. Useful for debugging stale results or deciding whether to
+call
 [`co2_clear_cache()`](https://charlescoverdale.github.io/carbondata/reference/co2_clear_cache.md).
 
 ## Usage
@@ -25,24 +27,23 @@ Other configuration:
 
 ``` r
 # \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 co2_cache_info()
 #> $dir
-#> [1] "/tmp/RtmpFAVPPL"
+#> [1] "/tmp/RtmpRDqGf6/carbondata"
 #> 
 #> $n_files
-#> [1] 2
+#> [1] 0
 #> 
 #> $size_bytes
-#> [1] 8192
+#> [1] 0
 #> 
 #> $size_human
-#> [1] "8.0 KB"
+#> [1] "0 B"
 #> 
 #> $files
-#>                                     name size_bytes            modified
-#> 1 bslib-212b6d9daf40e18d5f9f1b3279be9899       4096 2026-12-15 20:00:56
-#> 2                                downlit       4096 2026-12-15 20:00:57
+#> [1] name       size_bytes modified  
+#> <0 rows> (or 0-length row.names)
 #> 
 options(op)
 # }

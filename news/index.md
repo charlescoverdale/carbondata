@@ -1,5 +1,124 @@
 # Changelog
 
+## carbondata (development version)
+
+### Bug fixes
+
+These came from an audit of every exported function against the
+publishers’ own files.
+
+- [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
+  returned US dollar prices labelled with each system’s own currency.
+  **Results change** for every system not priced in dollars: `price` is
+  now in the currency named in `currency`. The EU auction of 11 June
+  2024 was 75.65 “EUR” and is now 70.31, the price EEX published. New
+  columns `price_usd` and `price_eur` hold ICAP’s conversions, so
+  earlier results are now in `price_usd`.
+
+- [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
+  gives `NA`, not 0, as the price of an auction that did not clear.
+  **Results change**: the mean of New Zealand’s auctions from 2023 was
+  USD 6.32 across all 12, and is now NZD 64 across the two that cleared
+  (with `na.rm = TRUE`). Swiss auctions since November 2020 are labelled
+  EUR, the currency they are held in.
+
+- [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
+  no longer counts shipping as power, industry, and aviation. **Results
+  change** from 2024: the default total for 2024 was 1,185.4 Mt and is
+  now 1,095.0 Mt. Shipping (90.4 Mt, before the phase-in share) has its
+  own value, `scheme = "maritime"`. An activity code the package does
+  not know gives a warning and stays out of the totals.
+
+- [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md)
+  and
+  [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
+  return all free allocation, the three parts the EEA counts. **Results
+  change** for 2013 onwards: the 2013 total was 894.8 million and is now
+  1,045.9 million. Free allocation from the new entrants’ reserve and
+  under Article 10c was left out.
+  [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md)
+  has a column for each part.
+
+- Free allocation for 2008 is returned (1,873.6 million). It was missing
+  because that column is spelled differently in the file.
+
+- [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
+  and
+  [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md)
+  with an older `file_year`: **results change**. Files up to 2024 mark
+  an empty cell with -1, which was returned as emissions of -1 tonne and
+  is now `NA`. The 2023 file gives several Cypriot and Maltese
+  installations the same identifier, which multiplied their rows:
+  Cyprus’s 2022 emissions were 51.9 Mt and are now 4.4 Mt.
+
+- [`co2_euets_surrendered()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_surrendered.md):
+  `compliance_status` held a year and now holds the status in words,
+  with the year in a new column `compliance_year`. New columns
+  `activity` and `scheme` tell shipping apart. The 2018 and 2019 files
+  can be read again, the 2012 totals are no longer all `NA`, and the
+  help says which years the totals cover.
+
+- Aircraft operators have their name as `installation_name` in
+  [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
+  and
+  [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md),
+  not a number.
+
+- EU ETS functions accept `EL` for Greece and `UK` for the United
+  Kingdom, and warn when a country, year, or scheme matches nothing.
+
+- [`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md)
+  with only `to` returned nothing. It now starts in 2017, the first year
+  EEX publishes, and earlier dates stop with a clear message.
+
+- `co2_ukets_allocations("aviation")` returned the HTML of a web page
+  and now returns the table. A web page is never cached as data.
+
+- [`co2_ukets()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets.md)
+  returns one row per account and year, as its help said, with numeric
+  emissions. **Results change**: it returned one row per account with a
+  text column for each year. “EXCLUDED” is now in `Emissions note`.
+
+- [`co2_rggi_state_proceeds()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_state_proceeds.md)
+  returns numbers, one row per auction, with the same columns for every
+  state. **Results change**: the state’s “All Auctions” total is no
+  longer a row, so summing New York’s proceeds gives USD 4,021m, not
+  twice that. The first column is called `auction`. The figures are per
+  auction; the help called them cumulative.
+
+- [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.md)
+  names its year columns for what they count, such as `retired_2024`.
+  They were `2024...83` and the like, with nothing to tell four blocks
+  apart.
+
+- [`co2_ecp_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_ecp_prices.md)
+  stops with an explanation when the publisher’s sector file has all
+  countries run together, as it has at the moment. The message for the
+  missing regional file no longer fails itself.
+
+- [`co2_clear_cache()`](https://charlescoverdale.github.io/carbondata/reference/co2_clear_cache.md)
+  deletes only the files this package downloaded. It deleted everything
+  in the cache folder, including your own files if the folder was one
+  you use.
+  [`co2_cache_info()`](https://charlescoverdale.github.io/carbondata/reference/co2_cache_info.md)
+  counts the same files.
+
+- Files that publishers replace under the same name (DG CLIMA, UK ETS,
+  RGGI, California) are downloaded again after 30 days. They were kept
+  for ever. If the download fails, the old copy is used and a warning
+  gives its age.
+
+- A failed refresh no longer deletes the cached copy, and offline errors
+  say that there was no connection rather than blaming the country, the
+  report, or the publisher.
+
+- [`co2_rggi_allowances()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_allowances.md)
+  strips all footnote marks from names, such as “Retired4,5”.
+
+- Help and README: corrected what each source covers and the README’s EU
+  ETS total for 2024 (1.10 billion tonnes, not 1.19). The World Carbon
+  Pricing Database is credited to Dolphin and Xiahou (2022).
+
 ## carbondata 0.2.2
 
 CRAN release: 2026-12-05

@@ -15,11 +15,18 @@ co2_ukets(refresh = FALSE)
 
 - refresh:
 
-  Re-download? Default `FALSE`.
+  Re-download? Default `FALSE`. The cached copy is refreshed
+  automatically when it is more than 30 days old.
 
 ## Value
 
-A data frame with one row per account-year.
+A data frame with one row per account-year: the account's details as
+published, `year`, `Recorded emissions` (numeric, tonnes of CO2e),
+`Emissions note` (`"EXCLUDED"` or `"N/A"` where the report has that in
+place of a figure), and `Static surrender status`.
+`Cumulative emissions` and `Cumulative surrenders` are totals for the
+account over all years, so they repeat on each of its rows and should
+not be summed.
 
 ## See also
 
@@ -34,7 +41,7 @@ Other compliance markets:
 
 ``` r
 # \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   uk <- co2_ukets()
 })

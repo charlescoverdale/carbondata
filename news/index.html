@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">carbondata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,33 @@
       <small>Source: <a href="https://github.com/charlescoverdale/carbondata/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="carbondata-development-version">carbondata (development version)<a class="anchor" aria-label="anchor" href="#carbondata-development-version"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<p>These came from an audit of every exported function against the publishers’ own files.</p>
+<ul><li><p><code><a href="../reference/co2_icap_prices.html">co2_icap_prices()</a></code> returned US dollar prices labelled with each system’s own currency. <strong>Results change</strong> for every system not priced in dollars: <code>price</code> is now in the currency named in <code>currency</code>. The EU auction of 11 June 2024 was 75.65 “EUR” and is now 70.31, the price EEX published. New columns <code>price_usd</code> and <code>price_eur</code> hold ICAP’s conversions, so earlier results are now in <code>price_usd</code>.</p></li>
+<li><p><code><a href="../reference/co2_icap_prices.html">co2_icap_prices()</a></code> gives <code>NA</code>, not 0, as the price of an auction that did not clear. <strong>Results change</strong>: the mean of New Zealand’s auctions from 2023 was USD 6.32 across all 12, and is now NZD 64 across the two that cleared (with <code>na.rm = TRUE</code>). Swiss auctions since November 2020 are labelled EUR, the currency they are held in.</p></li>
+<li><p><code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> no longer counts shipping as power, industry, and aviation. <strong>Results change</strong> from 2024: the default total for 2024 was 1,185.4 Mt and is now 1,095.0 Mt. Shipping (90.4 Mt, before the phase-in share) has its own value, <code>scheme = "maritime"</code>. An activity code the package does not know gives a warning and stays out of the totals.</p></li>
+<li><p><code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> and <code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> return all free allocation, the three parts the EEA counts. <strong>Results change</strong> for 2013 onwards: the 2013 total was 894.8 million and is now 1,045.9 million. Free allocation from the new entrants’ reserve and under Article 10c was left out. <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> has a column for each part.</p></li>
+<li><p>Free allocation for 2008 is returned (1,873.6 million). It was missing because that column is spelled differently in the file.</p></li>
+<li><p><code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> and <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> with an older <code>file_year</code>: <strong>results change</strong>. Files up to 2024 mark an empty cell with -1, which was returned as emissions of -1 tonne and is now <code>NA</code>. The 2023 file gives several Cypriot and Maltese installations the same identifier, which multiplied their rows: Cyprus’s 2022 emissions were 51.9 Mt and are now 4.4 Mt.</p></li>
+<li><p><code><a href="../reference/co2_euets_surrendered.html">co2_euets_surrendered()</a></code>: <code>compliance_status</code> held a year and now holds the status in words, with the year in a new column <code>compliance_year</code>. New columns <code>activity</code> and <code>scheme</code> tell shipping apart. The 2018 and 2019 files can be read again, the 2012 totals are no longer all <code>NA</code>, and the help says which years the totals cover.</p></li>
+<li><p>Aircraft operators have their name as <code>installation_name</code> in <code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> and <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code>, not a number.</p></li>
+<li><p>EU ETS functions accept <code>EL</code> for Greece and <code>UK</code> for the United Kingdom, and warn when a country, year, or scheme matches nothing.</p></li>
+<li><p><code><a href="../reference/co2_euets_price.html">co2_euets_price()</a></code> with only <code>to</code> returned nothing. It now starts in 2017, the first year EEX publishes, and earlier dates stop with a clear message.</p></li>
+<li><p><code>co2_ukets_allocations("aviation")</code> returned the HTML of a web page and now returns the table. A web page is never cached as data.</p></li>
+<li><p><code><a href="../reference/co2_ukets.html">co2_ukets()</a></code> returns one row per account and year, as its help said, with numeric emissions. <strong>Results change</strong>: it returned one row per account with a text column for each year. “EXCLUDED” is now in <code>Emissions note</code>.</p></li>
+<li><p><code><a href="../reference/co2_rggi_state_proceeds.html">co2_rggi_state_proceeds()</a></code> returns numbers, one row per auction, with the same columns for every state. <strong>Results change</strong>: the state’s “All Auctions” total is no longer a row, so summing New York’s proceeds gives USD 4,021m, not twice that. The first column is called <code>auction</code>. The figures are per auction; the help called them cumulative.</p></li>
+<li><p><code><a href="../reference/co2_vrod.html">co2_vrod()</a></code> names its year columns for what they count, such as <code>retired_2024</code>. They were <code>2024...83</code> and the like, with nothing to tell four blocks apart.</p></li>
+<li><p><code><a href="../reference/co2_ecp_prices.html">co2_ecp_prices()</a></code> stops with an explanation when the publisher’s sector file has all countries run together, as it has at the moment. The message for the missing regional file no longer fails itself.</p></li>
+<li><p><code><a href="../reference/co2_clear_cache.html">co2_clear_cache()</a></code> deletes only the files this package downloaded. It deleted everything in the cache folder, including your own files if the folder was one you use. <code><a href="../reference/co2_cache_info.html">co2_cache_info()</a></code> counts the same files.</p></li>
+<li><p>Files that publishers replace under the same name (DG CLIMA, UK ETS, RGGI, California) are downloaded again after 30 days. They were kept for ever. If the download fails, the old copy is used and a warning gives its age.</p></li>
+<li><p>A failed refresh no longer deletes the cached copy, and offline errors say that there was no connection rather than blaming the country, the report, or the publisher.</p></li>
+<li><p><code><a href="../reference/co2_rggi_allowances.html">co2_rggi_allowances()</a></code> strips all footnote marks from names, such as “Retired4,5”.</p></li>
+<li><p>Help and README: corrected what each source covers and the README’s EU ETS total for 2024 (1.10 billion tonnes, not 1.19). The World Carbon Pricing Database is credited to Dolphin and Xiahou (2022).</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="carbondata-022">carbondata 0.2.2<a class="anchor" aria-label="anchor" href="#carbondata-022"></a></h2><p class="text-muted">CRAN release: 2026-12-05</p>
 <ul><li><p><code><a href="../reference/co2_offsets_db.html">co2_offsets_db()</a></code> failed on every call from 29 November 2026. CarbonPlan has paused OffsetsDB and published nothing since its 1 June 2026 snapshot, which then fell outside the 180-day walk back. When the walk finds nothing, the function now returns that last snapshot with a warning giving its age. The walk also checks thirty days at a time in parallel, so a full 180 days takes about ten seconds rather than a minute and a half, and an unreachable bucket is reported as such rather than as a missing snapshot.</p></li>

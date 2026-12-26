@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Access Carbon Market Data from Emissions Trading Systems and Voluntary Registries">
-<meta name="description" content="Unified access to carbon market data from compliance emissions trading systems (EU ETS, UK ETS, RGGI, California Cap-and-Trade) and voluntary carbon markets (Verra, Gold Standard, American Carbon Registry, Climate Action Reserve, via the Berkeley Voluntary Registry Offsets Database and the CarbonPlan OffsetsDB API). Includes cross-market price data from the International Carbon Action Partnership (ICAP) Allowance Price Explorer &lt;https://icapcarbonaction.com/en/ets-prices&gt;, global carbon pricing from the World Bank Carbon Pricing Dashboard &lt;https://carbonpricingdashboard.worldbank.org/&gt;, and the historical RFF World Carbon Pricing Database following Dolphin, Pollitt and Newbery (2020) &lt;doi:10.1038/s41597-022-01659-x&gt;. Data is downloaded from public sources on first use and cached locally.">
-<meta property="og:description" content="Unified access to carbon market data from compliance emissions trading systems (EU ETS, UK ETS, RGGI, California Cap-and-Trade) and voluntary carbon markets (Verra, Gold Standard, American Carbon Registry, Climate Action Reserve, via the Berkeley Voluntary Registry Offsets Database and the CarbonPlan OffsetsDB API). Includes cross-market price data from the International Carbon Action Partnership (ICAP) Allowance Price Explorer &lt;https://icapcarbonaction.com/en/ets-prices&gt;, global carbon pricing from the World Bank Carbon Pricing Dashboard &lt;https://carbonpricingdashboard.worldbank.org/&gt;, and the historical RFF World Carbon Pricing Database following Dolphin, Pollitt and Newbery (2020) &lt;doi:10.1038/s41597-022-01659-x&gt;. Data is downloaded from public sources on first use and cached locally.">
+<meta name="description" content="Unified access to carbon market data from compliance emissions trading systems (EU ETS, UK ETS, RGGI, California Cap-and-Trade) and voluntary carbon markets (Verra, Gold Standard, American Carbon Registry, Climate Action Reserve, via the Berkeley Voluntary Registry Offsets Database and the CarbonPlan OffsetsDB API). Includes cross-market price data from the International Carbon Action Partnership (ICAP) Allowance Price Explorer &lt;https://icapcarbonaction.com/en/ets-prices&gt;, global carbon pricing from the World Bank Carbon Pricing Dashboard &lt;https://carbonpricingdashboard.worldbank.org/&gt;, and the historical RFF World Carbon Pricing Database following Dolphin and Xiahou (2022) &lt;doi:10.1038/s41597-022-01659-x&gt;. Data is downloaded from public sources on first use and cached locally.">
+<meta property="og:description" content="Unified access to carbon market data from compliance emissions trading systems (EU ETS, UK ETS, RGGI, California Cap-and-Trade) and voluntary carbon markets (Verra, Gold Standard, American Carbon Registry, Climate Action Reserve, via the Berkeley Voluntary Registry Offsets Database and the CarbonPlan OffsetsDB API). Includes cross-market price data from the International Carbon Action Partnership (ICAP) Allowance Price Explorer &lt;https://icapcarbonaction.com/en/ets-prices&gt;, global carbon pricing from the World Bank Carbon Pricing Dashboard &lt;https://carbonpricingdashboard.worldbank.org/&gt;, and the historical RFF World Carbon Pricing Database following Dolphin and Xiahou (2022) &lt;doi:10.1038/s41597-022-01659-x&gt;. Data is downloaded from public sources on first use and cached locally.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">carbondata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@
 <div class="section level2">
 <h2 id="carbon-markets-now-price-12-billion-tonnes-a-year-the-data-is-a-mess">Carbon markets now price 12 billion tonnes a year. The data is a mess.<a class="anchor" aria-label="anchor" href="#carbon-markets-now-price-12-billion-tonnes-a-year-the-data-is-a-mess"></a>
 </h2>
-<p>Carbon pricing has gone from a niche instrument to a systemic part of global climate policy. Around 12 billion tonnes of CO2-equivalent are now covered by some form of carbon price, about a quarter of global emissions. On the data this package returns, EU ETS primary auctions raised EUR 43.2bn across 213 auctions in 2025 at a mean settlement price of EUR 73.45, the EU ETS covered 1.19 billion tonnes of verified emissions in 2024, and the voluntary registries have issued 2.65 billion credits since 1996. Article 6 of the Paris Agreement is bringing a further wave of international carbon trading online.</p>
+<p>Carbon pricing has gone from a niche instrument to a systemic part of global climate policy. Around 12 billion tonnes of CO2-equivalent are now covered by some form of carbon price, about a quarter of global emissions. On the data this package returns, EU ETS primary auctions raised EUR 43.2bn across 213 auctions in 2025 at a mean settlement price of EUR 73.45, the EU ETS covered 1.10 billion tonnes of verified emissions from installations and aircraft in 2024, and the voluntary registries have issued 2.74 billion credits since 1996. Article 6 of the Paris Agreement is bringing a further wave of international carbon trading online.</p>
 <p>The catch is that the data is scattered across dozens of jurisdictions, agencies, and registries, each with its own format, access pattern, and quirks:</p>
 <ul>
 <li>
@@ -104,20 +104,22 @@
 <tbody>
 <tr>
 <td>
-<strong>EU Emissions Trading System</strong> (via EEA)</td>
-<td>Verified emissions, free allocations, surrendered units, installation registry, EUA prices (2005-present)</td>
+<strong>EU Emissions Trading System</strong> (via DG CLIMA and EEX)</td>
+<td>Verified emissions and free allocations (2008-present), surrendered units, installation registry, EUA auction prices (2017-present)</td>
 </tr>
 <tr>
 <td><strong>UK Emissions Trading Scheme</strong></td>
-<td>UKA auction prices, verified emissions, allocations (2021-present)</td>
+<td>Verified emissions, surrender status, and free allocations (2021-present). Auction prices: <code>co2_icap_prices("UK ETS")</code>
+</td>
 </tr>
 <tr>
 <td><strong>Regional Greenhouse Gas Initiative</strong></td>
-<td>Auction prices, emissions, allowance distribution (2009-present, US Northeast)</td>
+<td>Allowance distribution by state (2009-present) and auction proceeds by state (2008-present). Prices: <code>co2_icap_prices("RGGI")</code>
+</td>
 </tr>
 <tr>
 <td><strong>California Cap-and-Trade</strong></td>
-<td>Auction settlement prices, emissions, auction volumes (2013-present)</td>
+<td>Auction settlement and reserve prices (joint auctions, Q4 2014-present), caps by vintage (2013-2030)</td>
 </tr>
 <tr>
 <td><strong>ICAP Allowance Price Explorer</strong></td>
@@ -129,11 +131,11 @@
 </tr>
 <tr>
 <td><strong>RFF World Carbon Pricing Database</strong></td>
-<td>National historical coverage to 2023 (Dolphin, Pollitt, Newbery 2020)</td>
+<td>National carbon prices and coverage by sector, 1989 to 2022 (Dolphin and Xiahou 2022)</td>
 </tr>
 <tr>
 <td><strong>Emissions-weighted carbon price (ECP)</strong></td>
-<td>Effective carbon prices and coverage by jurisdiction, sector, and region</td>
+<td>Effective carbon prices and coverage by jurisdiction. The publisher’s sector files are malformed and its regional file is missing (December 2026)</td>
 </tr>
 <tr>
 <td><strong>Berkeley VROD</strong></td>
@@ -180,10 +182,11 @@
 <span>  jurisdiction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EU ETS"</span>, <span class="st">"UK ETS"</span>, <span class="st">"RGGI"</span>, <span class="st">"California"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">icap</span><span class="op">$</span><span class="va">date</span>, <span class="va">icap</span><span class="op">$</span><span class="va">price</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">icap</span><span class="op">$</span><span class="va">jurisdiction</span><span class="op">)</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Price per tCO2e (local currency)"</span>, pch <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">icap</span><span class="op">$</span><span class="va">date</span>, <span class="va">icap</span><span class="op">$</span><span class="va">price_usd</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">icap</span><span class="op">$</span><span class="va">jurisdiction</span><span class="op">)</span>,</span>
+<span>     xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Price per tCO2e (USD)"</span>, pch <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">icap</span><span class="op">$</span><span class="va">jurisdiction</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nlevels.html" class="external-link">nlevels</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">icap</span><span class="op">$</span><span class="va">jurisdiction</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></code></pre></div>
+<p><code>price</code> is in each system’s own currency, named in <code>currency</code>. <code>price_usd</code> and <code>price_eur</code> are ICAP’s conversions, for comparing systems as here.</p>
 <p>Short names such as <code>"EU ETS"</code> and <code>"RGGI"</code> resolve to the full names ICAP uses. Call <code><a href="reference/co2_icap_systems.html">co2_icap_systems()</a></code> to see every system with its date range.</p>
 </div>
 <div class="section level2">
@@ -200,17 +203,18 @@
 <span><span class="va">forestry</span> <span class="op">&lt;-</span> <span class="va">vrod</span><span class="op">[</span><span class="va">vrod</span><span class="op">$</span><span class="va">`Voluntary Registry`</span> <span class="op">==</span> <span class="st">"VCS"</span> <span class="op">&amp;</span></span>
 <span>                   <span class="va">vrod</span><span class="op">$</span><span class="va">Scope</span> <span class="op">==</span> <span class="st">"Forestry &amp; Land Use"</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">forestry</span><span class="op">$</span><span class="va">`Total Credits Issued`</span><span class="op">)</span></span></code></pre></div>
-<p>Registry codes are <code>VCS</code> (Verra), <code>GOLD</code>, <code>ACR</code>, <code>CAR</code>, <code>ART</code>, and <code>ISO</code>. Column names come straight from the workbook, with wrapped headers flattened: the sheet stores one column as <code>"Total Credits \r\nIssued"</code>, which <code>carbondata</code> normalises to <code>"Total Credits Issued"</code>.</p>
+<p>Registry codes are <code>VCS</code> (Verra), <code>GOLD</code>, <code>ACR</code>, <code>CAR</code>, <code>ART</code>, and <code>ISO</code>. Column names come straight from the workbook, with wrapped headers flattened: the sheet stores one column as <code>"Total Credits \r\nIssued"</code>, which <code>carbondata</code> normalises to <code>"Total Credits Issued"</code>. The four blocks of year columns, which the sheet names only by year, are called <code>issued_vintage_2024</code>, <code>retired_2024</code>, <code>remaining_2024</code>, and <code>issued_2024</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="a-trap-worth-knowing-about-eu-ets2">A trap worth knowing about: EU ETS2<a class="anchor" aria-label="anchor" href="#a-trap-worth-knowing-about-eu-ets2"></a>
+<h2 id="a-trap-worth-knowing-about-shipping-and-ets2">A trap worth knowing about: shipping and ETS2<a class="anchor" aria-label="anchor" href="#a-trap-worth-knowing-about-shipping-and-ets2"></a>
 </h2>
-<p>From compliance year 2024, DG CLIMA publishes the new EU ETS2 (buildings, road transport, small industry) in the <em>same file</em> as the original ETS1 installations, as one aggregate account per member state. Those 25 accounts added 981 Mt to the 2024 file, about 45% of the reported total, so summing the file as published roughly doubles country totals.</p>
-<p><code>carbondata</code> separates them. The default is ETS1, which is what “EU ETS” has always meant:</p>
+<p>Shipping companies joined the EU ETS in 2024, and DG CLIMA lists them in the same file as installations and aircraft operators. Their emissions (90.4 Mt in 2024) are given in full, before the phase-in share: allowances were due on 40% of 2024 emissions and 70% of 2025 emissions, rising to 100% from 2026. Adding them in hides the trend: installations and aircraft fell 4.8% from 2023 to 2024.</p>
+<p><code>carbondata</code> keeps them apart. The default is power, industry, and aviation:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>country <span class="op">=</span> <span class="st">"DE"</span>, year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span>                   <span class="co"># ETS1 only</span></span>
-<span><span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>country <span class="op">=</span> <span class="st">"DE"</span>, year <span class="op">=</span> <span class="fl">2024</span>, scheme <span class="op">=</span> <span class="st">"ets2"</span><span class="op">)</span>  <span class="co"># ETS2 accounts</span></span>
-<span><span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>country <span class="op">=</span> <span class="st">"DE"</span>, year <span class="op">=</span> <span class="fl">2024</span>, scheme <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span>   <span class="co"># both, do not sum</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>country <span class="op">=</span> <span class="st">"DE"</span>, year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span>                       <span class="co"># power, industry, aviation</span></span>
+<span><span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>country <span class="op">=</span> <span class="st">"DE"</span>, year <span class="op">=</span> <span class="fl">2024</span>, scheme <span class="op">=</span> <span class="st">"maritime"</span><span class="op">)</span>  <span class="co"># shipping companies</span></span>
+<span><span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>country <span class="op">=</span> <span class="st">"DE"</span>, year <span class="op">=</span> <span class="fl">2024</span>, scheme <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span>       <span class="co"># everything, see the scheme column</span></span></code></pre></div>
+<p>EU ETS2 (buildings, road transport, small industry) appeared in an earlier version of the 2024 file. The files DG CLIMA serves in December 2026 hold no ETS2 accounts, so <code>scheme = "ets2"</code> returns no rows and says so.</p>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
@@ -282,7 +286,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/co2_rggi_state_proceeds.html">co2_rggi_state_proceeds()</a></code></td>
-<td>RGGI cumulative auction proceeds by state</td>
+<td>RGGI auction proceeds by state, one row per auction</td>
 </tr>
 <tr>
 <td><code><a href="reference/co2_california_prices.html">co2_california_prices()</a></code></td>
@@ -374,7 +378,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/co2_clear_cache.html">co2_clear_cache()</a></code></td>
-<td>Empty the local cache</td>
+<td>Delete the files this package has downloaded</td>
 </tr>
 <tr>
 <td><code><a href="reference/co2_cache_info.html">co2_cache_info()</a></code></td>
@@ -406,8 +410,8 @@
 <div class="section level2">
 <h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a>
 </h2>
-<p>Downloads are cached to <code>tools::R_user_dir("carbondata", "cache")</code> by default. Subsequent calls are instant. Override the location with <code>options(carbondata.cache_dir = "/path/to/dir")</code>. Use <code><a href="reference/co2_clear_cache.html">co2_clear_cache()</a></code> to remove cached files.</p>
-<p>Files that update in place under a stable name (the ICAP price feed, the current-year EEX auction report) carry a one-day cache limit so a stale copy is not served indefinitely. Everything else is cached until you pass <code>refresh = TRUE</code>.</p>
+<p>Downloads are cached to <code>tools::R_user_dir("carbondata", "cache")</code> by default. Subsequent calls are instant. Override the location with <code>options(carbondata.cache_dir = "/path/to/dir")</code>. Use <code><a href="reference/co2_clear_cache.html">co2_clear_cache()</a></code> to remove cached files. It deletes only files this package downloaded and leaves anything else in the folder.</p>
+<p>Files that update in place under a stable name (the ICAP price feed, the current-year EEX auction report) carry a one-day cache limit so a stale copy is not served indefinitely. Files their publishers replace now and then (DG CLIMA, UK ETS, RGGI, California, ECP) are fetched again after 30 days. If that fails, the old copy is used and a warning gives its age. Everything else is cached until you pass <code>refresh = TRUE</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="related-packages">Related packages<a class="anchor" aria-label="anchor" href="#related-packages"></a>

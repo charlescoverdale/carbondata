@@ -13,7 +13,7 @@ co2_icap_prices()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">carbondata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,7 +84,7 @@ them.</p></dd>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>carbondata.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>carbondata.cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"carbondata"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">co2_icap_systems</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                            jurisdiction currency market_type</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1              Beijing (Pilot) Emissions Trading System      CNY     primary</span>
@@ -119,7 +119,7 @@ them.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30            Shanghai (Pilot) Emissions Trading System      CNY   secondary</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 31            Shenzhen (Pilot) Emissions Trading System      CNY     primary</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 32            Shenzhen (Pilot) Emissions Trading System      CNY   secondary</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33                 Switzerland Emissions Trading System      CHF     primary</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33                 Switzerland Emissions Trading System  CHF/EUR     primary</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 34             Tianjin (Pilot) Emissions Trading System      CNY     primary</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 35             Tianjin (Pilot) Emissions Trading System      CNY   secondary</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 36              United Kingdom Emissions Trading Scheme      GBP     primary</span>

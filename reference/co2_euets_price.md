@@ -2,7 +2,9 @@
 
 Fetches EU Allowance (EUA) primary-auction settlement prices from the
 EEX public auction report. Auctions are held several times per week;
-each year's file accumulates all auctions for that year.
+each year's file accumulates all auctions for that year. EEX publishes
+these files from 2017. For earlier prices see
+[`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md).
 
 ## Usage
 
@@ -14,12 +16,13 @@ co2_euets_price(from = NULL, to = NULL, year = NULL, refresh = FALSE)
 
 - from, to:
 
-  Optional character or Date. Date range.
+  Optional character or Date. Date range. With `to` alone the range
+  starts in 2017; with neither, only the current year is returned.
 
 - year:
 
-  Optional integer year. If supplied, only the file for that year is
-  fetched (faster than `from`/`to`).
+  Optional integer year, from 2017. If supplied, only the file for that
+  year is fetched (faster than `from`/`to`).
 
 - refresh:
 
@@ -28,7 +31,14 @@ co2_euets_price(from = NULL, to = NULL, year = NULL, refresh = FALSE)
 ## Value
 
 A data frame with `date`, `auction_name`, `contract`, `status`,
-`price_eur`, `min_bid_eur`, `max_bid_eur`, `volume_t`.
+`price_eur`, `min_bid_eur`, `max_bid_eur`, `volume_t`. A cancelled
+auction has a price of `NA`.
+
+## Details
+
+From 2017 to 2024 each year also has 5 to 8 auctions of aviation
+allowances, a separate product with its own price. They have `contract`
+`"EAA3"`; keep `"T3PA"` for general allowances only.
 
 ## See also
 
@@ -43,7 +53,7 @@ Other EU ETS:
 
 ``` r
 # \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   prices <- co2_euets_price(year = 2025)
 })

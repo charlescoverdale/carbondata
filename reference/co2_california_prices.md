@@ -2,6 +2,8 @@
 
 Fetches the California Air Resources Board auction settlement price time
 series, updated quarterly after each joint California- Quebec auction.
+The series starts with the first joint auction, in the fourth quarter of
+2014.
 
 ## Usage
 
@@ -13,12 +15,13 @@ co2_california_prices(refresh = FALSE)
 
 - refresh:
 
-  Re-download? Default `FALSE`.
+  Re-download? Default `FALSE`. The cached copy is refreshed
+  automatically when it is more than 30 days old.
 
 ## Value
 
-A data frame with `joint_auction`, `quarter`, `settlement_price_usd`,
-`reserve_price_usd`.
+A data frame with `joint_auction`, `quarter_year` (such as `"Q3 2024"`),
+`settlement_price_usd`, `reserve_price_usd`.
 
 ## See also
 
@@ -33,7 +36,7 @@ Other compliance markets:
 
 ``` r
 # \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   prices <- co2_california_prices()
 })

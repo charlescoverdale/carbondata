@@ -10,8 +10,7 @@ Partnership' ('ICAP') Allowance Price Explorer
 <https://icapcarbonaction.com/en/ets-prices>, global carbon pricing from
 the World Bank Carbon Pricing Dashboard
 <https://carbonpricingdashboard.worldbank.org/>, and the historical
-'RFF' World Carbon Pricing Database following Dolphin, Pollitt and
-Newbery (2020)
+'RFF' World Carbon Pricing Database following Dolphin and Xiahou (2022)
 [doi:10.1038/s41597-022-01659-x](https://doi.org/10.1038/s41597-022-01659-x)
 . Data is downloaded from public sources on first use and cached
 locally.
@@ -29,7 +28,9 @@ Useful links:
 ## Author
 
 **Maintainer**: Charles Coverdale <charlesfcoverdale@gmail.com>
+([ORCID](https://orcid.org/0009-0005-0405-6153))
 
 Authors:
 
 - Charles Coverdale <charlesfcoverdale@gmail.com>
+  ([ORCID](https://orcid.org/0009-0005-0405-6153))

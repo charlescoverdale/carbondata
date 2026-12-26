@@ -41,7 +41,7 @@ Other aggregators:
 
 ``` r
 # \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 co2_icap_systems()
 #>                                            jurisdiction currency market_type
 #> 1              Beijing (Pilot) Emissions Trading System      CNY     primary
@@ -76,7 +76,7 @@ co2_icap_systems()
 #> 30            Shanghai (Pilot) Emissions Trading System      CNY   secondary
 #> 31            Shenzhen (Pilot) Emissions Trading System      CNY     primary
 #> 32            Shenzhen (Pilot) Emissions Trading System      CNY   secondary
-#> 33                 Switzerland Emissions Trading System      CHF     primary
+#> 33                 Switzerland Emissions Trading System  CHF/EUR     primary
 #> 34             Tianjin (Pilot) Emissions Trading System      CNY     primary
 #> 35             Tianjin (Pilot) Emissions Trading System      CNY   secondary
 #> 36              United Kingdom Emissions Trading Scheme      GBP     primary

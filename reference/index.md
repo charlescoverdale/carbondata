@@ -27,7 +27,7 @@ ETS allowances, prices, and allocation data
 - [`co2_rggi_allowances()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_allowances.md)
   : RGGI allowance distribution by state and year
 - [`co2_rggi_state_proceeds()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_state_proceeds.md)
-  : RGGI cumulative state proceeds by auction
+  : RGGI state proceeds by auction
 - [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
   : ICAP Allowance Price Explorer
 - [`co2_icap_systems()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_systems.md)
