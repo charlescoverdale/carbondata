@@ -49,7 +49,7 @@ automatically if publication resumes.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   path <- co2_offsets_db("projects")
   if (requireNamespace("arrow", quietly = TRUE)) {

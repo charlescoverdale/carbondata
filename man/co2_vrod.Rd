@@ -20,7 +20,12 @@ date-stamped filename; the package scrapes the landing page to
 find the latest release on each call unless a cached copy exists.}
 }
 \value{
-A data frame of project-level data.
+A data frame of project-level data, one row per project. Four
+blocks of columns hold credits by year, named for what they count:
+\code{issued_vintage_2024} (issued for reductions made in 2024),
+\code{retired_2024} (retired or cancelled in 2024), \code{remaining_2024}
+(2024 vintage still unretired), and \code{issued_2024} (issued in 2024,
+whatever the vintage).
 }
 \description{
 Fetches the Berkeley GSPP Voluntary Registry Offsets Database, an
@@ -30,7 +35,7 @@ CC BY 4.0.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   vrod <- co2_vrod()
 })

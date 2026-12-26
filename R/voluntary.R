@@ -22,12 +22,17 @@
 #' @param refresh Re-download? Default `FALSE`. Each release has a
 #'   date-stamped filename; the package scrapes the landing page to
 #'   find the latest release on each call unless a cached copy exists.
-#' @return A data frame of project-level data.
+#' @return A data frame of project-level data, one row per project. Four
+#'   blocks of columns hold credits by year, named for what they count:
+#'   `issued_vintage_2024` (issued for reductions made in 2024),
+#'   `retired_2024` (retired or cancelled in 2024), `remaining_2024`
+#'   (2024 vintage still unretired), and `issued_2024` (issued in 2024,
+#'   whatever the vintage).
 #' @family voluntary markets
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   vrod <- co2_vrod()
 #' })
@@ -51,7 +56,7 @@ co2_vrod <- function(sheet = "PROJECTS", refresh = FALSE) {
   url <- co2_latest_release(hits)
   filename <- co2_safe_filename(basename(url))
   dest <- file.path(co2_cache_dir(), paste0("vrod_", filename))
-  if (!file.exists(dest) || refresh) {
+  if (!co2_cached(dest, refresh)) {
     cli_inform(c("i" = "Downloading {.file {filename}} (~16 MB)..."))
     co2_download(url, dest, refresh = refresh)
   } else {
@@ -80,14 +85,52 @@ co2_vrod <- function(sheet = "PROJECTS", refresh = FALSE) {
   # window types them as logical and discards every later value: 9
   # columns and 13,156 values in the 2026-06 release, including all
   # project registration dates. Guess from the whole sheet instead.
-  df <- readxl::read_excel(dest, sheet = sheet, skip = skip,
-                           guess_max = 1048576L)
+  # Quietly: readxl announces a hundred repaired names that are replaced
+  # below.
+  df <- suppressMessages(readxl::read_excel(
+    dest, sheet = sheet, skip = skip, guess_max = 1048576L
+  ))
+  heads <- suppressMessages(readxl::read_excel(
+    dest, sheet = sheet, col_names = FALSE, col_types = "text",
+    skip = skip - 1L, n_max = 1L
+  ))
+  names(df) <- co2_vrod_names(names(df), unlist(heads, use.names = FALSE))
   df <- co2_clean_names(as.data.frame(df, stringsAsFactors = FALSE))
   # Drop trailing tally rows, which carry no project identifier.
   id <- as.character(co2_pick(df, c("Project ID"), required = TRUE))
   df <- df[!is.na(id) & nzchar(trimws(id)), , drop = FALSE]
   rownames(df) <- NULL
   df
+}
+
+# The sheet has four blocks of columns named only by year (1996, 1997,
+# ...), told apart by a heading over the first column of each. Put what
+# the block counts into the names. `names` are readxl's ("1996...24") and
+# `headings` the row above the header.
+co2_vrod_names <- function(names, headings) {
+  blocks <- c(issued_vintage = "^Credits issued by vintage",
+              retired = "^Credits retired",
+              remaining = "^Credits remaining",
+              issued = "^Credits issued by issuance")
+  length(headings) <- length(names)
+  is_year <- grepl("^(19|20)[0-9]{2}(\\.\\.\\.[0-9]+)?$", names)
+  start <- vapply(blocks, function(p) grep(p, trimws(headings))[1L], 0L)
+  if (anyNA(start) || !all(is_year[start])) {
+    cli_warn(c(
+      "!" = "The headings over the year columns of the VROD workbook have changed, so those columns keep the names in the file.",
+      "i" = "Please report at https://github.com/charlescoverdale/carbondata/issues."
+    ))
+    return(names)
+  }
+  for (b in names(blocks)) {
+    i <- start[[b]]
+    while (i <= length(names) && is_year[i]) {
+      if (i > start[[b]] && i %in% start) break
+      names[i] <- paste0(b, "_", substr(names[i], 1L, 4L))
+      i <- i + 1L
+    }
+  }
+  names
 }
 
 #' CarbonPlan OffsetsDB (via S3 parquet)
@@ -125,7 +168,7 @@ co2_vrod <- function(sheet = "PROJECTS", refresh = FALSE) {
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   path <- co2_offsets_db("projects")
 #'   if (requireNamespace("arrow", quietly = TRUE)) {
@@ -171,7 +214,7 @@ co2_offsets_db <- function(kind = c("projects", "credits"),
 
   filename <- sprintf("offsetsdb_%s_%s-augmented.parquet", found_date, kind)
   dest <- file.path(co2_cache_dir(), filename)
-  if (!file.exists(dest) || refresh) {
+  if (!co2_cached(dest, refresh)) {
     cli_inform(c("i" = "Downloading OffsetsDB {kind} snapshot from {found_date}..."))
     co2_download(found_url, dest, refresh = refresh)
   } else {
@@ -280,7 +323,7 @@ co2_cad_trust <- function(...) {
     "CAD Trust is not supported by carbondata.",
     "i" = "CAD Trust has no unauthenticated public API.",
     "i" = "Self-host a cadt node from https://github.com/Chia-Network/cadt, or",
-    " " = "request partnership access at https://climateactiondata.org/how-to-connect/",
-    " " = "Follow https://github.com/charlescoverdale/carbondata for v0.2.0 support."
+    " " = "request partnership access at https://climateactiondata.org/how-to-connect/.",
+    "i" = "{.fn co2_vrod} covers the five main voluntary registries."
   ))
 }
