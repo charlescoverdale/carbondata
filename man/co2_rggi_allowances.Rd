@@ -10,7 +10,8 @@ co2_rggi_allowances(year = NULL, refresh = FALSE)
 \item{year}{Integer year (2009-present). Default is the current
 year.}
 
-\item{refresh}{Re-download? Default \code{FALSE}.}
+\item{refresh}{Re-download? Default \code{FALSE}. The cached copy is
+refreshed automatically when it is more than 30 days old.}
 }
 \value{
 A data frame with one row per participating state plus a
@@ -32,7 +33,7 @@ exists). For RGGI prices, use \code{\link[=co2_icap_prices]{co2_icap_prices()}} 
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   a <- co2_rggi_allowances(year = 2026)
 })

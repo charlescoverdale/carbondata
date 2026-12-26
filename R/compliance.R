@@ -7,13 +7,20 @@
 #' per scheme year), published annually by the UK Emissions Trading
 #' Registry after the 30 April reconciliation deadline.
 #'
-#' @param refresh Re-download? Default `FALSE`.
-#' @return A data frame with one row per account-year.
+#' @param refresh Re-download? Default `FALSE`. The cached copy is
+#'   refreshed automatically when it is more than 30 days old.
+#' @return A data frame with one row per account-year: the account's
+#'   details as published, `year`, `Recorded emissions` (numeric, tonnes
+#'   of CO2e), `Emissions note` (`"EXCLUDED"` or `"N/A"` where the report
+#'   has that in place of a figure), and `Static surrender status`.
+#'   `Cumulative emissions` and `Cumulative surrenders` are totals for the
+#'   account over all years, so they repeat on each of its rows and should
+#'   not be summed.
 #' @family compliance markets
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   uk <- co2_ukets()
 #' })
@@ -30,10 +37,17 @@ co2_ukets <- function(refresh = FALSE) {
   cli_inform(c("i" = "Resolving UK ETS compliance report URL..."))
   pattern <- "Compliance_Report_Emissions_(and|&|%26)_Surrenders[^/]*\\.xlsx$"
   hits <- character(0L)
+  failures <- list()
   for (index_url in index_urls) {
-    hits <- tryCatch(co2_scrape_links(index_url, pattern),
-                     error = function(e) character(0L))
+    hits <- tryCatch(co2_scrape_links(index_url, pattern), error = function(e) {
+      failures[[length(failures) + 1L]] <<- e
+      character(0L)
+    })
     if (length(hits) > 0L) break
+  }
+  # Only say the report is missing if a page could be read.
+  if (length(hits) == 0L && length(failures) == length(index_urls)) {
+    stop(failures[[1L]])
   }
   if (length(hits) == 0L) {
     cli_abort(c(
@@ -46,9 +60,9 @@ co2_ukets <- function(refresh = FALSE) {
   url <- co2_latest_release(hits)
   filename <- co2_safe_filename(basename(url))
   dest <- file.path(co2_cache_dir(), filename)
-  if (!file.exists(dest) || refresh) {
+  if (!co2_cached(dest, refresh, .co2_max_age)) {
     cli_inform(c("i" = "Downloading {.file {filename}}..."))
-    co2_download(url, dest, refresh = refresh)
+    co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
   } else {
     cli_inform(c("i" = "Loading {.file {filename}} from cache."))
   }
@@ -57,7 +71,35 @@ co2_ukets <- function(refresh = FALSE) {
   sheets <- readxl::excel_sheets(dest)
   sheet <- if ("Data" %in% sheets) "Data" else sheets[length(sheets)]
   df <- readxl::read_excel(dest, sheet = sheet, guess_max = 1048576L)
-  co2_clean_names(as.data.frame(df, stringsAsFactors = FALSE))
+  co2_ukets_long(co2_clean_names(as.data.frame(df, stringsAsFactors = FALSE)))
+}
+
+# The report has one row per account and one column per year for emissions
+# and for surrender status; return one row per account-year.
+co2_ukets_long <- function(df) {
+  em <- grep("^Recorded emissions 20[0-9]{2}$", names(df), value = TRUE)
+  st <- grep("^Static surrender status 20[0-9]{2}$", names(df), value = TRUE)
+  if (length(em) == 0L) {
+    cli_abort(c(
+      "No yearly emissions columns found in the UK ETS compliance report.",
+      "i" = "Columns present: {.val {utils::head(names(df), 20)}}."
+    ))
+  }
+  years <- sort(as.integer(sub(".* ", "", em)))
+  id <- df[setdiff(names(df), c(em, st))]
+  out <- do.call(rbind, lapply(years, function(y) {
+    raw <- trimws(as.character(df[[paste("Recorded emissions", y)]]))
+    value <- suppressWarnings(as.numeric(raw))
+    status <- df[[paste("Static surrender status", y)]] %||% NA
+    data.frame(id, year = y, `Recorded emissions` = value,
+               `Emissions note` = ifelse(is.na(value), raw, NA_character_),
+               `Static surrender status` = as.character(status),
+               check.names = FALSE, stringsAsFactors = FALSE)
+  }))
+  # Keep each account's years together, in the order the report lists them.
+  out <- out[order(rep(seq_len(nrow(df)), length(years)), out$year), , drop = FALSE]
+  rownames(out) <- NULL
+  out
 }
 
 #' UK ETS free allocations
@@ -69,13 +111,14 @@ co2_ukets <- function(refresh = FALSE) {
 #'
 #' @param sector Character. `"installations"` (default) for stationary
 #'   installations, `"aviation"` for aviation allocations.
-#' @param refresh Re-download? Default `FALSE`.
+#' @param refresh Re-download? Default `FALSE`. The cached copy is
+#'   refreshed automatically when it is more than 30 days old.
 #' @return A data frame.
 #' @family compliance markets
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   alloc <- co2_ukets_allocations()
 #' })
@@ -97,7 +140,10 @@ co2_ukets_allocations <- function(sector = c("installations", "aviation"),
   } else {
     "uk-ets-aviation-allocation-table-([a-z]+-)?\\d{4}[a-z0-9-]*\\.(xlsx|csv|ods)$"
   }
-  hits <- co2_scrape_links(page, pattern)
+  # GOV.UK also links a "csv-preview" web page for each CSV; the files
+  # themselves are on the assets host.
+  hits <- grep("^https://assets\\.publishing\\.service\\.gov\\.uk/",
+               co2_scrape_links(page, pattern), value = TRUE)
   if (length(hits) == 0L) {
     cli_abort(c(
       "No UK ETS {sector} allocation file found on {.url {page}}.",
@@ -108,9 +154,9 @@ co2_ukets_allocations <- function(sector = c("installations", "aviation"),
   url <- co2_latest_release(hits)
   filename <- co2_safe_filename(basename(url))
   dest <- file.path(co2_cache_dir(), filename)
-  if (!file.exists(dest) || refresh) {
+  if (!co2_cached(dest, refresh, .co2_max_age)) {
     cli_inform(c("i" = "Downloading {.file {filename}}..."))
-    co2_download(url, dest, refresh = refresh)
+    co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
   } else {
     cli_inform(c("i" = "Loading {.file {filename}} from cache."))
   }
@@ -137,7 +183,8 @@ co2_ukets_allocations <- function(sector = c("installations", "aviation"),
 #'
 #' @param year Integer year (2009-present). Default is the current
 #'   year.
-#' @param refresh Re-download? Default `FALSE`.
+#' @param refresh Re-download? Default `FALSE`. The cached copy is
+#'   refreshed automatically when it is more than 30 days old.
 #' @return A data frame with one row per participating state plus a
 #'   `"Total"` row: `state` and one numeric column per measure in RGGI's
 #'   table (allowance budget, sold at auction, cost containment reserve,
@@ -147,7 +194,7 @@ co2_ukets_allocations <- function(sector = c("installations", "aviation"),
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   a <- co2_rggi_allowances(year = 2026)
 #' })
@@ -164,9 +211,9 @@ co2_rggi_allowances <- function(year = NULL, refresh = FALSE) {
   url <- sprintf("https://www.rggi.org/sites/default/files/Uploads/Allowance-Tracking/%s",
                  filename)
   dest <- file.path(co2_cache_dir(), paste0("rggi_", filename))
-  if (!file.exists(dest) || refresh) {
+  if (!co2_cached(dest, refresh, .co2_max_age)) {
     cli_inform(c("i" = "Downloading RGGI allowance distribution for {year}..."))
-    co2_download(url, dest, refresh = refresh)
+    co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
   } else {
     cli_inform(c("i" = "Loading {.file {filename}} from cache."))
   }
@@ -198,10 +245,11 @@ co2_parse_rggi_allowances <- function(path, year) {
   }
   keep <- !is.na(label) & nzchar(label)
   rows <- rows[keep]
-  # Footnote markers are a digit glued to the last word ("Delaware1",
-  # "Sold at Auction5"); a digit after a lowercase letter is never part of
-  # a name here, while "CO2" (after a capital) is left alone.
-  strip_note <- function(x) sub("(?<=[a-z])[0-9]$", "", x, perl = TRUE)
+  # Footnote markers are digits glued to the last word ("Delaware1",
+  # "Retired4,5", "(ERAs)6"); a digit after a lowercase letter or a bracket
+  # is never part of a name here, while "CO2" (after a capital) is left
+  # alone.
+  strip_note <- function(x) sub("(?<=[a-z)])[0-9](,[0-9])*$", "", x, perl = TRUE)
   label <- strip_note(sub("^Total[0-9]*$", "Total", label[keep]))
 
   cols <- which(!is.na(header) & nzchar(header))
@@ -217,22 +265,29 @@ co2_parse_rggi_allowances <- function(path, year) {
   co2_clean_names(df)
 }
 
-#' RGGI cumulative state proceeds by auction
+#' RGGI state proceeds by auction
 #'
-#' Fetches cumulative auction proceeds time series for one RGGI state,
-#' indexed by auction number. Derived from the per-state XLSX files on
-#' rggi.org. Combining all states gives the full RGGI auction time
-#' series.
+#' Fetches allowances sold and proceeds for one RGGI state at each
+#' auction since 2008, from the per-state XLSX files on rggi.org. The
+#' columns are the same for every state, so states can be combined with
+#' `rbind()`.
 #'
 #' @param state Two-letter state code (one of: CT, DE, MA, MD, ME, NH,
 #'   NJ, NY, RI, VA, VT).
-#' @param refresh Re-download? Default `FALSE`.
-#' @return A data frame.
+#' @param refresh Re-download? Default `FALSE`. The cached copy is
+#'   refreshed automatically when it is more than 30 days old.
+#' @return A data frame with one row per auction: `auction`, numeric
+#'   columns for allowances sold and proceeds (USD) by control period,
+#'   `Total Allowances Sold`, `Total Auction Proceeds`, and `state`. The
+#'   figures are for that auction alone, not cumulative. A cell is `NA`
+#'   where the state sold nothing for that control period. Virginia and
+#'   New Jersey have a row such as `"Auctions 63-72"` for a run of
+#'   auctions they took no part in.
 #' @family compliance markets
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   ny <- co2_rggi_state_proceeds("NY")
 #' })
@@ -241,6 +296,9 @@ co2_parse_rggi_allowances <- function(path, year) {
 co2_rggi_state_proceeds <- function(state, refresh = FALSE) {
   valid_states <- c("CT", "DE", "MA", "MD", "ME", "NH",
                     "NJ", "NY", "RI", "VA", "VT")
+  if (!is.character(state) || length(state) != 1L) {
+    cli_abort("{.arg state} must be one two-letter state code.")
+  }
   state <- toupper(state)
   if (!state %in% valid_states) {
     cli_abort(c(
@@ -252,32 +310,60 @@ co2_rggi_state_proceeds <- function(state, refresh = FALSE) {
   url <- sprintf("https://www.rggi.org/sites/default/files/Uploads/Auction-Materials/Cumulative-State-Charts/%s",
                  filename)
   dest <- file.path(co2_cache_dir(), paste0("rggi_", filename))
-  if (!file.exists(dest) || refresh) {
-    cli_inform(c("i" = "Downloading RGGI {state} cumulative proceeds..."))
-    co2_download(url, dest, refresh = refresh)
+  if (!co2_cached(dest, refresh, .co2_max_age)) {
+    cli_inform(c("i" = "Downloading RGGI {state} proceeds..."))
+    co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
   } else {
     cli_inform(c("i" = "Loading {.file {filename}} from cache."))
   }
-  df <- readxl::read_excel(dest)
-  out <- co2_clean_names(as.data.frame(df, stringsAsFactors = FALSE))
-  out$state <- state
-  out
+  co2_parse_rggi_proceeds(dest, state)
+}
+
+# One row per auction, headed by the state's code and followed by an "All
+# Auctions" total and, for some states, notes. New Jersey and Virginia have
+# no columns for control periods they missed.
+co2_parse_rggi_proceeds <- function(path, state) {
+  df <- co2_clean_names(as.data.frame(
+    readxl::read_excel(path, col_types = "text"), stringsAsFactors = FALSE
+  ))
+  names(df)[names(df) == "Total Proceeds"] <- "Total Auction Proceeds"
+  df <- df[grepl("^Auctions? [0-9]", df[[1L]]), , drop = FALSE]
+  if (nrow(df) == 0L) {
+    cli_abort(c(
+      "Could not find the auction rows of the RGGI proceeds table for {state}.",
+      "i" = "RGGI may have changed the workbook layout."
+    ))
+  }
+  ordinal <- c("1st", "2nd", "3rd", paste0(4:20, "th"))
+  last <- max(which(vapply(ordinal, function(o) any(startsWith(names(df), o)), NA)), 0L)
+  period <- c("Control Period Allowances Sold", "Control Period Allowance Proceeds")
+  cols <- c(paste(rep(ordinal[seq_len(last)], each = 2L), period),
+            "Total Allowances Sold", "Total Auction Proceeds")
+  values <- lapply(cols, function(col) {
+    x <- df[[col]] %||% rep(NA, nrow(df))
+    suppressWarnings(as.numeric(x))
+  })
+  names(values) <- cols
+  data.frame(auction = df[[1L]], values, state = state,
+             check.names = FALSE, stringsAsFactors = FALSE)
 }
 
 #' California Cap-and-Trade auction settlement prices
 #'
 #' Fetches the California Air Resources Board auction settlement
 #' price time series, updated quarterly after each joint California-
-#' Quebec auction.
+#' Quebec auction. The series starts with the first joint auction, in the
+#' fourth quarter of 2014.
 #'
-#' @param refresh Re-download? Default `FALSE`.
-#' @return A data frame with `joint_auction`, `quarter`,
-#'   `settlement_price_usd`, `reserve_price_usd`.
+#' @param refresh Re-download? Default `FALSE`. The cached copy is
+#'   refreshed automatically when it is more than 30 days old.
+#' @return A data frame with `joint_auction`, `quarter_year` (such as
+#'   `"Q3 2024"`), `settlement_price_usd`, `reserve_price_usd`.
 #' @family compliance markets
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   prices <- co2_california_prices()
 #' })
@@ -286,9 +372,9 @@ co2_rggi_state_proceeds <- function(state, refresh = FALSE) {
 co2_california_prices <- function(refresh = FALSE) {
   url <- "https://ww2.arb.ca.gov/sites/default/files/2022-12/nc-allowance_prices.csv"
   dest <- file.path(co2_cache_dir(), "california_allowance_prices.csv")
-  if (!file.exists(dest) || refresh) {
+  if (!co2_cached(dest, refresh, .co2_max_age)) {
     cli_inform(c("i" = "Downloading California Cap-and-Trade auction prices..."))
-    co2_download(url, dest, refresh = refresh)
+    co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
   } else {
     cli_inform(c("i" = "Loading California prices from cache."))
   }
@@ -311,13 +397,14 @@ co2_california_prices <- function(refresh = FALSE) {
 #' Fetches the California Cap-and-Trade program overall cap and
 #' allocation channels, by vintage year.
 #'
-#' @param refresh Re-download? Default `FALSE`.
+#' @param refresh Re-download? Default `FALSE`. The cached copy is
+#'   refreshed automatically when it is more than 30 days old.
 #' @return A data frame.
 #' @family compliance markets
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   caps <- co2_california_caps()
 #' })
@@ -326,9 +413,9 @@ co2_california_prices <- function(refresh = FALSE) {
 co2_california_caps <- function(refresh = FALSE) {
   url <- "https://ww2.arb.ca.gov/sites/default/files/2025-06/nc-OverallCaps.csv"
   dest <- file.path(co2_cache_dir(), "california_overall_caps.csv")
-  if (!file.exists(dest) || refresh) {
+  if (!co2_cached(dest, refresh, .co2_max_age)) {
     cli_inform(c("i" = "Downloading California overall caps..."))
-    co2_download(url, dest, refresh = refresh)
+    co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
   } else {
     cli_inform(c("i" = "Loading California caps from cache."))
   }

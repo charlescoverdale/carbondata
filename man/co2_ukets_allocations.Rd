@@ -10,7 +10,8 @@ co2_ukets_allocations(sector = c("installations", "aviation"), refresh = FALSE)
 \item{sector}{Character. \code{"installations"} (default) for stationary
 installations, \code{"aviation"} for aviation allocations.}
 
-\item{refresh}{Re-download? Default \code{FALSE}.}
+\item{refresh}{Re-download? Default \code{FALSE}. The cached copy is
+refreshed automatically when it is more than 30 days old.}
 }
 \value{
 A data frame.
@@ -23,7 +24,7 @@ package scrapes the stable publications landing page.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   alloc <- co2_ukets_allocations()
 })

@@ -2,7 +2,7 @@
 % Please edit documentation in R/compliance.R
 \name{co2_rggi_state_proceeds}
 \alias{co2_rggi_state_proceeds}
-\title{RGGI cumulative state proceeds by auction}
+\title{RGGI state proceeds by auction}
 \usage{
 co2_rggi_state_proceeds(state, refresh = FALSE)
 }
@@ -10,20 +10,27 @@ co2_rggi_state_proceeds(state, refresh = FALSE)
 \item{state}{Two-letter state code (one of: CT, DE, MA, MD, ME, NH,
 NJ, NY, RI, VA, VT).}
 
-\item{refresh}{Re-download? Default \code{FALSE}.}
+\item{refresh}{Re-download? Default \code{FALSE}. The cached copy is
+refreshed automatically when it is more than 30 days old.}
 }
 \value{
-A data frame.
+A data frame with one row per auction: \code{auction}, numeric
+columns for allowances sold and proceeds (USD) by control period,
+\verb{Total Allowances Sold}, \verb{Total Auction Proceeds}, and \code{state}. The
+figures are for that auction alone, not cumulative. A cell is \code{NA}
+where the state sold nothing for that control period. Virginia and
+New Jersey have a row such as \code{"Auctions 63-72"} for a run of
+auctions they took no part in.
 }
 \description{
-Fetches cumulative auction proceeds time series for one RGGI state,
-indexed by auction number. Derived from the per-state XLSX files on
-rggi.org. Combining all states gives the full RGGI auction time
-series.
+Fetches allowances sold and proceeds for one RGGI state at each
+auction since 2008, from the per-state XLSX files on rggi.org. The
+columns are the same for every state, so states can be combined with
+\code{rbind()}.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   ny <- co2_rggi_state_proceeds("NY")
 })

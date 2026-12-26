@@ -7,10 +7,17 @@
 co2_ukets(refresh = FALSE)
 }
 \arguments{
-\item{refresh}{Re-download? Default \code{FALSE}.}
+\item{refresh}{Re-download? Default \code{FALSE}. The cached copy is
+refreshed automatically when it is more than 30 days old.}
 }
 \value{
-A data frame with one row per account-year.
+A data frame with one row per account-year: the account's
+details as published, \code{year}, \verb{Recorded emissions} (numeric, tonnes
+of CO2e), \verb{Emissions note} (\code{"EXCLUDED"} or \code{"N/A"} where the report
+has that in place of a figure), and \verb{Static surrender status}.
+\verb{Cumulative emissions} and \verb{Cumulative surrenders} are totals for the
+account over all years, so they repeat on each of its rows and should
+not be summed.
 }
 \description{
 Fetches the UK Emissions Trading Scheme Section 4 compliance
@@ -20,7 +27,7 @@ Registry after the 30 April reconciliation deadline.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   uk <- co2_ukets()
 })
