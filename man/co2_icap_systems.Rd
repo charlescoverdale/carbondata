@@ -27,7 +27,7 @@ each. Use this to find the exact \code{jurisdiction} names accepted by
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 co2_icap_systems()
 options(op)
 }

@@ -41,11 +41,15 @@ from \code{"coverage"} (by jurisdiction) and \code{"coverage_sector"}.
 
 \code{"region"} is accepted because the publisher documents the endpoint,
 but their server currently has no data file behind it for any gas;
-the call errors with that explanation until they restore it.
+the call errors with that explanation until they restore it. Their
+\code{"sector"} and \code{"coverage_sector"} files are also unusable as of
+December 2026: every country is run together into one row per sector
+and year. The function checks for this and stops, and will return the
+data again once the publisher repairs the files.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   ecp <- co2_ecp_prices(country = "United Kingdom")
 })

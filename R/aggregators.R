@@ -28,13 +28,23 @@
 #'   refreshed automatically when it is more than a day old.
 #'
 #' @return A data frame with `date`, `jurisdiction`, `market_type`
-#'   (`"primary"` auction or `"secondary"`), `price`, and `currency`.
+#'   (`"primary"` auction or `"secondary"`), `price`, `currency`,
+#'   `price_usd`, and `price_eur`. `price` is in the currency named in
+#'   `currency`, which is the system's own; `price_usd` and `price_eur`
+#'   are ICAP's conversions of it at the rate of the day, for comparing
+#'   systems. Swiss auctions have been held in euros since November 2020,
+#'   so `currency` is `"EUR"` for those, although ICAP labels the whole
+#'   Swiss series CHF.
+#'
+#'   The three prices are `NA` for an auction that did not clear, which
+#'   ICAP publishes as a price of zero (10 of the 12 New Zealand auctions
+#'   between 2023 and March 2026, for example).
 #'
 #' @family aggregators
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' prices <- co2_icap_prices(jurisdiction = "EU ETS")
 #' options(op)
 #' }
@@ -52,18 +62,32 @@ co2_icap_prices <- function(jurisdiction = NULL, include_download = FALSE,
     for (mt in c("primary", "secondary")) {
       vals <- sys$values[[mt]]
       if (is.null(vals) || length(vals) == 0L) next
-      price <- suppressWarnings(as.numeric(unlist(
-        lapply(vals, function(v) if (length(v) == 0L) NA_real_ else v[[1L]]),
-        use.names = FALSE
-      )))
+      # Each observation starts with the price in USD, EUR, and local
+      # currency (checked against EEX, CARB, and UK auction results).
+      # Auctions add price floors and reserve tiers after those three.
+      usd <- .icap_value(vals, 1L)
+      eur <- .icap_value(vals, 2L)
+      price <- .icap_value(vals, 3L)
       keep <- !is.na(price)
       if (!any(keep)) next
+      date <- names(vals)
+      currency <- rep(curr, length(vals))
+      # The Swiss registry has published its results in EUR since the first
+      # auction after the link with the EU ETS (4 November 2020).
+      swiss_eur <- curr == "CHF" & date >= "2020-11-04" & (price == eur) %in% TRUE
+      currency[swiss_eur] <- "EUR"
+      if (mt == "primary") {
+        unsold <- price %in% 0
+        usd[unsold] <- eur[unsold] <- price[unsold] <- NA
+      }
       parts[[length(parts) + 1L]] <- list(
-        date = names(vals)[keep],
+        date = date[keep],
         jurisdiction = rep(name, sum(keep)),
         market_type = rep(mt, sum(keep)),
         price = price[keep],
-        currency = rep(curr, sum(keep))
+        currency = currency[keep],
+        price_usd = usd[keep],
+        price_eur = eur[keep]
       )
     }
   }
@@ -75,6 +99,8 @@ co2_icap_prices <- function(jurisdiction = NULL, include_download = FALSE,
     market_type = unlist(lapply(parts, `[[`, "market_type"), use.names = FALSE),
     price = unlist(lapply(parts, `[[`, "price"), use.names = FALSE),
     currency = unlist(lapply(parts, `[[`, "currency"), use.names = FALSE),
+    price_usd = unlist(lapply(parts, `[[`, "price_usd"), use.names = FALSE),
+    price_eur = unlist(lapply(parts, `[[`, "price_eur"), use.names = FALSE),
     stringsAsFactors = FALSE
   )
 
@@ -93,6 +119,17 @@ co2_icap_prices <- function(jurisdiction = NULL, include_download = FALSE,
   out
 }
 
+# The i-th number of every ICAP observation in a series.
+#' @noRd
+.icap_value <- function(vals, i) {
+  suppressWarnings(as.numeric(unlist(
+    lapply(vals, function(v) {
+      if (length(v) < i || is.null(v[[i]])) NA_real_ else v[[i]]
+    }),
+    use.names = FALSE
+  )))
+}
+
 #' ICAP systems available
 #'
 #' Lists the emissions trading systems carried by the ICAP Allowance
@@ -108,7 +145,7 @@ co2_icap_prices <- function(jurisdiction = NULL, include_download = FALSE,
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' co2_icap_systems()
 #' options(op)
 #' }
@@ -120,7 +157,7 @@ co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
   out <- do.call(rbind, lapply(split_df, function(g) {
     data.frame(
       jurisdiction = g$jurisdiction[1L],
-      currency = g$currency[1L],
+      currency = paste(unique(g$currency), collapse = "/"),
       market_type = g$market_type[1L],
       first_date = min(g$date),
       last_date = max(g$date),
@@ -137,7 +174,7 @@ co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
 .icap_body <- function(refresh = FALSE) {
   url <- "https://allowancepriceexplorer.icapcarbonaction.com/api/systems"
   dest <- file.path(co2_cache_dir(), "icap_prices.json")
-  if (!file.exists(dest) || refresh) {
+  if (!co2_cached(dest, refresh, 1)) {
     cli_inform(c("i" = "Downloading ICAP Allowance Price Explorer data..."))
   }
   co2_download(url, dest, refresh = refresh, max_age_days = 1)
@@ -228,7 +265,7 @@ co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' wb <- try(co2_world_bank(), silent = TRUE)
 #' options(op)
 #' }
@@ -250,23 +287,18 @@ co2_world_bank <- function(path = NULL, sheet = 1L, refresh = FALSE) {
 
   filename <- co2_safe_filename(basename(url))
   dest <- file.path(co2_cache_dir(), paste0("wb_", filename))
-  if (file.exists(dest) && !refresh) {
+  if (co2_cached(dest, refresh)) {
     cli_inform(c("i" = "Loading {.file {filename}} from cache."))
   } else {
     cli_inform(c("i" = "Downloading {.file {filename}}..."))
-    ok <- tryCatch({
-      co2_download(url, dest, refresh = refresh)
-      TRUE
-    }, error = function(e) FALSE)
-    if (!ok) {
-      if (file.exists(dest)) unlink(dest)
+    tryCatch(co2_download(url, dest, refresh = refresh), co2_http_403 = function(e) {
       cli_abort(c(
         "The World Bank dashboard host refused the request (HTTP 403).",
         "i" = "It blocks automated clients from some networks, so {.pkg carbondata} cannot fetch this file from here.",
         "*" = "Download {.url {url}} in a browser, then pass the local path:",
         " " = "{.code co2_world_bank(path = \"~/Downloads/{filename}\")}"
       ))
-    }
+    })
   }
   df <- readxl::read_excel(dest, sheet = sheet, guess_max = 1048576L)
   co2_clean_names(as.data.frame(df, stringsAsFactors = FALSE))
@@ -283,7 +315,7 @@ co2_world_bank <- function(path = NULL, sheet = 1L, refresh = FALSE) {
 #' releases moved to <https://worldcarbonpricing.org> behind an
 #' emailed download token. This function therefore reads the last
 #' openly published snapshot, the `v2025.0.0` tag, which remains
-#' available and covers 1990 to 2023. For newer vintages, request
+#' available and covers 1989 to 2022. For newer vintages, request
 #' access on the WCPD site. For the companion emissions-weighted
 #' carbon price, which is still served openly, see [co2_ecp_prices()].
 #'
@@ -305,7 +337,7 @@ co2_world_bank <- function(path = NULL, sheet = 1L, refresh = FALSE) {
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   uk <- co2_rff_pricing("United_Kingdom")
 #' })
@@ -321,21 +353,16 @@ co2_rff_pricing <- function(country, version = "v2025.0.0", refresh = FALSE) {
     version, filename
   )
   dest <- file.path(co2_cache_dir(), paste0("rff_", version, "_", filename))
-  if (!file.exists(dest) || refresh) {
+  if (!co2_cached(dest, refresh)) {
     cli_inform(c("i" = "Downloading RFF World Carbon Pricing Database for {country}..."))
-    ok <- tryCatch({
-      co2_download(url, dest, refresh = refresh)
-      TRUE
-    }, error = function(e) FALSE)
-    if (!ok) {
-      if (file.exists(dest)) unlink(dest)
+    tryCatch(co2_download(url, dest, refresh = refresh), co2_http_404 = function(e) {
       cli_abort(c(
         "No WCPD file for country {.val {country}} at release {.val {version}}.",
         "i" = "Country names use underscores, e.g. {.val United_Kingdom}.",
         "i" = "Note that WCPD stopped publishing to GitHub on 2026-05-30;",
         " " = "only tagged releases up to {.val v2025.0.0} remain openly available."
       ))
-    }
+    })
   } else {
     cli_inform(c("i" = "Loading {.file {filename}} from cache."))
   }
@@ -358,7 +385,11 @@ co2_rff_pricing <- function(country, version = "v2025.0.0", refresh = FALSE) {
 #'
 #' `"region"` is accepted because the publisher documents the endpoint,
 #' but their server currently has no data file behind it for any gas;
-#' the call errors with that explanation until they restore it.
+#' the call errors with that explanation until they restore it. Their
+#' `"sector"` and `"coverage_sector"` files are also unusable as of
+#' December 2026: every country is run together into one row per sector
+#' and year. The function checks for this and stops, and will return the
+#' data again once the publisher repairs the files.
 #'
 #' @param level Character. One of `"jurisdiction"` (default),
 #'   `"sector"`, `"coverage"`, `"coverage_sector"`, or `"region"`.
@@ -379,7 +410,7 @@ co2_rff_pricing <- function(country, version = "v2025.0.0", refresh = FALSE) {
 #' @export
 #' @examples
 #' \donttest{
-#' op <- options(carbondata.cache_dir = tempdir())
+#' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   ecp <- co2_ecp_prices(country = "United Kingdom")
 #' })
@@ -399,30 +430,35 @@ co2_ecp_prices <- function(level = c("jurisdiction", "sector", "coverage",
   url <- sprintf("%s/%s?gas=%s&format=csv", .ecp_api_base, endpoint,
                  utils::URLencode(gas, reserved = TRUE))
   dest <- file.path(co2_cache_dir(), sprintf("ecp_%s_%s.csv", endpoint, gas))
-  if (!file.exists(dest) || refresh) {
+  if (!co2_cached(dest, refresh, .co2_max_age)) {
     cli_inform(c("i" = "Downloading ECP {level} data..."))
   }
-  ok <- tryCatch({
-    co2_download(url, dest, refresh = refresh, max_age_days = 30)
-    TRUE
-  }, error = function(e) FALSE)
-  if (!ok) {
-    if (level == "region") {
+  tryCatch(
+    co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age),
+    co2_http_404 = function(e) {
+      if (level == "region") {
+        cli_abort(c(
+          "The publisher has no regional data file behind this endpoint.",
+          "i" = "{.url {(.ecp_api_base)}/prices-region} returns 404 for every gas.",
+          "i" = "Use {.code level = \"jurisdiction\"} and aggregate, or retry later."
+        ))
+      }
       cli_abort(c(
-        "The publisher has no regional data file behind this endpoint.",
-        "i" = "{.url {.ecp_api_base}/prices-region} returns 404 for every gas.",
-        "i" = "Use {.code level = \"jurisdiction\"} and aggregate, or retry later."
+        "The publisher has no ECP {level} data for gas {.val {gas}}.",
+        "i" = "Endpoint: {.url {url}}"
       ))
     }
-    cli_abort(c(
-      "Failed to fetch ECP {level} data for gas {.val {gas}}.",
-      "i" = "Check the gas code, or the service may be unavailable.",
-      "i" = "Endpoint: {.url {url}}"
-    ))
-  }
+  )
 
   df <- utils::read.csv(dest, stringsAsFactors = FALSE, check.names = FALSE,
                         na.strings = c("", "NA"))
+  if (.ecp_collapsed(df)) {
+    cli_abort(c(
+      "The ECP {level} file is malformed at source: all countries are run together in one row.",
+      "i" = "The fault is in the publisher's file, not in your request: {.url {url}}",
+      "i" = "Use {.code level = \"jurisdiction\"} or {.code level = \"coverage\"}, which are intact, or pass {.code refresh = TRUE} later to look for a repaired file."
+    ))
+  }
   if (!is.null(country) && nrow(df) > 0L) {
     jur <- co2_pick(df, c("jurisdiction", "region", "country"), required = TRUE)
     df <- df[tolower(trimws(jur)) %in% tolower(trimws(country)), , drop = FALSE]
@@ -432,4 +468,11 @@ co2_ecp_prices <- function(level = c("jurisdiction", "sector", "coverage",
     rownames(df) <- NULL
   }
   df
+}
+
+# A jurisdiction cell holding many names pasted together. The longest real
+# name in the intact files has 39 characters.
+#' @noRd
+.ecp_collapsed <- function(df) {
+  "jurisdiction" %in% names(df) && any(nchar(df$jurisdiction, "bytes") > 200L, na.rm = TRUE)
 }

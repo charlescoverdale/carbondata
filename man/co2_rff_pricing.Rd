@@ -29,13 +29,13 @@ GitHub and stripped the data files from the default branch; new
 releases moved to \url{https://worldcarbonpricing.org} behind an
 emailed download token. This function therefore reads the last
 openly published snapshot, the \code{v2025.0.0} tag, which remains
-available and covers 1990 to 2023. For newer vintages, request
+available and covers 1989 to 2022. For newer vintages, request
 access on the WCPD site. For the companion emissions-weighted
 carbon price, which is still served openly, see \code{\link[=co2_ecp_prices]{co2_ecp_prices()}}.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   uk <- co2_rff_pricing("United_Kingdom")
 })

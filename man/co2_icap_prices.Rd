@@ -25,7 +25,17 @@ refreshed automatically when it is more than a day old.}
 }
 \value{
 A data frame with \code{date}, \code{jurisdiction}, \code{market_type}
-(\code{"primary"} auction or \code{"secondary"}), \code{price}, and \code{currency}.
+(\code{"primary"} auction or \code{"secondary"}), \code{price}, \code{currency},
+\code{price_usd}, and \code{price_eur}. \code{price} is in the currency named in
+\code{currency}, which is the system's own; \code{price_usd} and \code{price_eur}
+are ICAP's conversions of it at the rate of the day, for comparing
+systems. Swiss auctions have been held in euros since November 2020,
+so \code{currency} is \code{"EUR"} for those, although ICAP labels the whole
+Swiss series CHF.
+
+The three prices are \code{NA} for an auction that did not clear, which
+ICAP publishes as a price of zero (10 of the 12 New Zealand auctions
+between 2023 and March 2026, for example).
 }
 \description{
 Fetches allowance prices across 20+ Emissions Trading Systems from
@@ -36,7 +46,7 @@ prices where available.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 prices <- co2_icap_prices(jurisdiction = "EU ETS")
 options(op)
 }

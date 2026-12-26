@@ -35,7 +35,7 @@ manual copy stays current for months.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 wb <- try(co2_world_bank(), silent = TRUE)
 options(op)
 }
