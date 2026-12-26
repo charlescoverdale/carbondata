@@ -7,25 +7,35 @@
 co2_euets_price(from = NULL, to = NULL, year = NULL, refresh = FALSE)
 }
 \arguments{
-\item{from, to}{Optional character or Date. Date range.}
+\item{from, to}{Optional character or Date. Date range. With \code{to} alone
+the range starts in 2017; with neither, only the current year is
+returned.}
 
-\item{year}{Optional integer year. If supplied, only the file for
-that year is fetched (faster than \code{from}/\code{to}).}
+\item{year}{Optional integer year, from 2017. If supplied, only the
+file for that year is fetched (faster than \code{from}/\code{to}).}
 
 \item{refresh}{Re-download? Default \code{FALSE}.}
 }
 \value{
 A data frame with \code{date}, \code{auction_name}, \code{contract},
 \code{status}, \code{price_eur}, \code{min_bid_eur}, \code{max_bid_eur}, \code{volume_t}.
+A cancelled auction has a price of \code{NA}.
 }
 \description{
 Fetches EU Allowance (EUA) primary-auction settlement prices from
 the EEX public auction report. Auctions are held several times per
-week; each year's file accumulates all auctions for that year.
+week; each year's file accumulates all auctions for that year. EEX
+publishes these files from 2017. For earlier prices see
+\code{\link[=co2_icap_prices]{co2_icap_prices()}}.
+}
+\details{
+From 2017 to 2024 each year also has 5 to 8 auctions of aviation
+allowances, a separate product with its own price. They have \code{contract}
+\code{"EAA3"}; keep \code{"T3PA"} for general allowances only.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   prices <- co2_euets_price(year = 2025)
 })

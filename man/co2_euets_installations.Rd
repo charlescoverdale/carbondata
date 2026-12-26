@@ -28,7 +28,7 @@ come from the latest annual verified-emissions file.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   inst <- co2_euets_installations(country = "PL")
 })
