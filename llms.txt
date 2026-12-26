@@ -4,7 +4,7 @@
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/carbondata/main/llms-full.txt
 
-Version: 0.2.2. License: MIT.
+Version: 0.2.2.9000. License: MIT.
 
 ## Functions
 
@@ -26,7 +26,7 @@ Version: 0.2.2. License: MIT.
 - [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.html): CarbonPlan OffsetsDB (via S3 parquet)
 - [`co2_rff_pricing()`](https://charlescoverdale.github.io/carbondata/reference/co2_rff_pricing.html): RFF World Carbon Pricing Database
 - [`co2_rggi_allowances()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_allowances.html): RGGI allowance distribution by state and year
-- [`co2_rggi_state_proceeds()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_state_proceeds.html): RGGI cumulative state proceeds by auction
+- [`co2_rggi_state_proceeds()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_state_proceeds.html): RGGI state proceeds by auction
 - [`co2_ukets()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets.html): UK ETS verified emissions and surrenders
 - [`co2_ukets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets_allocations.html): UK ETS free allocations
 - [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.html): Berkeley Voluntary Registry Offsets Database

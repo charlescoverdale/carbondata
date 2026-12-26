@@ -1,6 +1,6 @@
 Package: carbondata
 Title: Access Carbon Market Data from Emissions Trading Systems and Voluntary Registries
-Version: 0.2.2
+Version: 0.2.2.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
@@ -14,9 +14,9 @@ Description: Unified access to carbon market data from compliance
     <https://icapcarbonaction.com/en/ets-prices>, global carbon pricing
     from the World Bank Carbon Pricing Dashboard
     <https://carbonpricingdashboard.worldbank.org/>, and the historical
-    'RFF' World Carbon Pricing Database following Dolphin, Pollitt and
-    Newbery (2020) <doi:10.1038/s41597-022-01659-x>. Data is downloaded
-    from public sources on first use and cached locally.
+    'RFF' World Carbon Pricing Database following Dolphin and Xiahou
+    (2022) <doi:10.1038/s41597-022-01659-x>. Data is downloaded from
+    public sources on first use and cached locally.
 Depends: R (>= 4.1.0)
 License: MIT + file LICENSE
 Encoding: UTF-8

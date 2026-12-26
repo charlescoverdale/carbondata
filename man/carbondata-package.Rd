@@ -6,7 +6,7 @@
 \alias{carbondata-package}
 \title{carbondata: Access Carbon Market Data from Emissions Trading Systems and Voluntary Registries}
 \description{
-Unified access to carbon market data from compliance emissions trading systems ('EU ETS', 'UK ETS', 'RGGI', California Cap-and-Trade) and voluntary carbon markets (Verra, Gold Standard, American Carbon Registry, Climate Action Reserve, via the Berkeley Voluntary Registry Offsets Database and the 'CarbonPlan' 'OffsetsDB' API). Includes cross-market price data from the 'International Carbon Action Partnership' ('ICAP') Allowance Price Explorer \url{https://icapcarbonaction.com/en/ets-prices}, global carbon pricing from the World Bank Carbon Pricing Dashboard \url{https://carbonpricingdashboard.worldbank.org/}, and the historical 'RFF' World Carbon Pricing Database following Dolphin, Pollitt and Newbery (2020) \doi{10.1038/s41597-022-01659-x}. Data is downloaded from public sources on first use and cached locally.
+Unified access to carbon market data from compliance emissions trading systems ('EU ETS', 'UK ETS', 'RGGI', California Cap-and-Trade) and voluntary carbon markets (Verra, Gold Standard, American Carbon Registry, Climate Action Reserve, via the Berkeley Voluntary Registry Offsets Database and the 'CarbonPlan' 'OffsetsDB' API). Includes cross-market price data from the 'International Carbon Action Partnership' ('ICAP') Allowance Price Explorer \url{https://icapcarbonaction.com/en/ets-prices}, global carbon pricing from the World Bank Carbon Pricing Dashboard \url{https://carbonpricingdashboard.worldbank.org/}, and the historical 'RFF' World Carbon Pricing Database following Dolphin and Xiahou (2022) \doi{10.1038/s41597-022-01659-x}. Data is downloaded from public sources on first use and cached locally.
 }
 \seealso{
 Useful links:
@@ -18,11 +18,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Charles Coverdale \email{charlesfcoverdale@gmail.com}
+\strong{Maintainer}: Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID})
 
 Authors:
 \itemize{
-  \item Charles Coverdale \email{charlesfcoverdale@gmail.com}
+  \item Charles Coverdale \email{charlesfcoverdale@gmail.com} (\href{https://orcid.org/0009-0005-0405-6153}{ORCID})
 }
 
 }

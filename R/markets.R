@@ -49,14 +49,14 @@ co2_markets_data <- data.frame(
     "voluntary", "voluntary"
   ),
   coverage_start = c(
-    2005L, 2021L, 2009L, 2013L,
-    2005L, 1990L, 1990L, 1990L,
+    2008L, 2021L, 2008L, 2013L,
+    2005L, 1990L, 1989L, 1989L,
     1996L, 1996L
   ),
   jurisdiction = c(
     "EU + EEA", "United Kingdom", "US Northeast (11 states)", "California",
     "Global (multi-ETS)", "Global (carbon taxes + ETS)", "National (200+ countries)",
-    "Global (jurisdiction, sector, region)",
+    "Global (by jurisdiction)",
     "Global (5 voluntary registries)", "Global (voluntary)"
   ),
   function_name = c(
@@ -72,14 +72,14 @@ co2_markets_data <- data.frame(
     "co2_offsets_db"
   ),
   notes = c(
-    "Largest ETS globally; covers ~10k installations in stationary sectors plus aviation.",
+    "Covers ~10k installations in stationary sectors plus aviation, and shipping from 2024. Auction prices from 2017.",
     "Launched 2021 post-Brexit; covers power and industry; linked carbon price floor.",
-    "Power sector only across 11 US states; quarterly auctions.",
+    "Power sector only across 11 US states; quarterly auctions since September 2008.",
     "Multi-sector; linked with Quebec (Western Climate Initiative); quarterly auctions.",
     "Curated price series across 20+ ETS; single best cross-market comparator.",
     "Biannual dashboard. Host blocks programmatic access; may need a manual download.",
     "Frozen at the v2025.0.0 release; WCPD left GitHub on 2026-05-30.",
-    "Emissions-weighted carbon prices and coverage; the live successor to WCPD on GitHub.",
+    "Emissions-weighted carbon prices and coverage; the live successor to WCPD on GitHub. Sector files malformed at source (December 2026).",
     "Aggregates Verra, Gold Standard, ACR, CAR, ART TREES. Released bimonthly.",
     "S3 parquet snapshots; publication became irregular in 2026 (last seen 2026-06-01)."
   ),
