@@ -152,12 +152,21 @@ test_that("co2_download honours max_age_days", {
   # Fresh enough to serve from cache without touching the network.
   expect_equal(co2_download("https://invalid.invalid/x", dest,
                             max_age_days = 30), dest)
-  # Older than the TTL, so it must attempt a download and fail loudly
-  # rather than silently serving a stale file.
+  # Older than the limit, so it must attempt a download. When that fails
+  # the old copy is served, with its age, rather than nothing at all.
   Sys.setFileTime(dest, Sys.time() - 60 * 60 * 24 * 40)
+  expect_warning(
+    old <- suppressMessages(
+      co2_download("https://invalid.invalid/x", dest, max_age_days = 30)
+    ),
+    "40 days ago"
+  )
+  expect_equal(readLines(old), "stale")
+  # An explicit refresh still fails loudly, and leaves the old copy there.
   expect_error(suppressMessages(
-    co2_download("https://invalid.invalid/x", dest, max_age_days = 30)
+    co2_download("https://invalid.invalid/x", dest, refresh = TRUE)
   ))
+  expect_true(file.exists(dest))
 })
 
 test_that("co2_request sets connect and stall timeouts", {

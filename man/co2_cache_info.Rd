@@ -13,12 +13,13 @@ A list with elements \code{dir}, \code{n_files}, \code{size_bytes},
 }
 \description{
 Returns information about the local cache: directory, file count,
-size, and list of cached files. Useful for debugging stale
+size, and list of the files this package has downloaded, the same ones
+\code{\link[=co2_clear_cache]{co2_clear_cache()}} would delete. Useful for debugging stale
 results or deciding whether to call \code{\link[=co2_clear_cache]{co2_clear_cache()}}.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 co2_cache_info()
 options(op)
 }

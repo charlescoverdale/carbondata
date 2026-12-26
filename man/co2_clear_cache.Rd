@@ -10,12 +10,13 @@ co2_clear_cache()
 Invisibly returns \code{NULL}.
 }
 \description{
-Deletes all locally cached carbon market data files. The next
-call to any data function will re-download.
+Deletes the data files this package has downloaded. The next call to
+any data function will re-download. Anything else in the cache folder
+is left alone.
 }
 \examples{
 \donttest{
-op <- options(carbondata.cache_dir = tempdir())
+op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 co2_clear_cache()
 options(op)
 }

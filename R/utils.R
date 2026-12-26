@@ -31,6 +31,9 @@ co2_validate_year <- function(year, min_year = 1990L) {
 # Normalise a date argument to ISO string or NULL
 co2_validate_date <- function(x, arg = "date") {
   if (is.null(x)) return(NULL)
+  if (length(x) != 1L) {
+    cli_abort("{.arg {arg}} must be a single date, not {length(x)} values.")
+  }
   d <- tryCatch(as.Date(x), error = function(e) NA)
   if (is.na(d)) {
     cli_abort("{.arg {arg}} must be a date or ISO string (YYYY-MM-DD).")
@@ -90,17 +93,46 @@ co2_request <- function(url) {
   req
 }
 
+# Age limit, in days, for files a publisher replaces under the same name.
+.co2_max_age <- 30
+
+# Whether a downloaded file is a web page rather than the data file asked for.
+co2_is_html <- function(path) {
+  start <- readBin(path, "raw", n = 512L)
+  start <- rawToChar(start[start != as.raw(0L)])
+  grepl("^[^<[:alnum:]]*<(!doctype[[:space:]]+html|html)", start,
+        ignore.case = TRUE, useBytes = TRUE)
+}
+
+# Whether the cached copy can be served as it stands. An earlier version
+# could cache a web page under a data file's name, so that never counts.
+co2_cached <- function(dest, refresh = FALSE, max_age_days = Inf) {
+  file.exists(dest) && !refresh && !co2_is_html(dest) &&
+    difftime(Sys.time(), file.mtime(dest), units = "days") <= max_age_days
+}
+
 # Download a URL to a file with caching. `max_age_days` re-downloads a
 # cached file older than the given age; use for sources that update in
-# place under a stable filename (EEX current-year report, ICAP JSON).
+# place under a stable filename (EEX current-year report, ICAP JSON). When
+# that download fails, the old copy is still served, with a warning.
 co2_download <- function(url, dest, refresh = FALSE, max_age_days = Inf) {
-  if (file.exists(dest) && !refresh) {
-    age_days <- as.numeric(difftime(Sys.time(), file.mtime(dest), units = "days"))
-    if (age_days <= max_age_days) {
-      return(dest)
-    }
-    cli_inform(c("i" = "Cached copy is {round(age_days, 1)} days old; re-downloading."))
+  if (co2_cached(dest, refresh, max_age_days)) return(dest)
+  if (refresh || !file.exists(dest) || co2_is_html(dest)) {
+    return(co2_fetch(url, dest))
   }
+  age <- round(as.numeric(difftime(Sys.time(), file.mtime(dest), units = "days")), 1)
+  cli_inform(c("i" = "Cached copy is {age} days old; re-downloading."))
+  tryCatch(co2_fetch(url, dest), error = function(e) {
+    cli_warn(c(
+      "!" = "Could not refresh {.file {basename(dest)}}, so using the cached copy from {age} days ago.",
+      "x" = "{conditionMessage(e)}"
+    ))
+    dest
+  })
+}
+
+# Fetch a URL into the cache, whatever is already there.
+co2_fetch <- function(url, dest) {
   # Download to a temporary file and move it into place only on
   # success. httr2 writes the response body to `path` before it raises
   # on an HTTP error, so writing straight to `dest` leaves the error
@@ -114,10 +146,10 @@ co2_download <- function(url, dest, refresh = FALSE, max_age_days = Inf) {
     error = function(e) {
       cli_abort(c(
         "Failed to download {.url {url}}.",
-        "x" = conditionMessage(e),
-        "i" = "If the publisher has moved the file, pass {.code refresh = TRUE}",
-        " " = "or report at https://github.com/charlescoverdale/carbondata/issues."
-      ))
+        "x" = "{co2_reason(e)}",
+        "i" = "If the publisher has moved the file, please report at",
+        " " = "https://github.com/charlescoverdale/carbondata/issues."
+      ), class = co2_error_class(e))
     }
   )
   status <- httr2::resp_status(resp)
@@ -139,6 +171,13 @@ co2_download <- function(url, dest, refresh = FALSE, max_age_days = Inf) {
       " " = "https://github.com/charlescoverdale/carbondata/issues."
     ))
   }
+  if (co2_is_html(tmp)) {
+    cli_abort(c(
+      "{.url {url}} returned a web page, not a data file.",
+      "i" = "The publisher may have moved the file; please report at",
+      " " = "https://github.com/charlescoverdale/carbondata/issues."
+    ))
+  }
   if (!file.rename(tmp, dest)) {
     # rename fails across filesystems; fall back to a copy.
     if (!file.copy(tmp, dest, overwrite = TRUE)) {
@@ -146,6 +185,24 @@ co2_download <- function(url, dest, refresh = FALSE, max_age_days = Inf) {
     }
   }
   dest
+}
+
+# The underlying cause of a failed request. httr2 wraps connection
+# failures, so the useful line ("Could not connect to server") is in the
+# parent condition.
+co2_reason <- function(e) {
+  msg <- conditionMessage(e)
+  if (inherits(e$parent, "condition")) {
+    msg <- paste(msg, conditionMessage(e$parent))
+  }
+  msg
+}
+
+# Mark an error with the HTTP status behind it, if the server answered, so
+# callers can tell "no such file" from "no connection".
+co2_error_class <- function(e) {
+  status <- sub("^httr2_http_", "", grep("^httr2_http_[0-9]+$", class(e), value = TRUE))
+  if (length(status) == 0L) "co2_no_answer" else paste0("co2_http_", status[1L])
 }
 
 # Fetch HTML from a landing page and extract download URLs matching a regex.
@@ -158,8 +215,8 @@ co2_scrape_links <- function(page_url, pattern) {
     error = function(e) {
       cli_abort(c(
         "Failed to reach landing page {.url {page_url}}.",
-        "x" = conditionMessage(e)
-      ))
+        "x" = "{co2_reason(e)}"
+      ), class = co2_error_class(e))
     }
   )
   if (httr2::resp_status(resp) >= 400L) {
@@ -209,7 +266,11 @@ co2_latest_release <- function(urls) {
       return(parts[1L] * 10000 + parts[2L] * 100 + parts[3L])
     }
     y <- regmatches(f, regexpr("(19|20)\\d{2}", f))
-    if (length(y) == 1L) return(as.integer(y) * 10000)
+    if (length(y) == 1L) {
+      # GOV.UK names carry the month as a word ("table-october-2026").
+      month <- which(vapply(tolower(month.name), grepl, logical(1L), x = tolower(f)))
+      return(as.integer(y) * 10000 + 100 * max(month, 0L))
+    }
     NA_real_
   }, numeric(1L))
   if (all(is.na(score))) return(sort(urls, decreasing = TRUE)[1L])
