@@ -111,7 +111,9 @@ Other EU ETS:
 ``` r
 # \donttest{
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
-de <- co2_euets_emissions(country = "DE")
+try({
+  de <- co2_euets_emissions(country = "DE")
+})
 #> ℹ Loading verified_emissions_2025_en.xlsx from cache.
 #> Warning: ! 2025 is incomplete: 77 accounts with emissions in 2024 have no figure for
 #>   2025.

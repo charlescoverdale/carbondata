@@ -7,6 +7,10 @@
 These came from an audit of every exported function against the
 publishers’ own files.
 
+- Four examples stopped with an error when the publisher’s website was
+  down or had changed. They now report the problem and carry on, as
+  CRAN’s policy on internet resources asks.
+
 - [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
   warns when the last year of the file is in the result, because DG
   CLIMA extracts the file before every operator has reported. For 2025,

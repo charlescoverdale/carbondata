@@ -30,7 +30,7 @@ Other configuration:
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 co2_cache_info()
 #> $dir
-#> [1] "/tmp/RtmpZPzeXN/carbondata"
+#> [1] "/tmp/Rtmpi2cVgA/carbondata"
 #> 
 #> $n_files
 #> [1] 0

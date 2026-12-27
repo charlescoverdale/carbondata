@@ -79,7 +79,9 @@ Other aggregators:
 ``` r
 # \donttest{
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
-prices <- co2_icap_prices(jurisdiction = "EU ETS")
+try({
+  prices <- co2_icap_prices(jurisdiction = "EU ETS")
+})
 #> ℹ Downloading ICAP Allowance Price Explorer data...
 options(op)
 # }

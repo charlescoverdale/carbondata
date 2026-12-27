@@ -43,7 +43,7 @@ Other aggregators:
 ``` r
 # \donttest{
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
-co2_icap_systems()
+try(co2_icap_systems())
 #>                                            jurisdiction currency market_type
 #> 1              Beijing (Pilot) Emissions Trading System      CNY     primary
 #> 2              Beijing (Pilot) Emissions Trading System      CNY   secondary

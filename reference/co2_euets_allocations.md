@@ -98,7 +98,9 @@ Other EU ETS:
 ``` r
 # \donttest{
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
-alloc <- co2_euets_allocations(country = "DE")
+try({
+  alloc <- co2_euets_allocations(country = "DE")
+})
 #> ℹ Downloading DG CLIMA verified_emissions file for 2025...
 options(op)
 # }
