@@ -169,7 +169,9 @@
 #' @examples
 #' \donttest{
 #' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
-#' de <- co2_euets_emissions(country = "DE")
+#' try({
+#'   de <- co2_euets_emissions(country = "DE")
+#' })
 #' options(op)
 #' }
 co2_euets_emissions <- function(country = NULL, year = NULL,
@@ -253,7 +255,9 @@ co2_euets_emissions <- function(country = NULL, year = NULL,
 #' @examples
 #' \donttest{
 #' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
-#' alloc <- co2_euets_allocations(country = "DE")
+#' try({
+#'   alloc <- co2_euets_allocations(country = "DE")
+#' })
 #' options(op)
 #' }
 co2_euets_allocations <- function(country = NULL, year = NULL,

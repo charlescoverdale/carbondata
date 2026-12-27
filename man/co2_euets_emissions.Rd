@@ -90,7 +90,9 @@ system, is \code{NA}.
 \examples{
 \donttest{
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
-de <- co2_euets_emissions(country = "DE")
+try({
+  de <- co2_euets_emissions(country = "DE")
+})
 options(op)
 }
 }

@@ -75,7 +75,9 @@ million allowances between the 2024 and the 2025 file.
 \examples{
 \donttest{
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
-alloc <- co2_euets_allocations(country = "DE")
+try({
+  alloc <- co2_euets_allocations(country = "DE")
+})
 options(op)
 }
 }

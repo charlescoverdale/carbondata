@@ -56,7 +56,9 @@
 #' @examples
 #' \donttest{
 #' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
-#' prices <- co2_icap_prices(jurisdiction = "EU ETS")
+#' try({
+#'   prices <- co2_icap_prices(jurisdiction = "EU ETS")
+#' })
 #' options(op)
 #' }
 co2_icap_prices <- function(jurisdiction = NULL, include_download = FALSE,
@@ -164,7 +166,7 @@ co2_icap_prices <- function(jurisdiction = NULL, include_download = FALSE,
 #' @examples
 #' \donttest{
 #' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
-#' co2_icap_systems()
+#' try(co2_icap_systems())
 #' options(op)
 #' }
 co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
