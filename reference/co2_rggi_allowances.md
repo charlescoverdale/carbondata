@@ -1,8 +1,9 @@
 # RGGI allowance distribution by state and year
 
 Fetches the Regional Greenhouse Gas Initiative (RGGI) annual CO2
-allowance distribution table from the public RGGI website. Covers 11
-participating US states from 2009 onwards.
+allowance distribution table from the public RGGI website. Covers the
+states taking part in each year from 2009: between 9 and 11, and 11 in
+2026.
 
 ## Usage
 
@@ -14,7 +15,8 @@ co2_rggi_allowances(year = NULL, refresh = FALSE)
 
 - year:
 
-  Integer year (2009-present). Default is the current year.
+  Integer year (2009-present). Default is the current year, or the year
+  before, with a message, while RGGI has not published the current one.
 
 - refresh:
 
@@ -30,11 +32,15 @@ varies a little by year). Cells RGGI marks `N/A` are `NA`.
 
 ## Details
 
-Auction clearing prices are NOT returned here because RGGI publishes
-them only as per-auction PDFs (no CSV aggregation exists). For RGGI
-prices, use
+**Units.** An RGGI allowance is for one short ton of CO2, which is 0.907
+metric tonnes.
+
+**Prices.** Clearing prices are not returned here. RGGI lists them, per
+short ton, at
+<https://www.rggi.org/auctions/auction-results/prices-volumes>.
 [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
-with `jurisdiction = "Regional Greenhouse Gas Initiative"`.
+with `jurisdiction = "RGGI"` gives them per metric tonne, which is 10.2%
+more: divide by 1.1023 before multiplying by allowances.
 
 ## See also
 

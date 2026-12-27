@@ -15,10 +15,11 @@ co2_icap_systems(include_download = FALSE, refresh = FALSE)
 
 - include_download:
 
-  Logical. ICAP publishes a second "(download)" copy of several systems
-  carrying the same prices as the main series. These are excluded by
-  default, because including them duplicates a system in any chart or
-  average. Set `TRUE` to keep them.
+  Logical. ICAP publishes a second "(download)" series for several
+  systems: the same auctions, and a weekly average of secondary prices
+  that ends six months earlier. It is the series ICAP offers for
+  download. Excluded by default, so that a system does not appear twice
+  in a chart or average. Set `TRUE` to keep it.
 
 - refresh:
 

@@ -73,17 +73,16 @@ From 2013 the file splits it into three parts, returned beside the
 total: allowances for existing installations under Article 10a(1) of the
 EU ETS Directive, allowances from the new entrants' reserve (Article
 10a(7)), and transitional allowances for modernising electricity
-generation (Article 10c). The European Environment Agency adds up the
-same three parts for "freely allocated allowances" in its EU ETS data
-viewer.
+generation (Article 10c). These are the definitions in the file's own
+notes.
 
-Two small items in the file are not included: allowances issued to
-aircraft operators by Iceland (56,034 in 2025) and Swiss ETS allowances.
+Three small items in the file are not included: allowances issued to
+aircraft operators by Iceland (56,034 in 2025), Swiss ETS allowances,
+and the 2025 file's column for support for sustainable aviation fuel,
+which records none.
 
-## References
-
-European Environment Agency. EU Emissions Trading System data viewer.
-<https://www.eea.europa.eu/en/analysis/maps-and-charts/emissions-trading-viewer-1-dashboards>
+Later files revise the last year a little: 2024 went from 525.2 to 513.2
+million allowances between the 2024 and the 2025 file.
 
 ## See also
 

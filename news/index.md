@@ -7,6 +7,71 @@
 These came from an audit of every exported function against the
 publishers’ own files.
 
+- [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
+  warns when the last year of the file is in the result, because DG
+  CLIMA extracts the file before every operator has reported. For 2025,
+  1,098 accounts with 89.8 Mt in 2024 have no figure, so the default
+  totals of 1,095.0 Mt for 2024 and 992.0 Mt for 2025 cannot be
+  compared. Accounts that reported in both years fell by 1.5%, not 9.4%.
+
+- [`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md)
+  and
+  [`co2_rggi_allowances()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_allowances.md)
+  with their defaults stopped with an error from 1 January until the
+  first file of the year was published. They now return the year before,
+  with a message, and a longer range of prices keeps the years there
+  are.
+
+- [`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md)
+  returns the oldest auction first. **Row order changes**: each year ran
+  newest first, with the years in order, so
+  [`head()`](https://rdrr.io/r/utils/head.html) and
+  [`tail()`](https://rdrr.io/r/utils/head.html) of a range gave neither
+  the first nor the last auction, and a line chart zigzagged.
+
+- [`co2_euets_installations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_installations.md)
+  reads DG CLIMA’s list of April 2024, not the one of August 2012.
+  **Results change**: 16,394 operators, aircraft operators, Croatia, and
+  Northern Ireland among them, with new columns `company_number`, `lei`,
+  and `permit_revoked`. The United Kingdom is only in the old list:
+  `snapshot = "2012"`.
+
+- [`co2_ukets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets_allocations.md)
+  includes the 2027 allocations published on 22 December 2026, which are
+  in a file of their own. The two tables are joined by installation, and
+  rows are in order of installation number.
+
+- [`co2_rff_pricing()`](https://charlescoverdale.github.io/carbondata/reference/co2_rff_pricing.md)
+  finds the files for states and provinces, such as `"California"`,
+  which it said did not exist, and accepts spaces in names. The files
+  for Canada and the United States hold national schemes only and so
+  show no price: the function now says so.
+
+- [`co2_ukets()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets.md),
+  [`co2_ukets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets_allocations.md),
+  [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.md),
+  and
+  [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.md)
+  can be used without a connection. They stopped, even with the file in
+  the cache; they now use the newest cached copy and warn.
+
+- `co2_world_bank(path = )` reads a file in the same way as a download.
+  Line breaks stayed in column names, and a column blank for its first
+  1,000 rows lost its values. When the host refuses the request, the
+  message points to the dashboard page, not to a file from 2025.
+
+- [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.md)
+  leaves out two working columns of the publisher’s.
+
+- [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
+  takes a name as text, not as a pattern, so `"(from 2019)"` works.
+
+- A server that asks for a wait of more than 20 seconds is reported at
+  once. R waited for as long as it was told to.
+
+- Clear messages for a missing or repeated argument, a year that is not
+  a whole number, and a `from` after `to`.
+
 - [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
   returned US dollar prices labelled with each system’s own currency.
   **Results change** for every system not priced in dollars: `price` is
@@ -32,10 +97,10 @@ publishers’ own files.
 - [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md)
   and
   [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
-  return all free allocation, the three parts the EEA counts. **Results
-  change** for 2013 onwards: the 2013 total was 894.8 million and is now
-  1,045.9 million. Free allocation from the new entrants’ reserve and
-  under Article 10c was left out.
+  return all free allocation, in its three parts. **Results change** for
+  2013 onwards: the 2013 total was 894.8 million and is now 1,045.9
+  million. Free allocation from the new entrants’ reserve and under
+  Article 10c was left out.
   [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md)
   has a column for each part.
 
@@ -76,8 +141,9 @@ publishers’ own files.
 
 - [`co2_ukets()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets.md)
   returns one row per account and year, as its help said, with numeric
-  emissions. **Results change**: it returned one row per account with a
-  text column for each year. “EXCLUDED” is now in `Emissions note`.
+  emissions, for the years with any (2021 to 2025). **Results change**:
+  it returned one row per account with a text column for each year.
+  “EXCLUDED” is now in `Emissions note`.
 
 - [`co2_rggi_state_proceeds()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_state_proceeds.md)
   returns numbers, one row per auction, with the same columns for every
@@ -116,8 +182,16 @@ publishers’ own files.
   strips all footnote marks from names, such as “Retired4,5”.
 
 - Help and README: corrected what each source covers and the README’s EU
-  ETS total for 2024 (1.10 billion tonnes, not 1.19). The World Carbon
-  Pricing Database is credited to Dolphin and Xiahou (2022).
+  ETS total for 2024 (1,095 million tonnes, not 1,190). The World Carbon
+  Pricing Database is credited to Dolphin and Xiahou (2022), and the
+  emissions-weighted prices to Dolphin and Merkle (2024). The help now
+  gives the units of those prices (2021 US dollars), says that RGGI
+  allowances are for short tons while ICAP’s RGGI prices are per metric
+  tonne, says when the United Kingdom left the EU ETS figures, and names
+  the sources that do not allow commercial use. The README is built from
+  code.
+
+- httr2 1.2.2 or later is needed.
 
 ## carbondata 0.2.2
 

@@ -2,7 +2,7 @@
 
 ## Compliance Markets
 
-ETS allowances, prices, and allocation data
+Emissions, allowances, and prices of emissions trading systems
 
 - [`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md)
   : EU ETS allowance (EUA) auction settlement prices
@@ -13,7 +13,7 @@ ETS allowances, prices, and allocation data
 - [`co2_euets_surrendered()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_surrendered.md)
   : EU ETS compliance status and cumulative surrendered units
 - [`co2_euets_installations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_installations.md)
-  : EU ETS installation registry (historical 2012 snapshot)
+  : EU ETS list of operators
 - [`co2_euets_files()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_files.md)
   : List the EU ETS data file vintages available
 - [`co2_ukets()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets.md)
@@ -21,9 +21,9 @@ ETS allowances, prices, and allocation data
 - [`co2_ukets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets_allocations.md)
   : UK ETS free allocations
 - [`co2_california_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_california_prices.md)
-  : California Cap-and-Trade auction settlement prices
+  : California Cap-and-Invest auction settlement prices
 - [`co2_california_caps()`](https://charlescoverdale.github.io/carbondata/reference/co2_california_caps.md)
-  : California overall emissions caps
+  : California allowance budgets
 - [`co2_rggi_allowances()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_allowances.md)
   : RGGI allowance distribution by state and year
 - [`co2_rggi_state_proceeds()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_state_proceeds.md)
@@ -33,25 +33,25 @@ ETS allowances, prices, and allocation data
 - [`co2_icap_systems()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_systems.md)
   : ICAP systems available
 
-## Voluntary Markets
+## Offset Registries
 
-Verra, Gold Standard, ACR, CAR, and offset databases
+Projects and credits of Verra, Gold Standard, and others
 
 - [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.md)
   : Berkeley Voluntary Registry Offsets Database
 - [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.md)
-  : CarbonPlan OffsetsDB (via S3 parquet)
+  : CarbonPlan OffsetsDB
 - [`co2_cad_trust()`](https://charlescoverdale.github.io/carbondata/reference/co2_cad_trust.md)
   : Climate Action Data Trust (not supported)
 
 ## Policy and Pricing
 
-World Bank and RFF carbon pricing data
+Carbon prices by country
 
 - [`co2_world_bank()`](https://charlescoverdale.github.io/carbondata/reference/co2_world_bank.md)
   : World Bank Carbon Pricing Dashboard
 - [`co2_rff_pricing()`](https://charlescoverdale.github.io/carbondata/reference/co2_rff_pricing.md)
-  : RFF World Carbon Pricing Database
+  : World Carbon Pricing Database (WCPD)
 - [`co2_ecp_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_ecp_prices.md)
   : Emissions-weighted carbon prices (ECP)
 

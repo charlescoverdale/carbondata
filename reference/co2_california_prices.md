@@ -1,9 +1,9 @@
-# California Cap-and-Trade auction settlement prices
+# California Cap-and-Invest auction settlement prices
 
 Fetches the California Air Resources Board auction settlement price time
-series, updated quarterly after each joint California- Quebec auction.
-The series starts with the first joint auction, in the fourth quarter of
-2014.
+series for the programme formerly called Cap-and-Trade, updated
+quarterly after each joint California- Quebec auction. The series starts
+with the first joint auction, in the fourth quarter of 2014.
 
 ## Usage
 
@@ -40,7 +40,7 @@ op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   prices <- co2_california_prices()
 })
-#> ℹ Downloading California Cap-and-Trade auction prices...
+#> ℹ Downloading California auction prices...
 options(op)
 # }
 ```

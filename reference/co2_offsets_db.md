@@ -1,9 +1,10 @@
-# CarbonPlan OffsetsDB (via S3 parquet)
+# CarbonPlan OffsetsDB
 
-Fetches the CarbonPlan OffsetsDB daily snapshots of voluntary carbon
-market projects and credits, stored as Parquet in a public S3 bucket.
-Covers Verra, ART TREES, Gold Standard, American Carbon Registry, and
-Climate Action Reserve.
+Downloads a snapshot of CarbonPlan's OffsetsDB, a database of carbon
+offset projects and credits, stored as Parquet files in a public S3
+bucket. The last one, of 1 June 2026, covers seven registries: Verra,
+Gold Standard, Climate Action Reserve, American Carbon Registry,
+Cercarbono, Isometric, and ART TREES.
 
 ## Usage
 
@@ -26,7 +27,9 @@ co2_offsets_db(
 
   Optional character. ISO date of the snapshot to fetch. The function
   walks backwards from this date to find a published snapshot. Default
-  [`Sys.Date()`](https://rdrr.io/r/base/Sys.time.html).
+  today. A date whose snapshot is in the cache needs no connection. If
+  the bucket cannot be reached, the newest cached snapshot up to this
+  date is used, with a warning.
 
 - max_lookback:
 
@@ -40,15 +43,12 @@ co2_offsets_db(
 
 ## Value
 
-A file path to the downloaded Parquet file. The caller must have `arrow`
-or `nanoparquet` installed to read it.
+The path of the downloaded Parquet file.
 
 ## Details
 
-The CarbonPlan REST API at `offsets-db-api.carbonplan.org` was
-deprecated; this function uses the S3 bucket directly. Parquet reading
-requires an installed Parquet reader; the `arrow` package is the
-recommended suggest.
+The function returns the location of the file. Read it with the `arrow`
+or the `nanoparquet` package.
 
 **Updates are paused.** CarbonPlan has published no snapshot since 1
 June 2026, and says it has paused updating OffsetsDB while it deals with
@@ -70,12 +70,12 @@ Other voluntary markets:
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   path <- co2_offsets_db("projects")
-  if (requireNamespace("arrow", quietly = TRUE)) {
-  df <- arrow::read_parquet(path)
+  if (requireNamespace("nanoparquet", quietly = TRUE)) {
+    df <- nanoparquet::read_parquet(path)
   }
 })
-#> Warning: ! No OffsetsDB snapshot within 180 days of 2026-12-26, so returning the last
-#>   one CarbonPlan published (2026-06-01, 208 days old).
+#> Warning: ! No OffsetsDB snapshot within 180 days of 2026-12-27, so returning the last
+#>   one CarbonPlan published (2026-06-01, 209 days old).
 #> ℹ CarbonPlan has paused updating OffsetsDB.
 #> ℹ Downloading OffsetsDB projects snapshot from 2026-06-01...
 options(op)

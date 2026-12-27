@@ -1,9 +1,9 @@
 # UK ETS verified emissions and surrenders
 
-Fetches the UK Emissions Trading Scheme Section 4 compliance report
-(verified emissions and allowance surrenders per account per scheme
-year), published annually by the UK Emissions Trading Registry after the
-30 April reconciliation deadline.
+Fetches the UK Emissions Trading Registry's compliance report (section 5
+of its public reports): verified emissions and surrender status per
+account and scheme year from 2021, published after the 30 April
+reconciliation deadline.
 
 ## Usage
 
@@ -23,7 +23,10 @@ co2_ukets(refresh = FALSE)
 A data frame with one row per account-year: the account's details as
 published, `year`, `Recorded emissions` (numeric, tonnes of CO2e),
 `Emissions note` (`"EXCLUDED"` or `"N/A"` where the report has that in
-place of a figure), and `Static surrender status`.
+place of a figure), and `Static surrender status`: `A` (allowances
+surrendered cover verified emissions), `B` (they do not), `C` (emissions
+were not reported), `EXCLUDED`, or `NOT_APPLICABLE`. A year for which
+the report has columns but no emissions yet is left out.
 `Cumulative emissions` and `Cumulative surrenders` are totals for the
 account over all years, so they repeat on each of its rows and should
 not be summed.

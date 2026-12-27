@@ -1,8 +1,9 @@
 # Berkeley Voluntary Registry Offsets Database
 
 Fetches the Berkeley GSPP Voluntary Registry Offsets Database, an
-aggregator of Verra, Gold Standard, ACR, CAR, and ART TREES project
-registrations and issuances. Released bimonthly under CC BY 4.0.
+aggregator of project registrations and issuances from six registries:
+Verra, Gold Standard, ACR, CAR, ART TREES, and Isometric. A new version
+comes out about every two months, under CC BY 4.0.
 
 ## Usage
 
@@ -18,14 +19,16 @@ co2_vrod(sheet = "PROJECTS", refresh = FALSE)
   project register and the only sheet that is a tidy table: it is parsed
   properly, with the header row located and tally rows dropped. The
   workbook's other sheets are charts, documentation, and drop-down
-  lookups rather than datasets; naming one reads it verbatim and you get
-  whatever layout it happens to have.
+  lookups, except `"Archive"`, which lists projects removed from the
+  registries. Naming one reads it as it is printed; the header of
+  `"Archive"` is on its second row.
 
 - refresh:
 
-  Re-download? Default `FALSE`. Each release has a date-stamped
-  filename; the package scrapes the landing page to find the latest
-  release on each call unless a cached copy exists.
+  Re-download? Default `FALSE`. Each call looks at the landing page for
+  the latest release and downloads it if it is not in the cache. If the
+  page cannot be read, the newest cached release is used, with a
+  warning.
 
 ## Value
 
@@ -35,6 +38,12 @@ columns hold credits by year, named for what they count:
 `retired_2024` (retired or cancelled in 2024), `remaining_2024` (2024
 vintage still unretired), and `issued_2024` (issued in 2024, whatever
 the vintage).
+
+## Details
+
+It counts credits and holds no prices. About a tenth of the credits were
+issued for the compliance programmes of California and Washington: the
+`ARB / WA Project` column marks those projects.
 
 ## See also
 

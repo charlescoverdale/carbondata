@@ -17,7 +17,9 @@ co2_euets_price(from = NULL, to = NULL, year = NULL, refresh = FALSE)
 - from, to:
 
   Optional character or Date. Date range. With `to` alone the range
-  starts in 2017; with neither, only the current year is returned.
+  starts in 2017; with neither, only the current year is returned. The
+  first auction of a year is held between 7 and 29 January. Until then
+  the call returns the year before, with a message.
 
 - year:
 
@@ -30,9 +32,11 @@ co2_euets_price(from = NULL, to = NULL, year = NULL, refresh = FALSE)
 
 ## Value
 
-A data frame with `date`, `auction_name`, `contract`, `status`,
-`price_eur`, `min_bid_eur`, `max_bid_eur`, `volume_t`. A cancelled
-auction has a price of `NA`.
+A data frame, oldest auction first, with `date`, `auction_name`,
+`contract`, `status`, `price_eur`, `min_bid_eur`, `max_bid_eur`,
+`volume_t`. A cancelled auction has a price of `NA` but keeps the volume
+offered: leave it out before adding up volumes. `status` is `NA` before
+2020, when EEX did not publish it.
 
 ## Details
 

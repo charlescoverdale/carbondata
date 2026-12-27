@@ -1,19 +1,37 @@
-# EU ETS installation registry (historical 2012 snapshot)
+# EU ETS list of operators
 
-Returns the registry of stationary EU ETS installations with operator
-name, activity type, country, and permit details.
+Returns the Union Registry's list of operators, with the account holder,
+activity, permit, and address of each. The latest list DG CLIMA
+publishes is dated April 2024 and holds 15,107 installations and
+shipping companies and 1,287 aircraft operators, those whose permits
+have been revoked included. Operators added since are missing: the
+identifiers returned by
+[`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
+come from the latest annual file.
 
 ## Usage
 
 ``` r
-co2_euets_installations(country = NULL, refresh = FALSE)
+co2_euets_installations(
+  country = NULL,
+  snapshot = c("2024", "2012"),
+  refresh = FALSE
+)
 ```
 
 ## Arguments
 
 - country:
 
-  Optional two-letter registry codes.
+  Optional two-letter registry codes. `EL` and `UK` are accepted for
+  `GR` and `GB`.
+
+- snapshot:
+
+  `"2024"` (default) for the list of April 2024, or `"2012"` for the one
+  of 28 August 2012. The older list has stationary installations only,
+  but includes the United Kingdom, which the 2024 list does not
+  (Northern Ireland's power stations are there under `XI`).
 
 - refresh:
 
@@ -21,17 +39,12 @@ co2_euets_installations(country = NULL, refresh = FALSE)
 
 ## Value
 
-A data frame.
-
-## Details
-
-**Vintage warning**: the only bulk installation registry DG CLIMA
-publishes is a Union Registry snapshot dated 28 August 2012 (Phase 2).
-It predates every installation added since, and permit statuses have not
-been updated. For current installation-level detail, use the identifier
-columns returned by
-[`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md),
-which come from the latest annual verified-emissions file.
+A data frame with `country`, `installation_id`, `installation_name`,
+`account_holder`, `activity`, `permit_id`, `permit_status` (`"ACTIVE"`
+or `"REVOKED"`), `city`, `postcode`, `company_number`, `lei` (Legal
+Entity Identifier), and `permit_revoked`, the date a permit was revoked.
+The last two are `NA` in the 2012 list. The two lists word `activity`
+differently.
 
 ## See also
 
@@ -50,11 +63,7 @@ op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   inst <- co2_euets_installations(country = "PL")
 })
-#> ℹ Downloading EU ETS installation registry...
-#> Warning: ! This registry file is a Union Registry snapshot dated 2012-08-28.
-#> ℹ DG CLIMA publishes no newer bulk snapshot; treat as historical.
-#> New names:
-#> • `` -> `...15`
+#> ℹ Downloading the EU ETS list of operators...
 options(op)
 # }
 ```

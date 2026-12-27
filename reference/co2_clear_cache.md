@@ -25,7 +25,7 @@ Other configuration:
 # \donttest{
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 co2_clear_cache()
-#> Removed 2 cached files from /tmp/RtmpRDqGf6/carbondata.
+#> Removed 2 cached files from /tmp/RtmpZPzeXN/carbondata.
 options(op)
 # }
 ```

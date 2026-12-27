@@ -2,7 +2,7 @@
 
 Returns cumulative total surrendered allowances per installation,
 compliance code, and account closure date. Per-year surrender events are
-only in the EUTL transaction log, a ~1.5 GB file this package does not
+only in the registry's list of transactions, which this package does not
 read.
 
 ## Usage
@@ -51,7 +51,10 @@ counts international credits.
 
 Shipping companies are included from 2024 (`scheme` is `"maritime"`).
 Their emissions are given in full although only part had to be covered
-by allowances, so the two totals should not be compared for them.
+by allowances, so the two totals should not be compared for them. For
+aircraft operators the surrendered total also covers flights under the
+linked Swiss ETS, whose emissions are not in `total_verified_emissions`,
+so it can be higher without any over-surrender.
 
 ## See also
 

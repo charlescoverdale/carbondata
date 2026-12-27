@@ -2,10 +2,12 @@
 
 Fetches annual verified greenhouse-gas emissions for installations
 covered by the EU Emissions Trading System, from the DG CLIMA Union
-Registry bulk download. Coverage: ~10,000 stationary installations plus
-~1,500 aircraft operators across the EU and EEA, and from 2024 shipping
-companies. Emissions data from 2008 onwards; each file is published in
-April and runs to the year before.
+Registry bulk download. About 8,500 stationary installations and 360
+aircraft operators in the EU, Iceland, Liechtenstein, and Norway
+reported emissions for 2024; the file lists 13,490 and 1,516, those that
+have closed included. Shipping companies are covered from 2024.
+Emissions data from 2008 onwards; each file is published in April and
+runs to the year before.
 
 ## Usage
 
@@ -70,7 +72,24 @@ free allocation;
 [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md)
 splits it into its parts.
 
+## The latest year is incomplete
+
+DG CLIMA extracts the file on about 1 April, before every operator has
+reported. In the 2025 file about 1,100 accounts, with 90 million tonnes
+between them in 2024, have no figure for 2025. Later files raised the
+last year's total by 4% to 12% (2015 to 2024 files). So do not compare
+the last year with the one before: use the accounts that reported in
+both, or stop a year earlier. The function warns, with the number of
+accounts, when the last year of the file is in the result.
+
 ## What the totals cover
+
+The United Kingdom left after 2020: its installations (`GB`) have no
+figures from 2021. Power stations in Northern Ireland stay in the EU ETS
+and have the code `XI` in every year, so `country = "UK"` leaves them
+out. Leave out `GB` to compare years on either side of 2021. The scope
+of the system also grew in 2013, and DG CLIMA advises against comparing
+later years with 2012 and before.
 
 DG CLIMA's file leaves out installations and aircraft operators that
 closed before 2013, so sums for 2008 to 2012 are lower than the official
@@ -94,6 +113,12 @@ Other EU ETS:
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 de <- co2_euets_emissions(country = "DE")
 #> ℹ Loading verified_emissions_2025_en.xlsx from cache.
+#> Warning: ! 2025 is incomplete: 77 accounts with emissions in 2024 have no figure for
+#>   2025.
+#> ℹ In 2024 they emitted 2.8 million tonnes, 1.0% of the total for the accounts
+#>   returned.
+#> ℹ DG CLIMA extracts the file before every operator has reported, so do not
+#>   compare 2025 with 2024.
 options(op)
 # }
 ```
