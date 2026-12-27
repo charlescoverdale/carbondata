@@ -60,7 +60,12 @@ try({
   vrod <- co2_vrod()
 })
 #> ℹ Resolving latest VROD release...
-#> ℹ Downloading Voluntary-Registry-Offsets-Database--v2026-10.xlsx (~16 MB)...
+#> Error in value[[3L]](cond) : Failed to reach landing page
+#> <https://gspp.berkeley.edu/berkeley-carbon-trading-project/offsets-database>.
+#> ✖ Failed to perform HTTP request. Caused by error in
+#>   `curl::curl_fetch_memory()`: ! Timeout was reached [gspp.berkeley.edu]:
+#>   Connection timed out after 20002 milliseconds Timeout was reached
+#>   [gspp.berkeley.edu]: Connection timed out after 20002 milliseconds
 options(op)
 # }
 ```
