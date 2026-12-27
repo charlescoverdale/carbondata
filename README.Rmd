@@ -97,12 +97,17 @@ tail(prices[c("date", "auction_name", "price_eur", "volume_t")])
 ```{r prices, echo = FALSE, fig.alt = "Line chart of the settlement price of EU ETS auctions since 2017, in euros per tonne"}
 p <- co2_euets_price(from = "2017-01-01")
 p <- p[p$contract == "T3PA" & !is.na(p$price_eur), ]
-op <- par(mar = c(3, 4.2, 2, 1), las = 1)
-plot(p$date, p$price_eur, type = "l", col = "#1d70b8", lwd = 1.5, bty = "n",
-     xlab = "", ylab = "EUR per tonne", ylim = c(0, 110),
-     main = "EU ETS auction settlement price")
-grid(nx = NA, ny = NULL, col = "grey85", lty = 1)
+op <- par(mar = c(2.5, 3, 2.5, 1), mgp = c(3, 0.6, 0))
+years <- 2017:(as.integer(format(max(p$date), "%Y")) + 1)
+prices_at <- pretty(c(0, p$price_eur))
+plot(p$date, p$price_eur, type = "n", axes = FALSE, xaxs = "i", yaxs = "i",
+     xlab = "", ylab = "", ylim = range(prices_at),
+     xlim = as.Date(paste0(range(years), "-01-01")))
+abline(h = prices_at[-1], col = "grey88")
+axis(1, as.Date(paste0(years, "-01-01")), years, col = "grey30", tcl = -0.3)
+axis(2, prices_at, las = 1, tick = FALSE)
 lines(p$date, p$price_eur, col = "#1d70b8", lwd = 1.5)
+title("EU ETS auction settlement price, EUR per tonne", adj = 0)
 par(op)
 ```
 
