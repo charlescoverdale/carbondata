@@ -1,6 +1,6 @@
-# carbondata: full API reference
+# carbondata — full API reference
 
-> Unified access to carbon market data from compliance emissions trading systems ('EU ETS', 'UK ETS', 'RGGI', California Cap-and-Trade) and voluntary carbon markets (Verra, Gold Standard, American Carbon Registry, Climate Action Reserve, via the Berkeley Voluntary Registry Offsets Database and the 'CarbonPlan' 'OffsetsDB' API).
+> Access to carbon market data from emissions trading systems ('EU ETS', 'UK ETS', 'RGGI', and California's Cap-and-Invest) and offset registries (Verra, Gold Standard, American Carbon Registry, Climate Action Reserve, and others, from the Berkeley Voluntary Registry Offsets Database and 'CarbonPlan' 'OffsetsDB'). Also reads prices across trading systems from the 'International Carbon Action Partnership' ('ICAP') Allowance Price Explorer <https://icapcarbonaction.com/en/ets-prices>, the World Bank Carbon Pricing Dashboard <https://carbonpricingdashboard.worldbank.org/>, the World Carbon Pricing Database of Dolphin and Xiahou (2022) <doi:10.1038/s41597-022-01659-x>, and the emissions-weighted carbon prices of Dolphin and Merkle (2024) <doi:10.1038/s41597-024-03121-6>. Data are downloaded from public sources on first use and cached.
 
 - Version: 0.2.2.9000
 - Install: `install.packages("carbondata")`
@@ -17,7 +17,7 @@ function with its signature, arguments, return value, and example.
 
 **Inspect the local carbondata cache**
 
-Returns information about the local cache: directory, file count, size, and list of the files this package has downloaded, the same ones `co2_clear_cache()` would delete. Useful for debugging stale results or deciding whether to call `co2_clear_cache()`.
+Returns information about the local cache: directory, file count, size, and list of the files this package has downloaded, the same ones co2_clear_cache() would delete. Useful for debugging stale results or deciding whether to call co2_clear_cache().
 
 **Usage**
 
@@ -27,7 +27,7 @@ co2_cache_info()
 
 **Returns**
 
-A list with elements `dir`, `n_files`, `size_bytes`, `size_human`, and `files` (a data frame with `name`, `size_bytes`, `modified`).
+A list with elements dir, n_files, size_bytes, size_human, and files (a data frame with name, size_bytes, modified).
 
 **Example**
 
@@ -43,10 +43,7 @@ options(op)
 
 **Climate Action Data Trust (not supported)**
 
-CAD Trust is the Chia-Network "cadt" software designed to be self-hosted. There is no unauthenticated public API. To use CAD Trust data you must either:
-
-- Self-host a cadt node, or
-- Arrange a private partnership for API access via https://climateactiondata.org/how-to-connect/
+CAD Trust is the Chia-Network "cadt" software designed to be self-hosted. There is no unauthenticated public API. To use CAD Trust data you must either:  Self-host a cadt node, or  Arrange a private partnership for API access via https://climateactiondata.org/how-to-connect/
 
 **Usage**
 
@@ -56,7 +53,7 @@ co2_cad_trust(...)
 
 **Arguments**
 
-- `...`: Ignored.
+- `...` — Ignored.
 
 **Returns**
 
@@ -72,9 +69,9 @@ co2_cad_trust()
 
 ## `co2_california_caps()`
 
-**California overall emissions caps**
+**California allowance budgets**
 
-Fetches the California Cap-and-Trade program overall cap and allocation channels, by vintage year.
+Fetches the allowance budgets of California's Cap-and-Invest programme (formerly Cap-and-Trade) by vintage year.
 
 **Usage**
 
@@ -84,18 +81,18 @@ co2_california_caps(refresh = FALSE)
 
 **Arguments**
 
-- `refresh`: Re-download? Default `FALSE`. The cached copy is refreshed automatically when it is more than 30 days old.
+- `refresh` — Re-download? Default FALSE. The cached copy is refreshed automatically when it is more than 30 days old.
 
 **Returns**
 
-A data frame.
+A data frame with one row per part of the budget and one column per vintage year, 2013 to 2030, in allowances (tonnes of CO2e). For 2013 to 2026 there is no row for the cap itself: add the parts to get it. For 2027 to 2030 only the budget and the reserve are given.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  caps <- co2_california_caps()
+ caps <- co2_california_caps()
 })
 options(op)
 ```
@@ -104,9 +101,9 @@ options(op)
 
 ## `co2_california_prices()`
 
-**California Cap-and-Trade auction settlement prices**
+**California Cap-and-Invest auction settlement prices**
 
-Fetches the California Air Resources Board auction settlement price time series, updated quarterly after each joint California- Quebec auction. The series starts with the first joint auction, in the fourth quarter of 2014.
+Fetches the California Air Resources Board auction settlement price time series for the programme formerly called Cap-and-Trade, updated quarterly after each joint California- Quebec auction. The series starts with the first joint auction, in the fourth quarter of 2014.
 
 **Usage**
 
@@ -116,18 +113,18 @@ co2_california_prices(refresh = FALSE)
 
 **Arguments**
 
-- `refresh`: Re-download? Default `FALSE`. The cached copy is refreshed automatically when it is more than 30 days old.
+- `refresh` — Re-download? Default FALSE. The cached copy is refreshed automatically when it is more than 30 days old.
 
 **Returns**
 
-A data frame with `joint_auction`, `quarter_year` (such as `"Q3 2024"`), `settlement_price_usd`, `reserve_price_usd`.
+A data frame with joint_auction, quarter_year (such as "Q3 2024"), settlement_price_usd, reserve_price_usd.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  prices <- co2_california_prices()
+ prices <- co2_california_prices()
 })
 options(op)
 ```
@@ -148,7 +145,7 @@ co2_clear_cache()
 
 **Returns**
 
-Invisibly returns `NULL`.
+Invisibly returns NULL.
 
 **Example**
 
@@ -164,36 +161,36 @@ options(op)
 
 **Emissions-weighted carbon prices (ECP)**
 
-Fetches the emissions-weighted carbon price dataset published alongside the World Carbon Pricing Database at https://worldcarbonpricing.org. Unlike the raw WCPD files, these endpoints remain open and are updated with each release, so this is the current route to World Carbon Pricing Database derived data.
+Fetches the emissions-weighted carbon price dataset published at https://worldcarbonpricing.org: the average price paid per tonne across all of a jurisdiction's emissions, those with no price counted as zero. It is derived from the World Carbon Pricing Database (co2_rff_pricing()).
 
 **Usage**
 
 ```r
 co2_ecp_prices(
-  level = c("jurisdiction", "sector", "coverage", "coverage_sector", "region"),
-  gas = "CO2",
-  country = NULL,
-  refresh = FALSE
+ level = c("jurisdiction", "sector", "coverage", "coverage_sector", "region"),
+ gas = "CO2",
+ country = NULL,
+ refresh = FALSE
 )
 ```
 
 **Arguments**
 
-- `level`: Character. One of `"jurisdiction"` (default), `"sector"`, `"coverage"`, `"coverage_sector"`, or `"region"`.
-- `gas`: Character. Greenhouse gas. Default `"CO2"`.
-- `country`: Optional character vector of jurisdiction names to filter (matched case-insensitively, e.g. `"United Kingdom"`).
-- `refresh`: Re-download? Default `FALSE`. Cached copies refresh automatically after 30 days.
+- `level` — Character. One of "jurisdiction" (default), "sector", "coverage", "coverage_sector", or "region".
+- `gas` — Character. Greenhouse gas: "CO2" (default), "CH4", or "N2O".
+- `country` — Optional character vector of jurisdiction names to filter (matched case-insensitively, e.g. "United Kingdom").
+- `refresh` — Re-download? Default FALSE. Cached copies refresh automatically after 30 days.
 
 **Returns**
 
-A data frame.
+A data frame with one row per jurisdiction and year. Prices are in constant 2021 US dollars per tonne, converted at the 2019 exchange rate and adjusted for each country's inflation. In the names of the price columns, ets is the part from emissions trading, tax the part from carbon taxes, and all their sum. jurCO2 averages over all of the jurisdiction's CO2 emissions and jurGHG over all of its greenhouse gases. supra columns give what a state or province contributes to its country's average, and are NA for countries. Countries, their states and provinces, and World are rows of the same table, so do not add or average over all of them.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  ecp <- co2_ecp_prices(country = "United Kingdom")
+ ecp <- co2_ecp_prices(country = "United Kingdom")
 })
 options(op)
 ```
@@ -204,31 +201,31 @@ options(op)
 
 **EU ETS free allowance allocations**
 
-Returns free allowance allocations per installation per year, from 2008. Same source file as `co2_euets_emissions()`.
+Returns free allowance allocations per installation per year, from 2008. Same source file as co2_euets_emissions().
 
 **Usage**
 
 ```r
 co2_euets_allocations(
-  country = NULL,
-  year = NULL,
-  file_year = NULL,
-  scheme = c("ets1", "maritime", "ets2", "all"),
-  refresh = FALSE
+ country = NULL,
+ year = NULL,
+ file_year = NULL,
+ scheme = c("ets1", "maritime", "ets2", "all"),
+ refresh = FALSE
 )
 ```
 
 **Arguments**
 
-- `country`: Optional character vector of two-letter registry codes to filter (e.g. `c("DE", "FR", "PL")`). Greece is `GR` and the United Kingdom `GB` in the file; `EL` and `UK` are accepted too.
-- `year`: Optional integer vector of emissions years, from 2008. When `NULL`, returns all years in the latest published file.
-- `file_year`: Compliance year of the DG CLIMA file to use, which is the last year of data in it: the 2025 file was published in April 2026 and covers 2008 to 2025. Default is the latest year available (see `co2_euets_files()`).
-- `scheme`: Which part of the file to return. `"ets1"` (default) is power, industry, and aviation. `"maritime"` is the shipping companies that joined the EU ETS for 2024. They are kept apart because they break the series, and because DG CLIMA reports their emissions in full, before the share that must be covered by allowances is applied (40% for 2024, 70% for 2025 and all of it from 2026). `"ets2"` is the separate system for buildings, road transport, and small industry, which DG CLIMA has published in the same file as one account per member state; none of the files published as of December 2026 holds any. `"all"` returns every row: use the `scheme` column to keep the parts apart before summing. Accounts with an activity code this package does not know get the scheme `"unknown"`, appear only under `"all"`, and raise a warning.
-- `refresh`: Logical. Re-download? Default `FALSE`. The cached copy is refreshed automatically when it is more than 30 days old.
+- `country` — Optional character vector of two-letter registry codes to filter (e.g. c("DE", "FR", "PL")). Greece is GR and the United Kingdom GB in the file; EL and UK are accepted too.
+- `year` — Optional integer vector of emissions years, from 2008. When NULL, returns all years in the latest published file.
+- `file_year` — Compliance year of the DG CLIMA file to use, which is the last year of data in it: the 2025 file was published in April 2026 and covers 2008 to 2025. Default is the latest year available (see co2_euets_files()).
+- `scheme` — Which part of the file to return. "ets1" (default) is power, industry, and aviation. "maritime" is the shipping companies that joined the EU ETS for 2024. They are kept apart because they break the series, and because DG CLIMA reports their emissions in full, before the share that must be covered by allowances is applied (40% for 2024, 70% for 2025 and all of it from 2026). "ets2" is the separate system for buildings, road transport, and small industry, which DG CLIMA has published in the same file as one account per member state; none of the files published as of December 2026 holds any. "all" returns every row: use the scheme column to keep the parts apart before summing. Accounts with an activity code this package does not know get the scheme "unknown", appear only under "all", and raise a warning.
+- `refresh` — Logical. Re-download? Default FALSE. The cached copy is refreshed automatically when it is more than 30 days old.
 
 **Returns**
 
-A data frame with `country`, `installation_id`, `installation_name`, `activity`, `scheme`, `year`, `allocation_eua` (the total), and its parts `allocation_existing_eua` (Article 10a(1), or an aircraft operator's free allocation), `allocation_new_entrants_eua`, and `allocation_art10c_eua`. Before 2013 the file gives one figure, so the last two are `NA`.
+A data frame with country, installation_id, installation_name, activity, scheme, year, allocation_eua (the total), and its parts allocation_existing_eua (Article 10a(1), or an aircraft operator's free allocation), allocation_new_entrants_eua, and allocation_art10c_eua. Before 2013 the file gives one figure, so the last two are NA.
 
 **Example**
 
@@ -244,31 +241,31 @@ options(op)
 
 **EU ETS verified emissions**
 
-Fetches annual verified greenhouse-gas emissions for installations covered by the EU Emissions Trading System, from the DG CLIMA Union Registry bulk download. Coverage: ~10,000 stationary installations plus ~1,500 aircraft operators across the EU and EEA, and from 2024 shipping companies. Emissions data from 2008 onwards; each file is published in April and runs to the year before.
+Fetches annual verified greenhouse-gas emissions for installations covered by the EU Emissions Trading System, from the DG CLIMA Union Registry bulk download. About 8,500 stationary installations and 360 aircraft operators in the EU, Iceland, Liechtenstein, and Norway reported emissions for 2024; the file lists 13,490 and 1,516, those that have closed included. Shipping companies are covered from 2024. Emissions data from 2008 onwards; each file is published in April and runs to the year before.
 
 **Usage**
 
 ```r
 co2_euets_emissions(
-  country = NULL,
-  year = NULL,
-  file_year = NULL,
-  scheme = c("ets1", "maritime", "ets2", "all"),
-  refresh = FALSE
+ country = NULL,
+ year = NULL,
+ file_year = NULL,
+ scheme = c("ets1", "maritime", "ets2", "all"),
+ refresh = FALSE
 )
 ```
 
 **Arguments**
 
-- `country`: Optional character vector of two-letter registry codes to filter (e.g. `c("DE", "FR", "PL")`). Greece is `GR` and the United Kingdom `GB` in the file; `EL` and `UK` are accepted too.
-- `year`: Optional integer vector of emissions years, from 2008. When `NULL`, returns all years in the latest published file.
-- `file_year`: Compliance year of the DG CLIMA file to use, which is the last year of data in it: the 2025 file was published in April 2026 and covers 2008 to 2025. Default is the latest year available (see `co2_euets_files()`).
-- `scheme`: Which part of the file to return. `"ets1"` (default) is power, industry, and aviation. `"maritime"` is the shipping companies that joined the EU ETS for 2024. They are kept apart because they break the series, and because DG CLIMA reports their emissions in full, before the share that must be covered by allowances is applied (40% for 2024, 70% for 2025 and all of it from 2026). `"ets2"` is the separate system for buildings, road transport, and small industry, which DG CLIMA has published in the same file as one account per member state; none of the files published as of December 2026 holds any. `"all"` returns every row: use the `scheme` column to keep the parts apart before summing. Accounts with an activity code this package does not know get the scheme `"unknown"`, appear only under `"all"`, and raise a warning.
-- `refresh`: Logical. Re-download? Default `FALSE`. The cached copy is refreshed automatically when it is more than 30 days old.
+- `country` — Optional character vector of two-letter registry codes to filter (e.g. c("DE", "FR", "PL")). Greece is GR and the United Kingdom GB in the file; EL and UK are accepted too.
+- `year` — Optional integer vector of emissions years, from 2008. When NULL, returns all years in the latest published file.
+- `file_year` — Compliance year of the DG CLIMA file to use, which is the last year of data in it: the 2025 file was published in April 2026 and covers 2008 to 2025. Default is the latest year available (see co2_euets_files()).
+- `scheme` — Which part of the file to return. "ets1" (default) is power, industry, and aviation. "maritime" is the shipping companies that joined the EU ETS for 2024. They are kept apart because they break the series, and because DG CLIMA reports their emissions in full, before the share that must be covered by allowances is applied (40% for 2024, 70% for 2025 and all of it from 2026). "ets2" is the separate system for buildings, road transport, and small industry, which DG CLIMA has published in the same file as one account per member state; none of the files published as of December 2026 holds any. "all" returns every row: use the scheme column to keep the parts apart before summing. Accounts with an activity code this package does not know get the scheme "unknown", appear only under "all", and raise a warning.
+- `refresh` — Logical. Re-download? Default FALSE. The cached copy is refreshed automatically when it is more than 30 days old.
 
 **Returns**
 
-A data frame with columns `country`, `installation_id`, `installation_name`, `activity`, `scheme`, `year`, `verified_emissions_tco2e`, `allocation_eua`. For aircraft operators `installation_name` is the operator's name. `allocation_eua` is total free allocation; `co2_euets_allocations()` splits it into its parts.
+A data frame with columns country, installation_id, installation_name, activity, scheme, year, verified_emissions_tco2e, allocation_eua. For aircraft operators installation_name is the operator's name. allocation_eua is total free allocation; co2_euets_allocations() splits it into its parts.
 
 **Example**
 
@@ -306,31 +303,36 @@ co2_euets_files()
 
 ## `co2_euets_installations()`
 
-**EU ETS installation registry (historical 2012 snapshot)**
+**EU ETS list of operators**
 
-Returns the registry of stationary EU ETS installations with operator name, activity type, country, and permit details.
+Returns the Union Registry's list of operators, with the account holder, activity, permit, and address of each. The latest list DG CLIMA publishes is dated April 2024 and holds 15,107 installations and shipping companies and 1,287 aircraft operators, those whose permits have been revoked included. Operators added since are missing: the identifiers returned by co2_euets_emissions() come from the latest annual file.
 
 **Usage**
 
 ```r
-co2_euets_installations(country = NULL, refresh = FALSE)
+co2_euets_installations(
+ country = NULL,
+ snapshot = c("2024", "2012"),
+ refresh = FALSE
+)
 ```
 
 **Arguments**
 
-- `country`: Optional two-letter registry codes.
-- `refresh`: Re-download? Default `FALSE`.
+- `country` — Optional two-letter registry codes. EL and UK are accepted for GR and GB.
+- `snapshot` — "2024" (default) for the list of April 2024, or "2012" for the one of 28 August 2012. The older list has stationary installations only, but includes the United Kingdom, which the 2024 list does not (Northern Ireland's power stations are there under XI).
+- `refresh` — Re-download? Default FALSE.
 
 **Returns**
 
-A data frame.
+A data frame with country, installation_id, installation_name, account_holder, activity, permit_id, permit_status ("ACTIVE" or "REVOKED"), city, postcode, company_number, lei (Legal Entity Identifier), and permit_revoked, the date a permit was revoked. The last two are NA in the 2012 list. The two lists word activity differently.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  inst <- co2_euets_installations(country = "PL")
+ inst <- co2_euets_installations(country = "PL")
 })
 options(op)
 ```
@@ -341,7 +343,7 @@ options(op)
 
 **EU ETS allowance (EUA) auction settlement prices**
 
-Fetches EU Allowance (EUA) primary-auction settlement prices from the EEX public auction report. Auctions are held several times per week; each year's file accumulates all auctions for that year. EEX publishes these files from 2017. For earlier prices see `co2_icap_prices()`.
+Fetches EU Allowance (EUA) primary-auction settlement prices from the EEX public auction report. Auctions are held several times per week; each year's file accumulates all auctions for that year. EEX publishes these files from 2017. For earlier prices see co2_icap_prices().
 
 **Usage**
 
@@ -351,20 +353,20 @@ co2_euets_price(from = NULL, to = NULL, year = NULL, refresh = FALSE)
 
 **Arguments**
 
-- `from, to`: Optional character or Date. Date range. With `to` alone the range starts in 2017; with neither, only the current year is returned.
-- `year`: Optional integer year, from 2017. If supplied, only the file for that year is fetched (faster than `from`/`to`).
-- `refresh`: Re-download? Default `FALSE`.
+- `from, to` — Optional character or Date. Date range. With to alone the range starts in 2017; with neither, only the current year is returned. The first auction of a year is held between 7 and 29 January. Until then the call returns the year before, with a message.
+- `year` — Optional integer year, from 2017. If supplied, only the file for that year is fetched (faster than from/to).
+- `refresh` — Re-download? Default FALSE.
 
 **Returns**
 
-A data frame with `date`, `auction_name`, `contract`, `status`, `price_eur`, `min_bid_eur`, `max_bid_eur`, `volume_t`. A cancelled auction has a price of `NA`.
+A data frame, oldest auction first, with date, auction_name, contract, status, price_eur, min_bid_eur, max_bid_eur, volume_t. A cancelled auction has a price of NA but keeps the volume offered: leave it out before adding up volumes. status is NA before 2020, when EEX did not publish it.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  prices <- co2_euets_price(year = 2025)
+ prices <- co2_euets_price(year = 2025)
 })
 options(op)
 ```
@@ -375,7 +377,7 @@ options(op)
 
 **EU ETS compliance status and cumulative surrendered units**
 
-Returns cumulative total surrendered allowances per installation, compliance code, and account closure date. Per-year surrender events are only in the EUTL transaction log, a ~1.5 GB file this package does not read.
+Returns cumulative total surrendered allowances per installation, compliance code, and account closure date. Per-year surrender events are only in the registry's list of transactions, which this package does not read.
 
 **Usage**
 
@@ -385,20 +387,20 @@ co2_euets_surrendered(country = NULL, file_year = NULL, refresh = FALSE)
 
 **Arguments**
 
-- `country`: Optional two-letter registry codes. `EL` and `UK` are accepted for `GR` and `GB`.
-- `file_year`: Compliance year of the file. Default is the latest available.
-- `refresh`: Re-download? Default `FALSE`. The cached copy is refreshed automatically when it is more than 30 days old.
+- `country` — Optional two-letter registry codes. EL and UK are accepted for GR and GB.
+- `file_year` — Compliance year of the file. Default is the latest available.
+- `refresh` — Re-download? Default FALSE. The cached copy is refreshed automatically when it is more than 30 days old.
 
 **Returns**
 
-A data frame with `country`, `installation_id`, `installation_name`, `compliance_code`, `compliance_status`, `total_verified_emissions`, `total_surrendered_allowances`, `year_of_first_emissions`, `year_of_last_emissions`, `account_closure`, `compliance_year`, `activity`, and `scheme`. `compliance_status` puts the code in words: `"compliant"` (A, surrendered allowances cover verified emissions), `"not compliant"` (B, they do not), `"emissions not reported"` (C), `"excluded"`, or `"not calculated"`. `compliance_year` is the latest year the code was calculated for. For aircraft operators this file gives only a number in `installation_name`; `co2_euets_emissions()` has the name.
+A data frame with country, installation_id, installation_name, compliance_code, compliance_status, total_verified_emissions, total_surrendered_allowances, year_of_first_emissions, year_of_last_emissions, account_closure, compliance_year, activity, and scheme. compliance_status puts the code in words: "compliant" (A, surrendered allowances cover verified emissions), "not compliant" (B, they do not), "emissions not reported" (C), "excluded", or "not calculated". compliance_year is the latest year the code was calculated for. For aircraft operators this file gives only a number in installation_name; co2_euets_emissions() has the name.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  comp <- co2_euets_surrendered(country = "FR")
+ comp <- co2_euets_surrendered(country = "FR")
 })
 options(op)
 ```
@@ -419,13 +421,13 @@ co2_icap_prices(jurisdiction = NULL, include_download = FALSE, refresh = FALSE)
 
 **Arguments**
 
-- `jurisdiction`: Optional character vector. Filter by jurisdiction name. Matching is case-insensitive and partial, so `"EU ETS"` matches `"European Union Emissions Trading System (from 2019)"`. When `NULL`, returns all. Use `co2_icap_systems()` to list the exact names.
-- `include_download`: Logical. ICAP publishes a second "(download)" copy of several systems carrying the same prices as the main series. These are excluded by default, because including them duplicates a system in any chart or average. Set `TRUE` to keep them.
-- `refresh`: Re-download? Default `FALSE`. The cached copy is refreshed automatically when it is more than a day old.
+- `jurisdiction` — Optional character vector. Filter by jurisdiction name: a short name such as "EU ETS", "UK ETS" or "RGGI", an exact name, or part of one, in upper or lower case. When NULL, returns all. Use co2_icap_systems() to list the exact names.
+- `include_download` — Logical. ICAP publishes a second "(download)" series for several systems: the same auctions, and a weekly average of secondary prices that ends six months earlier. It is the series ICAP offers for download. Excluded by default, so that a system does not appear twice in a chart or average. Set TRUE to keep it.
+- `refresh` — Re-download? Default FALSE. The cached copy is refreshed automatically when it is more than a day old.
 
 **Returns**
 
-A data frame with `date`, `jurisdiction`, `market_type` (`"primary"` auction or `"secondary"`), `price`, `currency`, `price_usd`, and `price_eur`. `price` is in the currency named in `currency`, which is the system's own; `price_usd` and `price_eur` are ICAP's conversions of it at the rate of the day, for comparing systems. Swiss auctions have been held in euros since November 2020, so `currency` is `"EUR"` for those, although ICAP labels the whole Swiss series CHF. The three prices are `NA` for an auction that did not clear, which ICAP publishes as a price of zero (10 of the 12 New Zealand auctions between 2023 and March 2026, for example).
+A data frame with date, jurisdiction, market_type ("primary" auction or "secondary"), price, currency, price_usd, and price_eur. price is in the currency named in currency, which is the system's own; price_usd and price_eur are ICAP's conversions of it at monthly average exchange rates, for comparing systems. Swiss auctions have been held in euros since November 2020, so currency is "EUR" for those, although ICAP labels the whole Swiss series CHF. The three prices are NA for an auction that did not clear, which ICAP publishes as a price of zero (10 of the 12 New Zealand auctions between 2023 and March 2026, for example).
 
 **Example**
 
@@ -441,7 +443,7 @@ options(op)
 
 **ICAP systems available**
 
-Lists the emissions trading systems carried by the ICAP Allowance Price Explorer, with the date range and number of observations for each. Use this to find the exact `jurisdiction` names accepted by `co2_icap_prices()`.
+Lists the emissions trading systems carried by the ICAP Allowance Price Explorer, with the date range and number of observations for each. Use this to find the exact jurisdiction names accepted by co2_icap_prices().
 
 **Usage**
 
@@ -451,12 +453,12 @@ co2_icap_systems(include_download = FALSE, refresh = FALSE)
 
 **Arguments**
 
-- `include_download`: Logical. ICAP publishes a second "(download)" copy of several systems carrying the same prices as the main series. These are excluded by default, because including them duplicates a system in any chart or average. Set `TRUE` to keep them.
-- `refresh`: Re-download? Default `FALSE`.
+- `include_download` — Logical. ICAP publishes a second "(download)" series for several systems: the same auctions, and a weekly average of secondary prices that ends six months earlier. It is the series ICAP offers for download. Excluded by default, so that a system does not appear twice in a chart or average. Set TRUE to keep it.
+- `refresh` — Re-download? Default FALSE.
 
 **Returns**
 
-A data frame with `jurisdiction`, `currency`, `market_type`, `first_date`, `last_date`, and `n_obs`.
+A data frame with jurisdiction, currency, market_type, first_date, last_date, and n_obs.
 
 **Example**
 
@@ -482,11 +484,11 @@ co2_markets(type = c("all", "compliance", "voluntary"))
 
 **Arguments**
 
-- `type`: Character. One of `"all"` (default), `"compliance"`, or `"voluntary"`.
+- `type` — Character. One of "all" (default), "compliance", or "voluntary".
 
 **Returns**
 
-A data frame with columns `market`, `name`, `type`, `coverage_start`, `jurisdiction`, `function_name`, and `notes`.
+A data frame with columns market, name, type, coverage_start, jurisdiction, function_name, and notes.
 
 **Example**
 
@@ -499,41 +501,41 @@ co2_markets(type = "compliance")
 
 ## `co2_offsets_db()`
 
-**CarbonPlan OffsetsDB (via S3 parquet)**
+**CarbonPlan OffsetsDB**
 
-Fetches the CarbonPlan OffsetsDB daily snapshots of voluntary carbon market projects and credits, stored as Parquet in a public S3 bucket. Covers Verra, ART TREES, Gold Standard, American Carbon Registry, and Climate Action Reserve.
+Downloads a snapshot of CarbonPlan's OffsetsDB, a database of carbon offset projects and credits, stored as Parquet files in a public S3 bucket. The last one, of 1 June 2026, covers seven registries: Verra, Gold Standard, Climate Action Reserve, American Carbon Registry, Cercarbono, Isometric, and ART TREES.
 
 **Usage**
 
 ```r
 co2_offsets_db(
-  kind = c("projects", "credits"),
-  date = NULL,
-  max_lookback = 180L,
-  refresh = FALSE
+ kind = c("projects", "credits"),
+ date = NULL,
+ max_lookback = 180L,
+ refresh = FALSE
 )
 ```
 
 **Arguments**
 
-- `kind`: Character. `"projects"` (default) or `"credits"`.
-- `date`: Optional character. ISO date of the snapshot to fetch. The function walks backwards from this date to find a published snapshot. Default `Sys.Date()`.
-- `max_lookback`: Integer. How many days to walk back, checking every day, before falling back to the last snapshot CarbonPlan published (1 June 2026). Default 180.
-- `refresh`: Re-download? Default `FALSE`.
+- `kind` — Character. "projects" (default) or "credits".
+- `date` — Optional character. ISO date of the snapshot to fetch. The function walks backwards from this date to find a published snapshot. Default today. A date whose snapshot is in the cache needs no connection. If the bucket cannot be reached, the newest cached snapshot up to this date is used, with a warning.
+- `max_lookback` — Integer. How many days to walk back, checking every day, before falling back to the last snapshot CarbonPlan published (1 June 2026). Default 180.
+- `refresh` — Re-download? Default FALSE.
 
 **Returns**
 
-A file path to the downloaded Parquet file. The caller must have `arrow` or `nanoparquet` installed to read it.
+The path of the downloaded Parquet file.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  path <- co2_offsets_db("projects")
-  if (requireNamespace("arrow", quietly = TRUE)) {
-  df <- arrow::read_parquet(path)
-  }
+ path <- co2_offsets_db("projects")
+ if (requireNamespace("nanoparquet", quietly = TRUE)) {
+ df <- nanoparquet::read_parquet(path)
+ }
 })
 options(op)
 ```
@@ -542,9 +544,9 @@ options(op)
 
 ## `co2_rff_pricing()`
 
-**RFF World Carbon Pricing Database**
+**World Carbon Pricing Database (WCPD)**
 
-Fetches the Dolphin-Pollitt-Newbery World Carbon Pricing Database for one country: national-level carbon pricing with CO2 tax and ETS instruments harmonised by IPCC sector across 200+ jurisdictions.
+Fetches the World Carbon Pricing Database of Dolphin and Xiahou (2022) for one country, state, or province: the carbon tax rate and emissions trading price that apply to CO2 from each IPCC sector and fuel, by year from 1989 to 2022.
 
 **Usage**
 
@@ -554,20 +556,20 @@ co2_rff_pricing(country, version = "v2025.0.0", refresh = FALSE)
 
 **Arguments**
 
-- `country`: Character. Country name using underscores (e.g. `"United_Kingdom"`, `"Germany"`, `"Antigua_and_Barbuda"`).
-- `version`: Character. Git tag of the dataset release to read. Default `"v2025.0.0"`, the last openly published snapshot.
-- `refresh`: Re-download? Default `FALSE`.
+- `country` — Character. Name of a country, state, or province. Spaces and underscores are the same. Country names follow the World Bank's: "United Kingdom", "Korea_Rep", "Russian_Federation".
+- `version` — Character. Git tag of the dataset release to read. Default "v2025.0.0".
+- `refresh` — Re-download? Default FALSE.
 
 **Returns**
 
-A data frame of annual carbon prices by IPCC sector code.
+A data frame with one row per year, IPCC sector (ipcc_code), and fuel (Product). tax and ets are 1 where a tax or a trading system applies. tax_rate_incl_ex_clcu is the tax rate net of exemptions (the highest, where fuels within a category are taxed at different rates) and ets_price the allowance price, both per tonne of CO2 in the currency in tax_curr_code and ets_curr_code. The ets_2_ columns hold a second trading system.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  uk <- co2_rff_pricing("United_Kingdom")
+ uk <- co2_rff_pricing("United Kingdom")
 })
 options(op)
 ```
@@ -578,7 +580,7 @@ options(op)
 
 **RGGI allowance distribution by state and year**
 
-Fetches the Regional Greenhouse Gas Initiative (RGGI) annual CO2 allowance distribution table from the public RGGI website. Covers 11 participating US states from 2009 onwards.
+Fetches the Regional Greenhouse Gas Initiative (RGGI) annual CO2 allowance distribution table from the public RGGI website. Covers the states taking part in each year from 2009: between 9 and 11, and 11 in 2026.
 
 **Usage**
 
@@ -588,19 +590,19 @@ co2_rggi_allowances(year = NULL, refresh = FALSE)
 
 **Arguments**
 
-- `year`: Integer year (2009-present). Default is the current year.
-- `refresh`: Re-download? Default `FALSE`. The cached copy is refreshed automatically when it is more than 30 days old.
+- `year` — Integer year (2009-present). Default is the current year, or the year before, with a message, while RGGI has not published the current one.
+- `refresh` — Re-download? Default FALSE. The cached copy is refreshed automatically when it is more than 30 days old.
 
 **Returns**
 
-A data frame with one row per participating state plus a `"Total"` row: `state` and one numeric column per measure in RGGI's table (allowance budget, sold at auction, cost containment reserve, and so on; the set varies a little by year). Cells RGGI marks `N/A` are `NA`.
+A data frame with one row per participating state plus a "Total" row: state and one numeric column per measure in RGGI's table (allowance budget, sold at auction, cost containment reserve, and so on; the set varies a little by year). Cells RGGI marks N/A are NA.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  a <- co2_rggi_allowances(year = 2026)
+ a <- co2_rggi_allowances(year = 2026)
 })
 options(op)
 ```
@@ -611,7 +613,7 @@ options(op)
 
 **RGGI state proceeds by auction**
 
-Fetches allowances sold and proceeds for one RGGI state at each auction since 2008, from the per-state XLSX files on rggi.org. The columns are the same for every state, so states can be combined with `rbind()`.
+Fetches allowances sold and proceeds for one RGGI state at each auction since 2008, from the per-state XLSX files on rggi.org. Allowances are for one short ton (0.907 metric tonnes) of CO2. The columns are the same for every state, so states can be combined with rbind().
 
 **Usage**
 
@@ -621,19 +623,19 @@ co2_rggi_state_proceeds(state, refresh = FALSE)
 
 **Arguments**
 
-- `state`: Two-letter state code (one of: CT, DE, MA, MD, ME, NH, NJ, NY, RI, VA, VT).
-- `refresh`: Re-download? Default `FALSE`. The cached copy is refreshed automatically when it is more than 30 days old.
+- `state` — Two-letter state code (one of: CT, DE, MA, MD, ME, NH, NJ, NY, RI, VA, VT).
+- `refresh` — Re-download? Default FALSE. The cached copy is refreshed automatically when it is more than 30 days old.
 
 **Returns**
 
-A data frame with one row per auction: `auction`, numeric columns for allowances sold and proceeds (USD) by control period, Total Allowances Sold, Total Auction Proceeds, and `state`. The figures are for that auction alone, not cumulative. A cell is `NA` where the state sold nothing for that control period. Virginia and New Jersey have a row such as `"Auctions 63-72"` for a run of auctions they took no part in.
+A data frame with one row per auction: auction, numeric columns for allowances sold and proceeds (USD) by control period, Total Allowances Sold, Total Auction Proceeds, and state. The figures are for that auction alone, not cumulative. A cell is NA where the state sold nothing for that control period. Virginia and New Jersey have a row such as "Auctions 63-72" for a run of auctions they took no part in.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  ny <- co2_rggi_state_proceeds("NY")
+ ny <- co2_rggi_state_proceeds("NY")
 })
 options(op)
 ```
@@ -644,7 +646,7 @@ options(op)
 
 **UK ETS verified emissions and surrenders**
 
-Fetches the UK Emissions Trading Scheme Section 4 compliance report (verified emissions and allowance surrenders per account per scheme year), published annually by the UK Emissions Trading Registry after the 30 April reconciliation deadline.
+Fetches the UK Emissions Trading Registry's compliance report (section 5 of its public reports): verified emissions and surrender status per account and scheme year from 2021, published after the 30 April reconciliation deadline.
 
 **Usage**
 
@@ -654,18 +656,18 @@ co2_ukets(refresh = FALSE)
 
 **Arguments**
 
-- `refresh`: Re-download? Default `FALSE`. The cached copy is refreshed automatically when it is more than 30 days old.
+- `refresh` — Re-download? Default FALSE. The cached copy is refreshed automatically when it is more than 30 days old.
 
 **Returns**
 
-A data frame with one row per account-year: the account's details as published, `year`, Recorded emissions (numeric, tonnes of CO2e), Emissions note (`"EXCLUDED"` or `"N/A"` where the report has that in place of a figure), and Static surrender status. Cumulative emissions and Cumulative surrenders are totals for the account over all years, so they repeat on each of its rows and should not be summed.
+A data frame with one row per account-year: the account's details as published, year, Recorded emissions (numeric, tonnes of CO2e), Emissions note ("EXCLUDED" or "N/A" where the report has that in place of a figure), and Static surrender status: A (allowances surrendered cover verified emissions), B (they do not), C (emissions were not reported), EXCLUDED, or NOT_APPLICABLE. A year for which the report has columns but no emissions yet is left out. Cumulative emissions and Cumulative surrenders are totals for the account over all years, so they repeat on each of its rows and should not be summed.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  uk <- co2_ukets()
+ uk <- co2_ukets()
 })
 options(op)
 ```
@@ -676,7 +678,7 @@ options(op)
 
 **UK ETS free allocations**
 
-Fetches the UK ETS free-allocation table for stationary installations (OHA) published by DESNZ on GOV.UK. Filename includes a media GUID that changes when DESNZ republishes, so the package scrapes the stable publications landing page.
+Fetches the UK ETS free-allocation tables published by DESNZ on GOV.UK.
 
 **Usage**
 
@@ -686,19 +688,19 @@ co2_ukets_allocations(sector = c("installations", "aviation"), refresh = FALSE)
 
 **Arguments**
 
-- `sector`: Character. `"installations"` (default) for stationary installations, `"aviation"` for aviation allocations.
-- `refresh`: Re-download? Default `FALSE`. The cached copy is refreshed automatically when it is more than 30 days old.
+- `sector` — Character. "installations" (default) for stationary installations, "aviation" for aviation allocations.
+- `refresh` — Re-download? Default FALSE. The cached copy is refreshed automatically when it is more than 30 days old.
 
 **Returns**
 
-A data frame.
+A data frame with one row per installation or operator, its details as published, and columns by year, in allowances (tonnes of CO2e). For installations each year has (A) Allocation (Standard), (B) Allocation (NER) from the new entrants' reserve, and (C) Allocation (Total). Where DESNZ gives a total but not its parts, the parts are NA: that is so for 23 installations in 2026, whose totals are provisional.
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  alloc <- co2_ukets_allocations()
+ alloc <- co2_ukets_allocations()
 })
 options(op)
 ```
@@ -709,7 +711,7 @@ options(op)
 
 **Berkeley Voluntary Registry Offsets Database**
 
-Fetches the Berkeley GSPP Voluntary Registry Offsets Database, an aggregator of Verra, Gold Standard, ACR, CAR, and ART TREES project registrations and issuances. Released bimonthly under CC BY 4.0.
+Fetches the Berkeley GSPP Voluntary Registry Offsets Database, an aggregator of project registrations and issuances from six registries: Verra, Gold Standard, ACR, CAR, ART TREES, and Isometric. A new version comes out about every two months, under CC BY 4.0.
 
 **Usage**
 
@@ -719,19 +721,19 @@ co2_vrod(sheet = "PROJECTS", refresh = FALSE)
 
 **Arguments**
 
-- `sheet`: Character. Which workbook sheet to read. `"PROJECTS"` (default) is the project register and the only sheet that is a tidy table: it is parsed properly, with the header row located and tally rows dropped. The workbook's other sheets are charts, documentation, and drop-down lookups rather than datasets; naming one reads it verbatim and you get whatever layout it happens to have.
-- `refresh`: Re-download? Default `FALSE`. Each release has a date-stamped filename; the package scrapes the landing page to find the latest release on each call unless a cached copy exists.
+- `sheet` — Character. Which workbook sheet to read. "PROJECTS" (default) is the project register and the only sheet that is a tidy table: it is parsed properly, with the header row located and tally rows dropped. The workbook's other sheets are charts, documentation, and drop-down lookups, except "Archive", which lists projects removed from the registries. Naming one reads it as it is printed; the header of "Archive" is on its second row.
+- `refresh` — Re-download? Default FALSE. Each call looks at the landing page for the latest release and downloads it if it is not in the cache. If the page cannot be read, the newest cached release is used, with a warning.
 
 **Returns**
 
-A data frame of project-level data, one row per project. Four blocks of columns hold credits by year, named for what they count: `issued_vintage_2024` (issued for reductions made in 2024), `retired_2024` (retired or cancelled in 2024), `remaining_2024` (2024 vintage still unretired), and `issued_2024` (issued in 2024, whatever the vintage).
+A data frame of project-level data, one row per project. Four blocks of columns hold credits by year, named for what they count: issued_vintage_2024 (issued for reductions made in 2024), retired_2024 (retired or cancelled in 2024), remaining_2024 (2024 vintage still unretired), and issued_2024 (issued in 2024, whatever the vintage).
 
 **Example**
 
 ```r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  vrod <- co2_vrod()
+ vrod <- co2_vrod()
 })
 options(op)
 ```
@@ -742,7 +744,7 @@ options(op)
 
 **World Bank Carbon Pricing Dashboard**
 
-Reads the World Bank Carbon Pricing Dashboard Excel file, which covers 70+ carbon pricing initiatives worldwide (carbon taxes and emissions trading systems) with price, coverage, and revenue data.
+Reads the World Bank Carbon Pricing Dashboard Excel file, which covers carbon taxes and emissions trading systems worldwide (87 of them in 2026) with price, coverage, and revenue data.
 
 **Usage**
 
@@ -752,9 +754,9 @@ co2_world_bank(path = NULL, sheet = 1L, refresh = FALSE)
 
 **Arguments**
 
-- `path`: Optional path to a locally downloaded dashboard `.xlsx` file. When supplied, no network request is made.
-- `sheet`: Sheet to read. Default `1`. The workbook carries several sheets; pass a name or number to read another.
-- `refresh`: Re-download? Default `FALSE`.
+- `path` — Optional path to a locally downloaded dashboard .xlsx file. When supplied, no network request is made.
+- `sheet` — Sheet to read. Default 1. The workbook carries several sheets; pass a name or number to read another.
+- `refresh` — Re-download? Default FALSE.
 
 **Returns**
 

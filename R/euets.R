@@ -4,7 +4,8 @@
 # DG CLIMA publishes three families of files per compliance year:
 #   - verified_emissions_YYYY_en.xlsx  (emissions + allocations)
 #   - compliance_YYYY_code_en.xlsx     (cumulative surrendered totals)
-#   - stationary_installations_union_registryr.xls  (registry snapshot)
+#   - policy_ets_registry_operators_ets_en.xlsx  (list of operators, April
+#     2024; stationary_installations_union_registry.xls is the 2012 one)
 #
 # EEX publishes per-year primary auction reports:
 #   - emission-spot-primary-market-auction-report-YYYY-data.xlsx
@@ -18,7 +19,7 @@
 # Landing page listing every Union Registry file with its UUID. Scraped
 # at runtime so new annual releases work without a package update; the
 # hardcoded lists below are the offline fallback (verified 2026-12-25).
-.euets_registry_page <- "https://climate.ec.europa.eu/eu-action/eu-emissions-trading-system-eu-ets/union-registry_en"
+.euets_registry_page <- "https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en"
 
 .euets_verified_emissions_uuids <- list(
   "2025" = "53018483-62b3-499e-9ab9-b4a831cc44f4",
@@ -36,7 +37,13 @@
   "2021" = "86a31a71-dff3-4729-86d0-943685c20dc1"
 )
 
-.euets_installations_uuid <- "9662827d-33a4-48ac-bf3f-d0b3712cd3f8"
+# Lists of operators, by the date of the snapshot.
+.euets_operator_lists <- list(
+  "2024" = list(uuid = "ab2c1214-decb-40bc-bb0d-d37f080bdebd",
+                file = "policy_ets_registry_operators_ets_en.xlsx"),
+  "2012" = list(uuid = "9662827d-33a4-48ac-bf3f-d0b3712cd3f8",
+                file = "stationary_installations_union_registry.xls")
+)
 
 # Scrape current file UUIDs from the Union Registry page, returning a
 # named list year -> uuid for the given kind ("verified_emissions" or
@@ -95,12 +102,30 @@
 #'
 #' Fetches annual verified greenhouse-gas emissions for installations
 #' covered by the EU Emissions Trading System, from the DG CLIMA
-#' Union Registry bulk download. Coverage: ~10,000 stationary
-#' installations plus ~1,500 aircraft operators across the EU and EEA,
-#' and from 2024 shipping companies. Emissions data from 2008 onwards;
-#' each file is published in April and runs to the year before.
+#' Union Registry bulk download. About 8,500 stationary installations and
+#' 360 aircraft operators in the EU, Iceland, Liechtenstein, and Norway
+#' reported emissions for 2024; the file lists 13,490 and 1,516, those that
+#' have closed included. Shipping companies are covered from 2024. Emissions
+#' data from 2008 onwards; each file is published in April and runs to the
+#' year before.
+#'
+#' @section The latest year is incomplete:
+#' DG CLIMA extracts the file on about 1 April, before every operator has
+#' reported. In the 2025 file about 1,100 accounts, with 90 million tonnes
+#' between them in 2024, have no figure for 2025. Later files raised the
+#' last year's total by 4% to 12% (2015 to 2024 files). So do not compare the
+#' last year with the one before: use the accounts that reported in both, or
+#' stop a year earlier. The function warns, with the number of accounts, when
+#' the last year of the file is in the result.
 #'
 #' @section What the totals cover:
+#' The United Kingdom left after 2020: its installations (`GB`) have no
+#' figures from 2021. Power stations in Northern Ireland stay in the EU ETS
+#' and have the code `XI` in every year, so `country = "UK"` leaves them out.
+#' Leave out `GB` to compare years on either side of 2021. The scope of the
+#' system also grew in 2013, and DG CLIMA advises against comparing later
+#' years with 2012 and before.
+#'
 #' DG CLIMA's file leaves out installations and aircraft operators that
 #' closed before 2013, so sums for 2008 to 2012 are lower than the
 #' official totals for those years. Swiss ETS emissions of aircraft
@@ -152,7 +177,8 @@ co2_euets_emissions <- function(country = NULL, year = NULL,
                                 scheme = c("ets1", "maritime", "ets2", "all"),
                                 refresh = FALSE) {
   scheme <- match.arg(scheme)
-  year <- co2_validate_year(year, min_year = 2005L)
+  co2_check_flag(refresh)
+  year <- co2_validate_year(year, min_year = 2008L)
   file_year <- .euets_resolve_file_year(file_year)
   path <- .euets_download_xlsx("verified_emissions", file_year, refresh)
   tab <- .euets_read_table(path)
@@ -165,9 +191,32 @@ co2_euets_emissions <- function(country = NULL, year = NULL,
   alloc <- .euets_long_allocation(tab)
   hit <- match(paste(df$row, df$year), paste(alloc$row, alloc$year))
   df$allocation_eua <- alloc$allocation_eua[hit]
-  df <- df[, c("country", "installation_id", "installation_name", "activity",
-               "scheme", "year", "verified_emissions_tco2e", "allocation_eua")]
-  .euets_filter(df, scheme, country, year, file_year)
+  out <- .euets_filter(df, scheme, country, year, file_year)
+  .euets_warn_incomplete(df, out)
+  out[, c("country", "installation_id", "installation_name", "activity",
+          "scheme", "year", "verified_emissions_tco2e", "allocation_eua")]
+}
+
+# Say how many of the accounts in a result have emissions for the year before
+# the file's last one but none for the last, and how much they emitted.
+#' @noRd
+.euets_warn_incomplete <- function(all, out) {
+  last <- max(all$year)
+  before <- last - 1L
+  out <- out[out$year == last, , drop = FALSE]
+  earlier <- all[all$year == before, , drop = FALSE]
+  was <- earlier$verified_emissions_tco2e[match(out$row, earlier$row)]
+  gone <- is.na(out$verified_emissions_tco2e) & (was > 0) %in% TRUE
+  n <- sum(gone)
+  if (n == 0L) return(invisible())
+  tonnes <- format(round(sum(was[gone]) / 1e6, 1), nsmall = 1)
+  share <- format(round(100 * sum(was[gone]) / sum(was, na.rm = TRUE), 1), nsmall = 1)
+  cli_warn(c(
+    "!" = "{last} is incomplete: {n} account{?s} with emissions in {before} {cli::qty(n)}{?has/have} no figure for {last}.",
+    "i" = "In {before} they emitted {tonnes} million tonnes, {share}% of the total for the accounts returned.",
+    "i" = "DG CLIMA extracts the file before every operator has reported, so do not compare {last} with {before}."
+  ))
+  invisible()
 }
 
 #' EU ETS free allowance allocations
@@ -180,13 +229,16 @@ co2_euets_emissions <- function(country = NULL, year = NULL,
 #' total: allowances for existing installations under Article 10a(1) of
 #' the EU ETS Directive, allowances from the new entrants' reserve
 #' (Article 10a(7)), and transitional allowances for modernising
-#' electricity generation (Article 10c). The European Environment Agency
-#' adds up the same three parts for "freely allocated allowances" in its
-#' EU ETS data viewer.
+#' electricity generation (Article 10c). These are the definitions in the
+#' file's own notes.
 #'
-#' Two small items in the file are not included: allowances issued to
-#' aircraft operators by Iceland (56,034 in 2025) and Swiss ETS
-#' allowances.
+#' Three small items in the file are not included: allowances issued to
+#' aircraft operators by Iceland (56,034 in 2025), Swiss ETS allowances, and
+#' the 2025 file's column for support for sustainable aviation fuel, which
+#' records none.
+#'
+#' Later files revise the last year a little: 2024 went from 525.2 to 513.2
+#' million allowances between the 2024 and the 2025 file.
 #'
 #' @inheritParams co2_euets_emissions
 #' @return A data frame with `country`, `installation_id`,
@@ -196,9 +248,6 @@ co2_euets_emissions <- function(country = NULL, year = NULL,
 #'   free allocation), `allocation_new_entrants_eua`, and
 #'   `allocation_art10c_eua`. Before 2013 the file gives one figure, so
 #'   the last two are `NA`.
-#' @references
-#' European Environment Agency. EU Emissions Trading System data viewer.
-#' <https://www.eea.europa.eu/en/analysis/maps-and-charts/emissions-trading-viewer-1-dashboards>
 #' @family EU ETS
 #' @export
 #' @examples
@@ -212,7 +261,8 @@ co2_euets_allocations <- function(country = NULL, year = NULL,
                                   scheme = c("ets1", "maritime", "ets2", "all"),
                                   refresh = FALSE) {
   scheme <- match.arg(scheme)
-  year <- co2_validate_year(year, min_year = 2005L)
+  co2_check_flag(refresh)
+  year <- co2_validate_year(year, min_year = 2008L)
   file_year <- .euets_resolve_file_year(file_year)
   path <- .euets_download_xlsx("verified_emissions", file_year, refresh)
   df <- .euets_long_allocation(.euets_read_table(path))
@@ -224,7 +274,7 @@ co2_euets_allocations <- function(country = NULL, year = NULL,
 #'
 #' Returns cumulative total surrendered allowances per installation,
 #' compliance code, and account closure date. Per-year surrender events
-#' are only in the EUTL transaction log, a ~1.5 GB file this package does
+#' are only in the registry's list of transactions, which this package does
 #' not read.
 #'
 #' The totals run over one trading period, from its first year to the
@@ -234,7 +284,10 @@ co2_euets_allocations <- function(country = NULL, year = NULL,
 #'
 #' Shipping companies are included from 2024 (`scheme` is `"maritime"`).
 #' Their emissions are given in full although only part had to be covered
-#' by allowances, so the two totals should not be compared for them.
+#' by allowances, so the two totals should not be compared for them. For
+#' aircraft operators the surrendered total also covers flights under the
+#' linked Swiss ETS, whose emissions are not in `total_verified_emissions`,
+#' so it can be higher without any over-surrender.
 #'
 #' @param country Optional two-letter registry codes. `EL` and `UK` are
 #'   accepted for `GR` and `GB`.
@@ -267,6 +320,7 @@ co2_euets_allocations <- function(country = NULL, year = NULL,
 #' }
 co2_euets_surrendered <- function(country = NULL, file_year = NULL,
                                   refresh = FALSE) {
+  co2_check_flag(refresh)
   file_year <- .euets_resolve_file_year(file_year,
                                         kind = "compliance")
   # Resolve against the same list the year was validated against;
@@ -349,21 +403,28 @@ co2_euets_surrendered <- function(country = NULL, file_year = NULL,
   out
 }
 
-#' EU ETS installation registry (historical 2012 snapshot)
+#' EU ETS list of operators
 #'
-#' Returns the registry of stationary EU ETS installations with
-#' operator name, activity type, country, and permit details.
+#' Returns the Union Registry's list of operators, with the account holder,
+#' activity, permit, and address of each. The latest list DG CLIMA publishes
+#' is dated April 2024 and holds 15,107 installations and shipping companies
+#' and 1,287 aircraft operators, those whose permits have been revoked
+#' included. Operators added since are missing: the identifiers returned by
+#' [co2_euets_emissions()] come from the latest annual file.
 #'
-#' **Vintage warning**: the only bulk installation registry DG CLIMA
-#' publishes is a Union Registry snapshot dated 28 August 2012 (Phase
-#' 2). It predates every installation added since, and permit statuses
-#' have not been updated. For current installation-level detail, use
-#' the identifier columns returned by [co2_euets_emissions()], which
-#' come from the latest annual verified-emissions file.
-#'
-#' @param country Optional two-letter registry codes.
+#' @param country Optional two-letter registry codes. `EL` and `UK` are
+#'   accepted for `GR` and `GB`.
+#' @param snapshot `"2024"` (default) for the list of April 2024, or
+#'   `"2012"` for the one of 28 August 2012. The older list has stationary
+#'   installations only, but includes the United Kingdom, which the 2024 list
+#'   does not (Northern Ireland's power stations are there under `XI`).
 #' @param refresh Re-download? Default `FALSE`.
-#' @return A data frame.
+#' @return A data frame with `country`, `installation_id`,
+#'   `installation_name`, `account_holder`, `activity`, `permit_id`,
+#'   `permit_status` (`"ACTIVE"` or `"REVOKED"`), `city`, `postcode`,
+#'   `company_number`, `lei` (Legal Entity Identifier), and
+#'   `permit_revoked`, the date a permit was revoked. The last two are `NA`
+#'   in the 2012 list. The two lists word `activity` differently.
 #' @family EU ETS
 #' @export
 #' @examples
@@ -374,43 +435,69 @@ co2_euets_surrendered <- function(country = NULL, file_year = NULL,
 #' })
 #' options(op)
 #' }
-co2_euets_installations <- function(country = NULL, refresh = FALSE) {
-  uuid <- .euets_installations_uuid
-  filename <- "stationary_installations_union_registry.xls"
+co2_euets_installations <- function(country = NULL,
+                                    snapshot = c("2024", "2012"),
+                                    refresh = FALSE) {
+  snapshot <- match.arg(as.character(snapshot), c("2024", "2012"))
+  co2_check_flag(refresh)
+  source <- .euets_operator_lists[[snapshot]]
   url <- sprintf("%s/%s_en?filename=%s",
-                 .euets_dgclima_base, uuid, filename)
-  dest <- file.path(co2_cache_dir(), filename)
+                 .euets_dgclima_base, source$uuid, source$file)
+  dest <- file.path(co2_cache_dir(), source$file)
   if (!co2_cached(dest, refresh)) {
-    cli_inform(c("i" = "Downloading EU ETS installation registry..."))
+    cli_inform(c("i" = "Downloading the EU ETS list of operators..."))
     co2_download(url, dest, refresh = refresh)
   } else {
-    cli_inform(c("i" = "Loading {.file {filename}} from cache."))
+    cli_inform(c("i" = "Loading {.file {source$file}} from cache."))
   }
-  cli_warn(c(
-    "!" = "This registry file is a Union Registry snapshot dated 2012-08-28.",
-    "i" = "DG CLIMA publishes no newer bulk snapshot; treat as historical."
-  ))
-
-  skip <- co2_find_header_row(dest, marker = "MS Registry")
-  # As text: a guessed type for a contact column that is not returned
-  # raised thousands of warnings.
-  df <- readxl::read_excel(dest, skip = skip, col_types = "text")
-  df <- as.data.frame(df, stringsAsFactors = FALSE)
-  out <- data.frame(
-    country = toupper(as.character(co2_pick(df, c("MS Registry", "country", "REGISTRY"), required = TRUE))),
-    installation_id = as.character(co2_pick(df, c("Installation ID", "installation_id"), required = TRUE)),
-    installation_name = as.character(co2_pick(df, c("Installation Name", "installation_name"))),
-    account_holder = as.character(co2_pick(df, c("Account Holder Name", "account_holder"))),
-    activity = as.character(co2_pick(df, c("Activity Type", "activity"))),
-    permit_id = as.character(co2_pick(df, c("Permit ID", "permit"))),
-    permit_status = as.character(co2_pick(df, c("Permit Status"))),
-    city = as.character(co2_pick(df, c("Contact City", "city"))),
-    postcode = as.character(co2_pick(df, c("Contact PCode", "postcode"))),
-    stringsAsFactors = FALSE
-  )
-  out <- .euets_filter_country(out, country)
+  out <- .euets_filter_country(.euets_read_operators(dest), country)
   rownames(out) <- NULL
   out
+}
+
+#' @noRd
+.euets_read_operators <- function(path) {
+  skip <- co2_find_header_row(path, marker = "MS Registry")
+  # As text: a guessed type for a contact column that is not returned
+  # raised thousands of warnings.
+  df <- suppressMessages(readxl::read_excel(path, skip = skip, col_types = "text"))
+  df <- as.data.frame(df, stringsAsFactors = FALSE)
+  # The 2024 list has the headings of its two permit columns the wrong way
+  # round: the status sits under "Permit Expiry/Revocation Date". Tell them
+  # apart by what they hold.
+  permit <- df[grepl("permit", names(df), ignore.case = TRUE)]
+  is_status <- vapply(permit, function(x) {
+    x <- x[!is.na(x)]
+    length(x) > 0L && all(grepl("^[A-Za-z_ ]+$", x))
+  }, logical(1L))
+  is_date <- vapply(permit, function(x) {
+    x <- x[!is.na(x)]
+    length(x) > 0L && all(grepl("^\\d{2}/\\d{2}/\\d{2}$", x))
+  }, logical(1L))
+  none <- rep(NA_character_, nrow(df))
+  name <- as.character(co2_pick(df, "Installation Name"))
+  holder <- as.character(co2_pick(df, "Account Holder Name"))
+  activity <- as.character(co2_pick(df, "Activity Type"))
+  # An aircraft operator has a number for an installation name.
+  aircraft <- grepl("^aircraft operator", activity, ignore.case = TRUE)
+  name[aircraft] <- holder[aircraft]
+  data.frame(
+    country = toupper(as.character(co2_pick(df, "MS Registry", required = TRUE))),
+    installation_id = as.character(co2_pick(df, "Installation ID", required = TRUE)),
+    installation_name = name,
+    account_holder = holder,
+    activity = activity,
+    permit_id = as.character(co2_pick(df, "Permit ID")),
+    permit_status = if (any(is_status)) permit[[which(is_status)[1L]]] else none,
+    city = as.character(co2_pick(df, "Contact City")),
+    postcode = as.character(co2_pick(df, "Contact PCode")),
+    company_number = as.character(co2_pick(df, "Company Registration")),
+    lei = as.character(co2_pick(df, "^LEI$")),
+    permit_revoked = as.Date(
+      if (any(is_date)) permit[[which(is_date)[1L]]] else none, "%d/%m/%y"
+    ),
+    stringsAsFactors = FALSE
+  )
 }
 
 #' EU ETS allowance (EUA) auction settlement prices
@@ -427,13 +514,16 @@ co2_euets_installations <- function(country = NULL, refresh = FALSE) {
 #'
 #' @param from,to Optional character or Date. Date range. With `to` alone
 #'   the range starts in 2017; with neither, only the current year is
-#'   returned.
+#'   returned. The first auction of a year is held between 7 and 29 January.
+#'   Until then the call returns the year before, with a message.
 #' @param year Optional integer year, from 2017. If supplied, only the
 #'   file for that year is fetched (faster than `from`/`to`).
 #' @param refresh Re-download? Default `FALSE`.
-#' @return A data frame with `date`, `auction_name`, `contract`,
-#'   `status`, `price_eur`, `min_bid_eur`, `max_bid_eur`, `volume_t`.
-#'   A cancelled auction has a price of `NA`.
+#' @return A data frame, oldest auction first, with `date`,
+#'   `auction_name`, `contract`, `status`, `price_eur`, `min_bid_eur`,
+#'   `max_bid_eur`, `volume_t`. A cancelled auction has a price of `NA` but
+#'   keeps the volume offered: leave it out before adding up volumes.
+#'   `status` is `NA` before 2020, when EEX did not publish it.
 #' @family EU ETS
 #' @export
 #' @examples
@@ -448,36 +538,67 @@ co2_euets_price <- function(from = NULL, to = NULL, year = NULL,
                             refresh = FALSE) {
   from <- co2_validate_date(from, "from")
   to   <- co2_validate_date(to, "to")
+  co2_check_flag(refresh)
+  if (!is.null(from) && !is.null(to) && from > to) {
+    cli_abort("{.arg from} ({from}) is after {.arg to} ({to}).")
+  }
 
-  current_year <- as.integer(format(Sys.Date(), "%Y"))
+  current_year <- co2_this_year()
+  default <- is.null(from) && is.null(to) && is.null(year)
   years <- if (is.null(year)) {
     .euets_price_years(from, to, current_year)
   } else {
-    co2_validate_year(year, min_year = 2017L)
+    unique(co2_validate_year(year, min_year = 2017L))
   }
 
-  results <- lapply(years, function(y) {
-    ext <- if (y < 2020L) "xls" else "xlsx"
-    filename <- sprintf("emission-spot-primary-market-auction-report-%d-data.%s", y, ext)
-    url <- paste0(.euets_eex_base, "/", filename)
-    dest <- file.path(co2_cache_dir(), filename)
-    # The file accumulates new auctions under the same filename, so cap
-    # its cache age unless the copy was fetched after the year ended.
-    final <- file.exists(dest) &&
-      as.Date(file.mtime(dest)) > as.Date(sprintf("%d-01-15", y + 1L))
-    max_age <- if (final) Inf else 1
-    if (!co2_cached(dest, refresh, max_age)) {
-      cli_inform(c("i" = "Downloading EEX EUA auction report for {y}..."))
-    }
-    co2_download(url, dest, refresh = refresh, max_age_days = max_age)
-    df <- readxl::read_excel(dest, skip = 5L)
-    as.data.frame(df, stringsAsFactors = FALSE)
-  })
-  df <- do.call(rbind, lapply(results, .euets_tidy_price))
+  results <- lapply(years, .euets_price_file, refresh = refresh)
+  if (default && nrow(results[[1L]]) == 0L) {
+    cli_inform(c("i" = "Returning {current_year - 1L} instead."))
+    results <- list(.euets_price_file(current_year - 1L, refresh))
+  }
+  df <- do.call(rbind, results)
   if (!is.null(from)) df <- df[df$date >= as.Date(from), , drop = FALSE]
   if (!is.null(to))   df <- df[df$date <= as.Date(to), , drop = FALSE]
+  # Each file runs newest first.
+  df <- df[order(df$date), , drop = FALSE]
   rownames(df) <- NULL
   df
+}
+
+# One year's auctions. No rows, and a message, when the year is too young for
+# EEX to have published its file.
+#' @noRd
+.euets_price_file <- function(year, refresh = FALSE) {
+  ext <- if (year < 2020L) "xls" else "xlsx"
+  filename <- sprintf("emission-spot-primary-market-auction-report-%d-data.%s", year, ext)
+  url <- paste0(.euets_eex_base, "/", filename)
+  dest <- file.path(co2_cache_dir(), filename)
+  # The file accumulates new auctions under the same filename, so cap
+  # its cache age unless the copy was fetched after the year ended.
+  final <- file.exists(dest) &&
+    as.Date(file.mtime(dest)) > as.Date(sprintf("%d-01-15", year + 1L))
+  max_age <- if (final) Inf else 1
+  if (!co2_cached(dest, refresh, max_age)) {
+    cli_inform(c("i" = "Downloading EEX EUA auction report for {year}..."))
+  }
+  # The first auction of a year has been as late as 29 January. A missing file
+  # after February means that it has moved, which is an error.
+  young <- year == co2_this_year() &&
+    co2_today() < as.Date(sprintf("%d-03-01", year))
+  found <- tryCatch({
+    co2_download(url, dest, refresh = refresh, max_age_days = max_age)
+    TRUE
+  }, co2_http_404 = function(e) if (young) FALSE else stop(e))
+  out <- if (found) {
+    .euets_tidy_price(as.data.frame(readxl::read_excel(dest, skip = 5L),
+                                    stringsAsFactors = FALSE))
+  } else {
+    .euets_tidy_price(data.frame())
+  }
+  if (nrow(out) == 0L && young) {
+    cli_inform(c("i" = "EEX has published no auctions for {year} yet."))
+  }
+  out
 }
 
 # Which annual EEX files cover the dates asked for.
@@ -530,6 +651,9 @@ co2_euets_files <- function() {
   uuids <- .euets_uuids(kind)
   if (is.null(file_year)) {
     return(max(as.integer(names(uuids))))
+  }
+  if (length(file_year) != 1L || is.na(file_year)) {
+    cli_abort("{.arg file_year} must be a single year.")
   }
   if (!as.character(file_year) %in% names(uuids)) {
     cli_abort(c(

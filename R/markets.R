@@ -35,10 +35,10 @@ co2_markets_data <- data.frame(
     "EU Emissions Trading System",
     "UK Emissions Trading Scheme",
     "Regional Greenhouse Gas Initiative",
-    "California Cap-and-Trade",
+    "California Cap-and-Invest (formerly Cap-and-Trade)",
     "ICAP Allowance Price Explorer",
     "World Bank Carbon Pricing Dashboard",
-    "RFF World Carbon Pricing Database",
+    "World Carbon Pricing Database (WCPD)",
     "Emissions-weighted carbon price (ECP)",
     "Berkeley Voluntary Registry Offsets Database",
     "CarbonPlan OffsetsDB"
@@ -54,10 +54,11 @@ co2_markets_data <- data.frame(
     1996L, 1996L
   ),
   jurisdiction = c(
-    "EU + EEA", "United Kingdom", "US Northeast (11 states)", "California",
-    "Global (multi-ETS)", "Global (carbon taxes + ETS)", "National (200+ countries)",
-    "Global (by jurisdiction)",
-    "Global (5 voluntary registries)", "Global (voluntary)"
+    "EU, Iceland, Liechtenstein, Norway", "United Kingdom",
+    "US Northeast (11 states in 2026)", "California",
+    "Global (20+ trading systems)", "Global (carbon taxes and trading systems)",
+    "201 countries, 175 states and provinces", "Global (by jurisdiction)",
+    "Global (6 registries)", "Global (7 registries)"
   ),
   function_name = c(
     "co2_euets_emissions, co2_euets_allocations, co2_euets_surrendered, co2_euets_price, co2_euets_installations, co2_euets_files",
@@ -72,16 +73,16 @@ co2_markets_data <- data.frame(
     "co2_offsets_db"
   ),
   notes = c(
-    "Covers ~10k installations in stationary sectors plus aviation, and shipping from 2024. Auction prices from 2017.",
-    "Launched 2021 post-Brexit; covers power and industry; linked carbon price floor.",
-    "Power sector only across 11 US states; quarterly auctions since September 2008.",
+    "About 8,500 installations and 360 aircraft operators, and shipping from 2024. The latest year is incomplete. Auction prices from 2017.",
+    "Launched 2021 after Brexit; covers power, industry, aviation, and shipping.",
+    "Power stations only; quarterly auctions since September 2008. Allowances are for short tons.",
     "Multi-sector; linked with Quebec (Western Climate Initiative); quarterly auctions.",
-    "Curated price series across 20+ ETS; single best cross-market comparator.",
-    "Biannual dashboard. Host blocks programmatic access; may need a manual download.",
-    "Frozen at the v2025.0.0 release; WCPD left GitHub on 2026-05-30.",
-    "Emissions-weighted carbon prices and coverage; the live successor to WCPD on GitHub. Sector files malformed at source (December 2026).",
-    "Aggregates Verra, Gold Standard, ACR, CAR, ART TREES. Released bimonthly.",
-    "S3 parquet snapshots; publication became irregular in 2026 (last seen 2026-06-01)."
+    "Prices in local currency, USD, and EUR. Updated about quarterly. Non-commercial use only.",
+    "Host refuses automated requests from some networks; may need a manual download.",
+    "Reads the v2025.0.0 release (1989 to 2022), the last on GitHub. Non-commercial use only.",
+    "Average carbon prices and coverage derived from WCPD, in constant 2021 USD. Sector files malformed at source (December 2026). Non-commercial use only.",
+    "Verra, Gold Standard, ACR, CAR, ART TREES, and Isometric. New version about every two months.",
+    "Parquet snapshots; updates paused after 1 June 2026."
   ),
   stringsAsFactors = FALSE
 )

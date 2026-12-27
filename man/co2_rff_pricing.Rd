@@ -2,51 +2,64 @@
 % Please edit documentation in R/aggregators.R
 \name{co2_rff_pricing}
 \alias{co2_rff_pricing}
-\title{RFF World Carbon Pricing Database}
+\title{World Carbon Pricing Database (WCPD)}
 \usage{
 co2_rff_pricing(country, version = "v2025.0.0", refresh = FALSE)
 }
 \arguments{
-\item{country}{Character. Country name using underscores
-(e.g. \code{"United_Kingdom"}, \code{"Germany"}, \code{"Antigua_and_Barbuda"}).}
+\item{country}{Character. Name of a country, state, or province. Spaces
+and underscores are the same. Country names follow the World Bank's:
+\code{"United Kingdom"}, \code{"Korea_Rep"}, \code{"Russian_Federation"}.}
 
 \item{version}{Character. Git tag of the dataset release to read.
-Default \code{"v2025.0.0"}, the last openly published snapshot.}
+Default \code{"v2025.0.0"}.}
 
 \item{refresh}{Re-download? Default \code{FALSE}.}
 }
 \value{
-A data frame of annual carbon prices by IPCC sector code.
+A data frame with one row per year, IPCC sector (\code{ipcc_code}),
+and fuel (\code{Product}). \code{tax} and \code{ets} are 1 where a tax or a trading
+system applies. \code{tax_rate_incl_ex_clcu} is the tax rate net of
+exemptions (the highest, where fuels within a category are taxed at
+different rates) and \code{ets_price} the allowance price, both per tonne of
+CO2 in the currency in \code{tax_curr_code} and \code{ets_curr_code}. The \code{ets_2_}
+columns hold a second trading system.
 }
 \description{
-Fetches the Dolphin-Pollitt-Newbery World Carbon Pricing Database
-for one country: national-level carbon pricing with CO2 tax and ETS
-instruments harmonised by IPCC sector across 200+ jurisdictions.
+Fetches the World Carbon Pricing Database of Dolphin and Xiahou (2022)
+for one country, state, or province: the carbon tax rate and emissions
+trading price that apply to CO2 from each IPCC sector and fuel, by year
+from 1989 to 2022.
 }
 \details{
-On 30 May 2026 the maintainer stopped distributing WCPD through
-GitHub and stripped the data files from the default branch; new
-releases moved to \url{https://worldcarbonpricing.org} behind an
-emailed download token. This function therefore reads the last
-openly published snapshot, the \code{v2025.0.0} tag, which remains
-available and covers 1989 to 2022. For newer vintages, request
-access on the WCPD site. For the companion emissions-weighted
-carbon price, which is still served openly, see \code{\link[=co2_ecp_prices]{co2_ecp_prices()}}.
+\strong{National files hold national schemes only.} Canada and the United
+States therefore show no carbon price. Their schemes are in the files for
+provinces and states, such as \code{"British_Columbia"} and \code{"California"}.
+There are also files for the provinces of China and the prefectures and
+states of Japan and Mexico.
+
+\strong{Not the newest release.} The function reads the \code{v2025.0.0} release,
+the last on GitHub: 201 national and 175 subnational files. On 30 May 2026
+the publisher moved new releases to \url{https://worldcarbonpricing.org}. For
+average prices to a more recent year, from the same publisher, see
+\code{\link[=co2_ecp_prices]{co2_ecp_prices()}}.
+
+\strong{Terms of use.} The database is licensed under CC BY-NC-ND 4.0, which
+does not allow commercial use.
 }
 \examples{
 \donttest{
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  uk <- co2_rff_pricing("United_Kingdom")
+  uk <- co2_rff_pricing("United Kingdom")
 })
 options(op)
 }
 }
 \references{
-Dolphin, G. G., Pollitt, M. G. and Newbery, D. M. (2020).
-"The political economy of carbon pricing: a panel analysis."
-\emph{Oxford Economic Papers}, 72(2), 472--500.
-\url{doi:10.1093/oep/gpz042}
+Dolphin, G. and Xiahou, Q. (2022). "World carbon pricing database:
+sources and methods." \emph{Scientific Data}, 9, 573.
+\url{doi:10.1038/s41597-022-01659-x}
 }
 \seealso{
 Other aggregators:

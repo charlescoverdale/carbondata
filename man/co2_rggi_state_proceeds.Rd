@@ -24,7 +24,8 @@ auctions they took no part in.
 }
 \description{
 Fetches allowances sold and proceeds for one RGGI state at each
-auction since 2008, from the per-state XLSX files on rggi.org. The
+auction since 2008, from the per-state XLSX files on rggi.org. Allowances
+are for one short ton (0.907 metric tonnes) of CO2. The
 columns are the same for every state, so states can be combined with
 \code{rbind()}.
 }

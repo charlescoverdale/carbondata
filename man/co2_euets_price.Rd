@@ -9,7 +9,8 @@ co2_euets_price(from = NULL, to = NULL, year = NULL, refresh = FALSE)
 \arguments{
 \item{from, to}{Optional character or Date. Date range. With \code{to} alone
 the range starts in 2017; with neither, only the current year is
-returned.}
+returned. The first auction of a year is held between 7 and 29 January.
+Until then the call returns the year before, with a message.}
 
 \item{year}{Optional integer year, from 2017. If supplied, only the
 file for that year is fetched (faster than \code{from}/\code{to}).}
@@ -17,9 +18,11 @@ file for that year is fetched (faster than \code{from}/\code{to}).}
 \item{refresh}{Re-download? Default \code{FALSE}.}
 }
 \value{
-A data frame with \code{date}, \code{auction_name}, \code{contract},
-\code{status}, \code{price_eur}, \code{min_bid_eur}, \code{max_bid_eur}, \code{volume_t}.
-A cancelled auction has a price of \code{NA}.
+A data frame, oldest auction first, with \code{date},
+\code{auction_name}, \code{contract}, \code{status}, \code{price_eur}, \code{min_bid_eur},
+\code{max_bid_eur}, \code{volume_t}. A cancelled auction has a price of \code{NA} but
+keeps the volume offered: leave it out before adding up volumes.
+\code{status} is \code{NA} before 2020, when EEX did not publish it.
 }
 \description{
 Fetches EU Allowance (EUA) primary-auction settlement prices from

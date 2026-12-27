@@ -8,17 +8,16 @@ co2_icap_prices(jurisdiction = NULL, include_download = FALSE, refresh = FALSE)
 }
 \arguments{
 \item{jurisdiction}{Optional character vector. Filter by
-jurisdiction name. Matching is case-insensitive and partial, so
-\code{"EU ETS"} matches
-\code{"European Union Emissions Trading System (from 2019)"}. When
+jurisdiction name: a short name such as \code{"EU ETS"}, \code{"UK ETS"} or
+\code{"RGGI"}, an exact name, or part of one, in upper or lower case. When
 \code{NULL}, returns all. Use \code{\link[=co2_icap_systems]{co2_icap_systems()}} to list the exact
 names.}
 
 \item{include_download}{Logical. ICAP publishes a second "(download)"
-copy of several systems carrying the same prices as the main
-series. These are excluded by default, because including them
-duplicates a system in any chart or average. Set \code{TRUE} to keep
-them.}
+series for several systems: the same auctions, and a weekly average
+of secondary prices that ends six months earlier. It is the series
+ICAP offers for download. Excluded by default, so that a system does
+not appear twice in a chart or average. Set \code{TRUE} to keep it.}
 
 \item{refresh}{Re-download? Default \code{FALSE}. The cached copy is
 refreshed automatically when it is more than a day old.}
@@ -28,8 +27,8 @@ A data frame with \code{date}, \code{jurisdiction}, \code{market_type}
 (\code{"primary"} auction or \code{"secondary"}), \code{price}, \code{currency},
 \code{price_usd}, and \code{price_eur}. \code{price} is in the currency named in
 \code{currency}, which is the system's own; \code{price_usd} and \code{price_eur}
-are ICAP's conversions of it at the rate of the day, for comparing
-systems. Swiss auctions have been held in euros since November 2020,
+are ICAP's conversions of it at monthly average exchange rates, for
+comparing systems. Swiss auctions have been held in euros since November 2020,
 so \code{currency} is \code{"EUR"} for those, although ICAP labels the whole
 Swiss series CHF.
 
@@ -43,6 +42,20 @@ the International Carbon Action Partnership (ICAP) Allowance Price
 Explorer. Covers EU ETS, UK ETS, California, RGGI, New Zealand,
 Korea, and other jurisdictions with auction and secondary-market
 prices where available.
+}
+\details{
+\strong{How current it is.} ICAP updates the feed about once a quarter, so the
+latest prices can be several months old. For the latest auctions use
+\code{\link[=co2_euets_price]{co2_euets_price()}} and \code{\link[=co2_california_prices]{co2_california_prices()}}.
+
+\strong{What a series holds.} EU ETS secondary prices are spot prices up to
+2018 and December futures from 2019. RGGI prices are per metric tonne,
+10.2\% above the prices RGGI publishes per short ton: divide by 1.1023
+before multiplying by allowances from \code{\link[=co2_rggi_allowances]{co2_rggi_allowances()}}.
+
+\strong{Terms of use.} ICAP allows non-commercial use only, and asks for its
+written permission before the data are reproduced: see the
+\href{https://icapcarbonaction.com/en/terms-use-and-documentation-notes-allowance-price-explorer}{terms of use}.
 }
 \examples{
 \donttest{

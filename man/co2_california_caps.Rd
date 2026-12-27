@@ -2,7 +2,7 @@
 % Please edit documentation in R/compliance.R
 \name{co2_california_caps}
 \alias{co2_california_caps}
-\title{California overall emissions caps}
+\title{California allowance budgets}
 \usage{
 co2_california_caps(refresh = FALSE)
 }
@@ -11,11 +11,14 @@ co2_california_caps(refresh = FALSE)
 refreshed automatically when it is more than 30 days old.}
 }
 \value{
-A data frame.
+A data frame with one row per part of the budget and one column
+per vintage year, 2013 to 2030, in allowances (tonnes of CO2e). For
+2013 to 2026 there is no row for the cap itself: add the parts to get
+it. For 2027 to 2030 only the budget and the reserve are given.
 }
 \description{
-Fetches the California Cap-and-Trade program overall cap and
-allocation channels, by vintage year.
+Fetches the allowance budgets of California's Cap-and-Invest programme
+(formerly Cap-and-Trade) by vintage year.
 }
 \examples{
 \donttest{

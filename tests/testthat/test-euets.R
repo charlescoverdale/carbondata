@@ -39,7 +39,7 @@ test_that("co2_euets_emissions live fetch", {
   skip_if_offline()
   skip_if_not(nzchar(Sys.getenv("CARBONDATA_LIVE_TESTS")),
               "Set CARBONDATA_LIVE_TESTS=1 to run live EU ETS tests.")
-  df <- co2_euets_emissions(country = "DE")
+  df <- quietly(co2_euets_emissions(country = "DE"))
   expect_s3_class(df, "data.frame")
   expect_true(nrow(df) > 0)
   expect_true(all(c("scheme", "verified_emissions_tco2e", "allocation_eua") %in% names(df)))

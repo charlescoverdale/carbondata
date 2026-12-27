@@ -2,7 +2,7 @@
 % Please edit documentation in R/voluntary.R
 \name{co2_offsets_db}
 \alias{co2_offsets_db}
-\title{CarbonPlan OffsetsDB (via S3 parquet)}
+\title{CarbonPlan OffsetsDB}
 \usage{
 co2_offsets_db(
   kind = c("projects", "credits"),
@@ -16,7 +16,9 @@ co2_offsets_db(
 
 \item{date}{Optional character. ISO date of the snapshot to fetch.
 The function walks backwards from this date to find a published
-snapshot. Default \code{Sys.Date()}.}
+snapshot. Default today. A date whose snapshot is in the cache needs
+no connection. If the bucket cannot be reached, the newest cached
+snapshot up to this date is used, with a warning.}
 
 \item{max_lookback}{Integer. How many days to walk back, checking
 every day, before falling back to the last snapshot CarbonPlan
@@ -25,20 +27,18 @@ published (1 June 2026). Default 180.}
 \item{refresh}{Re-download? Default \code{FALSE}.}
 }
 \value{
-A file path to the downloaded Parquet file. The caller
-must have \code{arrow} or \code{nanoparquet} installed to read it.
+The path of the downloaded Parquet file.
 }
 \description{
-Fetches the CarbonPlan OffsetsDB daily snapshots of voluntary
-carbon market projects and credits, stored as Parquet in a public
-S3 bucket. Covers Verra, ART TREES, Gold Standard, American
-Carbon Registry, and Climate Action Reserve.
+Downloads a snapshot of CarbonPlan's OffsetsDB, a database of carbon
+offset projects and credits, stored as Parquet files in a public S3
+bucket. The last one, of 1 June 2026, covers seven registries: Verra,
+Gold Standard, Climate Action Reserve, American Carbon Registry,
+Cercarbono, Isometric, and ART TREES.
 }
 \details{
-The CarbonPlan REST API at \code{offsets-db-api.carbonplan.org} was
-deprecated; this function uses the S3 bucket directly. Parquet
-reading requires an installed Parquet reader; the \code{arrow}
-package is the recommended suggest.
+The function returns the location of the file. Read it with the \code{arrow}
+or the \code{nanoparquet} package.
 
 \strong{Updates are paused.} CarbonPlan has published no snapshot since
 1 June 2026, and says it has paused updating OffsetsDB while it deals
@@ -52,8 +52,8 @@ automatically if publication resumes.
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   path <- co2_offsets_db("projects")
-  if (requireNamespace("arrow", quietly = TRUE)) {
-  df <- arrow::read_parquet(path)
+  if (requireNamespace("nanoparquet", quietly = TRUE)) {
+    df <- nanoparquet::read_parquet(path)
   }
 })
 options(op)

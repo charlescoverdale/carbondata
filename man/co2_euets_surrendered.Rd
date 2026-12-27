@@ -32,7 +32,7 @@ in \code{installation_name}; \code{\link[=co2_euets_emissions]{co2_euets_emissio
 \description{
 Returns cumulative total surrendered allowances per installation,
 compliance code, and account closure date. Per-year surrender events
-are only in the EUTL transaction log, a ~1.5 GB file this package does
+are only in the registry's list of transactions, which this package does
 not read.
 }
 \details{
@@ -43,7 +43,10 @@ total also counts international credits.
 
 Shipping companies are included from 2024 (\code{scheme} is \code{"maritime"}).
 Their emissions are given in full although only part had to be covered
-by allowances, so the two totals should not be compared for them.
+by allowances, so the two totals should not be compared for them. For
+aircraft operators the surrendered total also covers flights under the
+linked Swiss ETS, whose emissions are not in \code{total_verified_emissions},
+so it can be higher without any over-surrender.
 }
 \examples{
 \donttest{

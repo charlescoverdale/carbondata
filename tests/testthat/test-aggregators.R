@@ -26,13 +26,13 @@ test_that("co2_ecp_prices validates level", {
   expect_error(co2_ecp_prices(level = "galaxy"))
 })
 
-test_that("co2_icap_prices live fetch drops (download) duplicates", {
+test_that("co2_icap_prices live fetch leaves out the (download) series", {
   skip_on_cran()
   skip_if_offline()
   skip_if_not(nzchar(Sys.getenv("CARBONDATA_LIVE_TESTS")),
               "Set CARBONDATA_LIVE_TESTS=1 to run live ICAP tests.")
-  # ICAP publishes a duplicate copy of several systems under a
-  # "(download)" suffix, which double-counts them in any chart.
+  # ICAP publishes a second series for several systems, with a weekly
+  # average of secondary prices, which shows a system twice in any chart.
   plain <- co2_icap_prices()
   expect_false(any(grepl("download\\)$", plain$jurisdiction)))
   withdl <- co2_icap_prices(include_download = TRUE)

@@ -2,7 +2,7 @@
 % Please edit documentation in R/compliance.R
 \name{co2_california_prices}
 \alias{co2_california_prices}
-\title{California Cap-and-Trade auction settlement prices}
+\title{California Cap-and-Invest auction settlement prices}
 \usage{
 co2_california_prices(refresh = FALSE)
 }
@@ -16,7 +16,8 @@ A data frame with \code{joint_auction}, \code{quarter_year} (such as
 }
 \description{
 Fetches the California Air Resources Board auction settlement
-price time series, updated quarterly after each joint California-
+price time series for the programme formerly called Cap-and-Trade,
+updated quarterly after each joint California-
 Quebec auction. The series starts with the first joint auction, in the
 fourth quarter of 2014.
 }

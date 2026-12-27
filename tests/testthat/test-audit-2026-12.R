@@ -2,28 +2,6 @@
 # fixtures are cut-down copies of each publisher's layout, so these run
 # without a connection; the live tests at the end check whole files.
 
-quietly <- function(expr) suppressWarnings(suppressMessages(expr))
-
-# Point the cache at an empty folder of its own for one test.
-local_cache <- function(env = parent.frame()) {
-  d <- tempfile("co2_audit_")
-  dir.create(d)
-  op <- options(carbondata.cache_dir = d)
-  do.call(on.exit, list(bquote(options(.(op))), add = TRUE), envir = env)
-  d
-}
-
-# Write rows of text as sheets of a workbook, without a header of its own.
-write_sheets <- function(path, ...) {
-  sheets <- lapply(list(...), function(rows) {
-    n <- max(lengths(rows))
-    as.data.frame(do.call(rbind, lapply(rows, function(r) c(r, rep(NA, n - length(r))))))
-  })
-  writexl::write_xlsx(sheets, path, col_names = FALSE)
-}
-
-offline <- function(req) stop("Could not resolve host")
-
 # --- ICAP ------------------------------------------------------------------
 
 icap_fixture <- function(dir) {
@@ -188,7 +166,7 @@ test_that("EU ETS filters accept EL and UK and warn when nothing matches", {
   euets_fixture(local_cache())
   expect_equal(nrow(quietly(co2_euets_emissions(country = "EL", year = 2024))), 1L)
   expect_warning(suppressMessages(co2_euets_emissions(country = "UK")), "UK")
-  expect_warning(suppressMessages(co2_euets_allocations(year = 2005)), "2008")
+  expect_error(co2_euets_allocations(year = 2005), "between 2008")
 })
 
 test_that("compliance status is a status, and the year has its own column", {
@@ -497,4 +475,54 @@ test_that("live: RGGI proceeds of every state sum to RGGI's own totals", {
     own <- as.numeric(raw[[col]][which(raw[[1]] == "All Auctions")])
     expect_equal(sum(p$`Total Auction Proceeds`, na.rm = TRUE), own, tolerance = 1e-6)
   }
+})
+
+# Figures read off the publishers' files and pages on 27 December 2026.
+# Registries revise past years a little, hence the tolerances.
+test_that("live: headline figures are the publishers'", {
+  skip_unless_live()
+  local_cache()
+  total <- function(x) sum(quietly(as.numeric(x)), na.rm = TRUE)
+
+  # Scheme totals in million tonnes, UK compliance report of June 2026.
+  uk <- quietly(co2_ukets())
+  mt <- tapply(uk[["Recorded emissions"]], uk$year, total) / 1e6
+  expect_equal(as.numeric(mt[as.character(2021:2025)]),
+               c(107.87, 110.55, 96.68, 85.61, 79.72), tolerance = 0.02)
+
+  a <- quietly(co2_ukets_allocations())
+  expect_equal(total(a[["(C) Allocation (Total) 2021"]]) / 1e6, 37.80, tolerance = 0.02)
+  expect_equal(total(a[["(C) Allocation (Total) 2027"]]) / 1e6, 25.21, tolerance = 0.05)
+
+  # CARB: the parts of the 2013 and 2026 budgets, in million allowances.
+  caps <- quietly(co2_california_caps())
+  by_year <- vapply(c("2013", "2026"), function(y) {
+    total(gsub(",", "", caps[[grep(y, names(caps))[1L]]]))
+  }, 0) / 1e6
+  expect_equal(unname(by_year), c(162.8, 254.0), tolerance = 0.001)
+
+  # Carbon Price Support of GBP 18 and the yearly UK ETS price.
+  w <- quietly(co2_rff_pricing("United Kingdom"))
+  power <- w[w$ipcc_code == "1A1A1" & w$Product == "Coal", ]
+  expect_equal(power$ets_price[match(2021:2022, power$year)], c(51.62, 75.47))
+  expect_equal(power$tax_rate_incl_ex_clcu[power$year == 2022], 18)
+  ca <- quietly(co2_rff_pricing("California"))
+  expect_gt(sum(ca$ets, na.rm = TRUE), 0)
+
+  # A state's contribution to its country's average adds up to that average.
+  e <- quietly(co2_ecp_prices())
+  y <- e[e$year == 2024, ]
+  expect_equal(y$ecp_all_jurCO2_usd_k, y$ecp_ets_jurCO2_usd_k + y$ecp_tax_jurCO2_usd_k,
+               tolerance = 1e-4)
+  expect_true(is.na(y$ecp_all_supraCO2_usd_k[y$jurisdiction == "United Kingdom"]))
+
+  # Berkeley: 2.74 billion credits in version 2026-10.
+  v <- quietly(co2_vrod())
+  expect_gte(total(v[["Total Credits Issued"]]), 2.7e9)
+  expect_setequal(intersect(v[["Voluntary Registry"]],
+                            c("ACR", "ART", "CAR", "GOLD", "ISO", "VCS")),
+                  c("ACR", "ART", "CAR", "GOLD", "ISO", "VCS"))
+
+  i <- quietly(co2_euets_installations())
+  expect_gte(nrow(i), 16394L)
 })

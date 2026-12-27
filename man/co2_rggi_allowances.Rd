@@ -7,8 +7,9 @@
 co2_rggi_allowances(year = NULL, refresh = FALSE)
 }
 \arguments{
-\item{year}{Integer year (2009-present). Default is the current
-year.}
+\item{year}{Integer year (2009-present). Default is the current year,
+or the year before, with a message, while RGGI has not published the
+current one.}
 
 \item{refresh}{Re-download? Default \code{FALSE}. The cached copy is
 refreshed automatically when it is more than 30 days old.}
@@ -22,14 +23,20 @@ are \code{NA}.
 }
 \description{
 Fetches the Regional Greenhouse Gas Initiative (RGGI) annual CO2
-allowance distribution table from the public RGGI website. Covers
-11 participating US states from 2009 onwards.
+allowance distribution table from the public RGGI website. Covers the
+states taking part in each year from 2009: between 9 and 11, and 11 in
+2026.
 }
 \details{
-Auction clearing prices are NOT returned here because RGGI
-publishes them only as per-auction PDFs (no CSV aggregation
-exists). For RGGI prices, use \code{\link[=co2_icap_prices]{co2_icap_prices()}} with
-\code{jurisdiction = "Regional Greenhouse Gas Initiative"}.
+\strong{Units.} An RGGI allowance is for one short ton of CO2, which is 0.907
+metric tonnes.
+
+\strong{Prices.} Clearing prices are not returned here. RGGI lists them, per
+short ton, at
+\url{https://www.rggi.org/auctions/auction-results/prices-volumes}.
+\code{\link[=co2_icap_prices]{co2_icap_prices()}} with \code{jurisdiction = "RGGI"} gives them per metric
+tonne, which is 10.2\% more: divide by 1.1023 before multiplying by
+allowances.
 }
 \examples{
 \donttest{

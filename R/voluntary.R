@@ -1,6 +1,6 @@
 # Voluntary carbon market aggregators: Berkeley VROD, CarbonPlan
-# OffsetsDB (via S3 parquet; REST API dead as of 2026-04, and daily
-# snapshots stopped after 2026-06-01).
+# OffsetsDB (Parquet files in a public S3 bucket; daily snapshots stopped
+# after 2026-06-01).
 #
 # Climate Action Data Trust (CAD Trust) requires either self-hosting
 # or a private partnership for API access, so it is not supported.
@@ -8,20 +8,25 @@
 #' Berkeley Voluntary Registry Offsets Database
 #'
 #' Fetches the Berkeley GSPP Voluntary Registry Offsets Database, an
-#' aggregator of Verra, Gold Standard, ACR, CAR, and ART TREES
-#' project registrations and issuances. Released bimonthly under
-#' CC BY 4.0.
+#' aggregator of project registrations and issuances from six registries:
+#' Verra, Gold Standard, ACR, CAR, ART TREES, and Isometric. A new version
+#' comes out about every two months, under CC BY 4.0.
+#'
+#' It counts credits and holds no prices. About a tenth of the credits were
+#' issued for the compliance programmes of California and Washington: the
+#' `ARB / WA Project` column marks those projects.
 #'
 #' @param sheet Character. Which workbook sheet to read. `"PROJECTS"`
 #'   (default) is the project register and the only sheet that is a
 #'   tidy table: it is parsed properly, with the header row located and
 #'   tally rows dropped. The workbook's other sheets are charts,
-#'   documentation, and drop-down lookups rather than datasets; naming
-#'   one reads it verbatim and you get whatever layout it happens to
-#'   have.
-#' @param refresh Re-download? Default `FALSE`. Each release has a
-#'   date-stamped filename; the package scrapes the landing page to
-#'   find the latest release on each call unless a cached copy exists.
+#'   documentation, and drop-down lookups, except `"Archive"`, which lists
+#'   projects removed from the registries. Naming one reads it as it is
+#'   printed; the header of `"Archive"` is on its second row.
+#' @param refresh Re-download? Default `FALSE`. Each call looks at the
+#'   landing page for the latest release and downloads it if it is not in
+#'   the cache. If the page cannot be read, the newest cached release is
+#'   used, with a warning.
 #' @return A data frame of project-level data, one row per project. Four
 #'   blocks of columns hold credits by year, named for what they count:
 #'   `issued_vintage_2024` (issued for reductions made in 2024),
@@ -39,12 +44,15 @@
 #' options(op)
 #' }
 co2_vrod <- function(sheet = "PROJECTS", refresh = FALSE) {
+  co2_check_string(sheet, "sheet")
+  co2_check_flag(refresh)
   page_url <- "https://gspp.berkeley.edu/berkeley-carbon-trading-project/offsets-database"
+  pattern <- "Voluntary-Registry-Offsets-Database--v[0-9-]+(-year-end)?\\.xlsx$"
   cli_inform(c("i" = "Resolving latest VROD release..."))
-  hits <- co2_scrape_links(
-    page_url,
-    "Voluntary-Registry-Offsets-Database--v[0-9-]+(-year-end)?\\.xlsx$"
-  )
+  hits <- tryCatch(co2_scrape_links(page_url, pattern), error = function(e) e)
+  if (inherits(hits, "error")) {
+    return(co2_read_vrod(co2_cached_instead(pattern, hits, refresh), sheet))
+  }
   if (length(hits) == 0L) {
     cli_abort(c(
       "No VROD file found on {.url {page_url}}.",
@@ -62,7 +70,10 @@ co2_vrod <- function(sheet = "PROJECTS", refresh = FALSE) {
   } else {
     cli_inform(c("i" = "Loading {.file {filename}} from cache."))
   }
+  co2_read_vrod(dest, sheet)
+}
 
+co2_read_vrod <- function(dest, sheet = "PROJECTS") {
   sheets <- readxl::excel_sheets(dest)
   if (!sheet %in% sheets) {
     cli_abort(c(
@@ -73,7 +84,7 @@ co2_vrod <- function(sheet = "PROJECTS", refresh = FALSE) {
   # Only PROJECTS is a tidy table. Reading any other sheet is an escape
   # hatch, so parse it verbatim rather than imposing this layout on it.
   if (!identical(sheet, "PROJECTS")) {
-    df <- readxl::read_excel(dest, sheet = sheet, guess_max = 1048576L)
+    df <- suppressMessages(readxl::read_excel(dest, sheet = sheet, guess_max = 1048576L))
     return(co2_clean_names(as.data.frame(df, stringsAsFactors = FALSE)))
   }
 
@@ -96,6 +107,9 @@ co2_vrod <- function(sheet = "PROJECTS", refresh = FALSE) {
   ))
   names(df) <- co2_vrod_names(names(df), unlist(heads, use.names = FALSE))
   df <- co2_clean_names(as.data.frame(df, stringsAsFactors = FALSE))
+  # The last two columns are the publisher's workings: one headed "hide", the
+  # other with no heading.
+  df <- df[!grepl("\\bhide\\)$|^\\.\\.\\.[0-9]+$", names(df))]
   # Drop trailing tally rows, which carry no project identifier.
   id <- as.character(co2_pick(df, c("Project ID"), required = TRUE))
   df <- df[!is.na(id) & nzchar(trimws(id)), , drop = FALSE]
@@ -133,17 +147,16 @@ co2_vrod_names <- function(names, headings) {
   names
 }
 
-#' CarbonPlan OffsetsDB (via S3 parquet)
+#' CarbonPlan OffsetsDB
 #'
-#' Fetches the CarbonPlan OffsetsDB daily snapshots of voluntary
-#' carbon market projects and credits, stored as Parquet in a public
-#' S3 bucket. Covers Verra, ART TREES, Gold Standard, American
-#' Carbon Registry, and Climate Action Reserve.
+#' Downloads a snapshot of CarbonPlan's OffsetsDB, a database of carbon
+#' offset projects and credits, stored as Parquet files in a public S3
+#' bucket. The last one, of 1 June 2026, covers seven registries: Verra,
+#' Gold Standard, Climate Action Reserve, American Carbon Registry,
+#' Cercarbono, Isometric, and ART TREES.
 #'
-#' The CarbonPlan REST API at `offsets-db-api.carbonplan.org` was
-#' deprecated; this function uses the S3 bucket directly. Parquet
-#' reading requires an installed Parquet reader; the `arrow`
-#' package is the recommended suggest.
+#' The function returns the location of the file. Read it with the `arrow`
+#' or the `nanoparquet` package.
 #'
 #' **Updates are paused.** CarbonPlan has published no snapshot since
 #' 1 June 2026, and says it has paused updating OffsetsDB while it deals
@@ -155,14 +168,15 @@ co2_vrod_names <- function(names, headings) {
 #' @param kind Character. `"projects"` (default) or `"credits"`.
 #' @param date Optional character. ISO date of the snapshot to fetch.
 #'   The function walks backwards from this date to find a published
-#'   snapshot. Default `Sys.Date()`.
+#'   snapshot. Default today. A date whose snapshot is in the cache needs
+#'   no connection. If the bucket cannot be reached, the newest cached
+#'   snapshot up to this date is used, with a warning.
 #' @param max_lookback Integer. How many days to walk back, checking
 #'   every day, before falling back to the last snapshot CarbonPlan
 #'   published (1 June 2026). Default 180.
 #' @param refresh Re-download? Default `FALSE`.
 #'
-#' @return A file path to the downloaded Parquet file. The caller
-#'   must have `arrow` or `nanoparquet` installed to read it.
+#' @return The path of the downloaded Parquet file.
 #'
 #' @family voluntary markets
 #' @export
@@ -171,8 +185,8 @@ co2_vrod_names <- function(names, headings) {
 #' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
 #'   path <- co2_offsets_db("projects")
-#'   if (requireNamespace("arrow", quietly = TRUE)) {
-#'   df <- arrow::read_parquet(path)
+#'   if (requireNamespace("nanoparquet", quietly = TRUE)) {
+#'     df <- nanoparquet::read_parquet(path)
 #'   }
 #' })
 #' options(op)
@@ -181,14 +195,33 @@ co2_offsets_db <- function(kind = c("projects", "credits"),
                            date = NULL, max_lookback = 180L,
                            refresh = FALSE) {
   kind <- match.arg(kind)
-  date <- date %||% format(Sys.Date(), "%Y-%m-%d")
-  date <- co2_validate_date(date, "date")
+  co2_check_flag(refresh)
+  date <- co2_validate_date(date %||% co2_today(), "date")
   if (!is.numeric(max_lookback) || length(max_lookback) != 1L ||
       is.na(max_lookback) || max_lookback < 0) {
     cli_abort("{.arg max_lookback} must be a single non-negative number of days.")
   }
 
-  snap <- offsetsdb_snapshot(kind, date, max_lookback)
+  # A published snapshot does not change, so one in the cache for the date
+  # asked for needs no request.
+  if (co2_cached(offsetsdb_dest(date, kind), refresh)) {
+    snap <- list(date = date, fallback = FALSE)
+  } else {
+    snap <- tryCatch(
+      offsetsdb_snapshot(kind, date, max_lookback),
+      co2_no_answer = function(e) e
+    )
+  }
+  if (inherits(snap, "error")) {
+    have <- list.files(co2_cache_dir(), pattern = sprintf(
+      "^offsetsdb_[0-9]{4}-[0-9]{2}-[0-9]{2}_%s-augmented\\.parquet$", kind
+    ))
+    have <- have[substr(have, 11L, 20L) <= date]
+    if (length(have) == 0L) stop(snap)
+    dest <- co2_cached_instead(paste0("^", max(have), "$"), snap, refresh)
+    offsetsdb_reader_note()
+    return(dest)
+  }
   if (is.null(snap)) {
     last <- .offsetsdb_last_snapshot
     cli_abort(c(
@@ -212,22 +245,29 @@ co2_offsets_db <- function(kind = c("projects", "credits"),
     ))
   }
 
-  filename <- sprintf("offsetsdb_%s_%s-augmented.parquet", found_date, kind)
-  dest <- file.path(co2_cache_dir(), filename)
+  dest <- offsetsdb_dest(found_date, kind)
   if (!co2_cached(dest, refresh)) {
     cli_inform(c("i" = "Downloading OffsetsDB {kind} snapshot from {found_date}..."))
     co2_download(found_url, dest, refresh = refresh)
   } else {
-    cli_inform(c("i" = "Loading {.file {filename}} from cache."))
+    cli_inform(c("i" = "Using {.file {basename(dest)}} from cache."))
   }
+  offsetsdb_reader_note()
+  dest
+}
+
+offsetsdb_dest <- function(date, kind) {
+  file.path(co2_cache_dir(), sprintf("offsetsdb_%s_%s-augmented.parquet", date, kind))
+}
+
+offsetsdb_reader_note <- function() {
   if (!requireNamespace("arrow", quietly = TRUE) &&
       !requireNamespace("nanoparquet", quietly = TRUE)) {
     cli_warn(c(
-      "!" = "Install the {.pkg arrow} or {.pkg nanoparquet} package to read the returned Parquet file.",
-      "i" = "Returning file path only."
+      "!" = "Install the {.pkg arrow} or {.pkg nanoparquet} package to read the returned Parquet file."
     ))
   }
-  dest
+  invisible()
 }
 
 # CarbonPlan paused OffsetsDB after this snapshot: every later date to
@@ -274,7 +314,7 @@ offsetsdb_snapshot <- function(kind, date, max_lookback,
     cli_abort(c(
       "Could not reach the CarbonPlan OffsetsDB bucket.",
       "i" = "Check the connection and try again."
-    ))
+    ), class = "co2_no_answer")
   }
   NULL
 }
@@ -324,6 +364,6 @@ co2_cad_trust <- function(...) {
     "i" = "CAD Trust has no unauthenticated public API.",
     "i" = "Self-host a cadt node from https://github.com/Chia-Network/cadt, or",
     " " = "request partnership access at https://climateactiondata.org/how-to-connect/.",
-    "i" = "{.fn co2_vrod} covers the five main voluntary registries."
+    "i" = "{.fn co2_vrod} covers six registries, Verra and Gold Standard among them."
   ))
 }

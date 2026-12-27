@@ -20,18 +20,16 @@ A data frame.
 }
 \description{
 Reads the World Bank Carbon Pricing Dashboard Excel file, which
-covers 70+ carbon pricing initiatives worldwide (carbon taxes and
-emissions trading systems) with price, coverage, and revenue data.
+covers carbon taxes and emissions trading systems worldwide (87 of them
+in 2026) with price, coverage, and revenue data.
 }
 \details{
 \strong{Manual download may be required.} Since 2026 the dashboard host
-has answered automated requests from some networks with HTTP 403,
-whatever the user agent, while others still get the file. From a
-blocked network this function cannot fetch the file for you. When
-the automatic download fails it reports the
-direct file URL: download that in a browser and pass the local path
-via \code{path}. The file is republished roughly twice a year, so a
-manual copy stays current for months.
+has refused automated requests from some networks with HTTP 403, while
+others still get the file. From a blocked network, open
+\url{https://carbonpricingdashboard.worldbank.org/about-us} in a browser,
+download the data file, and pass its location as \code{path}. A cached copy,
+if there is one, is used with a warning.
 }
 \examples{
 \donttest{

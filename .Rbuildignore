@@ -11,3 +11,5 @@
 ^docs$
 ^endpoint-report\.md$
 ^\.[^/]+$
+^data-raw$
+^README\.Rmd$

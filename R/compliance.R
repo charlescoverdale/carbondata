@@ -2,17 +2,21 @@
 
 #' UK ETS verified emissions and surrenders
 #'
-#' Fetches the UK Emissions Trading Scheme Section 4 compliance
-#' report (verified emissions and allowance surrenders per account
-#' per scheme year), published annually by the UK Emissions Trading
-#' Registry after the 30 April reconciliation deadline.
+#' Fetches the UK Emissions Trading Registry's compliance report (section 5
+#' of its public reports): verified emissions and surrender status per
+#' account and scheme year from 2021, published after the 30 April
+#' reconciliation deadline.
 #'
 #' @param refresh Re-download? Default `FALSE`. The cached copy is
 #'   refreshed automatically when it is more than 30 days old.
 #' @return A data frame with one row per account-year: the account's
 #'   details as published, `year`, `Recorded emissions` (numeric, tonnes
 #'   of CO2e), `Emissions note` (`"EXCLUDED"` or `"N/A"` where the report
-#'   has that in place of a figure), and `Static surrender status`.
+#'   has that in place of a figure), and `Static surrender status`: `A`
+#'   (allowances surrendered cover verified emissions), `B` (they do not),
+#'   `C` (emissions were not reported), `EXCLUDED`, or `NOT_APPLICABLE`.
+#'   A year for which the report has columns but no emissions yet is left
+#'   out.
 #'   `Cumulative emissions` and `Cumulative surrenders` are totals for the
 #'   account over all years, so they repeat on each of its rows and should
 #'   not be summed.
@@ -27,6 +31,7 @@
 #' options(op)
 #' }
 co2_ukets <- function(refresh = FALSE) {
+  co2_check_flag(refresh)
   # The registry moved this report from section 4 to section 5 during
   # 2026 and renamed it (" and " became " & ", scheme year appended),
   # so try both sections and match the filename loosely.
@@ -47,7 +52,10 @@ co2_ukets <- function(refresh = FALSE) {
   }
   # Only say the report is missing if a page could be read.
   if (length(hits) == 0L && length(failures) == length(index_urls)) {
-    stop(failures[[1L]])
+    dest <- co2_cached_instead(
+      "Compliance_Report_Emissions_.*Surrenders.*\\.xlsx$", failures[[1L]], refresh
+    )
+    return(co2_read_ukets(dest))
   }
   if (length(hits) == 0L) {
     cli_abort(c(
@@ -66,11 +74,15 @@ co2_ukets <- function(refresh = FALSE) {
   } else {
     cli_inform(c("i" = "Loading {.file {filename}} from cache."))
   }
-  # Sheet 1 is an empty "Information" cover sheet; the table lives in
-  # the "Data" sheet.
-  sheets <- readxl::excel_sheets(dest)
+  co2_read_ukets(dest)
+}
+
+# Sheet 1 is an empty "Information" cover sheet; the table lives in the "Data"
+# sheet.
+co2_read_ukets <- function(path) {
+  sheets <- readxl::excel_sheets(path)
   sheet <- if ("Data" %in% sheets) "Data" else sheets[length(sheets)]
-  df <- readxl::read_excel(dest, sheet = sheet, guess_max = 1048576L)
+  df <- readxl::read_excel(path, sheet = sheet, guess_max = 1048576L)
   co2_ukets_long(co2_clean_names(as.data.frame(df, stringsAsFactors = FALSE)))
 }
 
@@ -86,6 +98,11 @@ co2_ukets_long <- function(df) {
     ))
   }
   years <- sort(as.integer(sub(".* ", "", em)))
+  # The report has columns for the current scheme year before anyone reports.
+  reported <- vapply(years, function(y) {
+    any(!is.na(suppressWarnings(as.numeric(df[[paste("Recorded emissions", y)]]))))
+  }, logical(1L))
+  years <- years[reported]
   id <- df[setdiff(names(df), c(em, st))]
   out <- do.call(rbind, lapply(years, function(y) {
     raw <- trimws(as.character(df[[paste("Recorded emissions", y)]]))
@@ -104,16 +121,28 @@ co2_ukets_long <- function(df) {
 
 #' UK ETS free allocations
 #'
-#' Fetches the UK ETS free-allocation table for stationary
-#' installations (OHA) published by DESNZ on GOV.UK. Filename
-#' includes a media GUID that changes when DESNZ republishes, so the
-#' package scrapes the stable publications landing page.
+#' Fetches the UK ETS free-allocation tables published by DESNZ on GOV.UK.
+#'
+#' For installations there are two: one for 2021 to 2026, and one for 2027
+#' (added on 22 December 2026). They are joined by installation, with the
+#' names from the newer table, so some installations have figures from only
+#' one of them. DESNZ marks with an asterisk after the name an installation
+#' where part of the site closed in 2025 and the 2027 figure does not
+#' allow for it yet. Allocations for 2028 to 2030 have not been published.
+#'
+#' For aviation the table covers 2021 to 2025.
 #'
 #' @param sector Character. `"installations"` (default) for stationary
 #'   installations, `"aviation"` for aviation allocations.
 #' @param refresh Re-download? Default `FALSE`. The cached copy is
 #'   refreshed automatically when it is more than 30 days old.
-#' @return A data frame.
+#' @return A data frame with one row per installation or operator, its
+#'   details as published, and columns by year, in allowances (tonnes of
+#'   CO2e). For installations each year has `(A) Allocation (Standard)`,
+#'   `(B) Allocation (NER)` from the new entrants' reserve, and
+#'   `(C) Allocation (Total)`. Where DESNZ gives a total but not its
+#'   parts, the parts are `NA`: that is so for 23 installations in 2026,
+#'   whose totals are provisional.
 #' @family compliance markets
 #' @export
 #' @examples
@@ -127,62 +156,117 @@ co2_ukets_long <- function(df) {
 co2_ukets_allocations <- function(sector = c("installations", "aviation"),
                                   refresh = FALSE) {
   sector <- match.arg(sector)
+  co2_check_flag(refresh)
   page <- switch(sector,
     installations = "https://www.gov.uk/government/publications/uk-ets-allocation-table-for-operators-of-installations",
     aviation      = "https://www.gov.uk/government/publications/uk-ets-aviation-allocation-table"
   )
   cli_inform(c("i" = "Resolving UK ETS {sector} allocation URL..."))
-  # DESNZ dropped the month word from the filename in 2026
-  # ("...-table-march-2025.xlsx" became "...-table-2026.xlsx"), so the
-  # month segment is optional.
+  # File names vary: "uk-ets-allocation-table-october-2026.xlsx",
+  # "uk-ets-allocation-table-2026.xlsx", "UK_ETS_Allocation_Table_for_2027.xlsx".
   pattern <- if (sector == "installations") {
-    "uk-ets-allocation-table-([a-z]+-)?\\d{4}[a-z0-9-]*\\.(xlsx|csv|ods)$"
+    "uk[-_]ets[-_]allocation[-_]table[^/]*\\.(xlsx|csv|ods)$"
   } else {
-    "uk-ets-aviation-allocation-table-([a-z]+-)?\\d{4}[a-z0-9-]*\\.(xlsx|csv|ods)$"
+    "uk[-_]ets[-_]aviation[-_]allocation[-_]table[^/]*\\.(xlsx|csv|ods)$"
   }
   # GOV.UK also links a "csv-preview" web page for each CSV; the files
   # themselves are on the assets host.
-  hits <- grep("^https://assets\\.publishing\\.service\\.gov\\.uk/",
-               co2_scrape_links(page, pattern), value = TRUE)
-  if (length(hits) == 0L) {
+  hits <- tryCatch(
+    grep("^https://assets\\.publishing\\.service\\.gov\\.uk/",
+         co2_scrape_links(page, paste0("(?i)", pattern)), value = TRUE),
+    error = function(e) e
+  )
+  if (inherits(hits, "error")) {
+    paths <- co2_cached_instead(pattern, hits, refresh, all = TRUE)
+  } else if (length(hits) == 0L) {
     cli_abort(c(
       "No UK ETS {sector} allocation file found on {.url {page}}.",
       "i" = "DESNZ may have renamed the published file.",
       "i" = "Please report at https://github.com/charlescoverdale/carbondata/issues."
     ))
-  }
-  url <- co2_latest_release(hits)
-  filename <- co2_safe_filename(basename(url))
-  dest <- file.path(co2_cache_dir(), filename)
-  if (!co2_cached(dest, refresh, .co2_max_age)) {
-    cli_inform(c("i" = "Downloading {.file {filename}}..."))
-    co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
   } else {
-    cli_inform(c("i" = "Loading {.file {filename}} from cache."))
+    paths <- vapply(co2_by_release(unique(hits)), function(url) {
+      filename <- co2_safe_filename(basename(url))
+      dest <- file.path(co2_cache_dir(), filename)
+      if (!co2_cached(dest, refresh, .co2_max_age)) {
+        cli_inform(c("i" = "Downloading {.file {filename}}..."))
+        co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
+      } else {
+        cli_inform(c("i" = "Loading {.file {filename}} from cache."))
+      }
+      dest
+    }, character(1L), USE.NAMES = FALSE)
   }
-  ext <- tolower(tools::file_ext(filename))
-  df <- if (ext == "csv") {
-    utils::read.csv(dest, stringsAsFactors = FALSE, check.names = FALSE)
+  co2_join_allocations(lapply(paths, co2_read_allocations))
+}
+
+co2_read_allocations <- function(path) {
+  df <- if (tolower(tools::file_ext(path)) == "csv") {
+    utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE,
+                    na.strings = "")
   } else {
-    as.data.frame(readxl::read_excel(dest, guess_max = 1048576L),
+    as.data.frame(readxl::read_excel(path, guess_max = 1048576L),
                   stringsAsFactors = FALSE)
   }
   co2_clean_names(df)
 }
 
+# Join allocation tables that cover different years, given newest first. A year
+# in more than one comes from the newest, and so do an installation's details.
+co2_join_allocations <- function(tables) {
+  if (length(tables) == 1L) return(tables[[1L]])
+  id <- "Installation ID"
+  if (!all(vapply(tables, function(x) id %in% names(x), logical(1L)))) {
+    id <- "Operator ID"
+  }
+  is_year <- function(x) grepl("20[0-9]{2}$", names(x))
+  out <- tables[[1L]]
+  for (x in tables[-1L]) {
+    years <- setdiff(names(x)[is_year(x)], names(out))
+    if (length(years) == 0L) next
+    if (is.null(x[[id]]) || is.null(out[[id]]) || anyDuplicated(x[[id]]) ||
+        anyDuplicated(out[[id]])) {
+      cli_abort(c(
+        "The UK ETS allocation tables could not be joined by installation.",
+        "i" = "Please report at https://github.com/charlescoverdale/carbondata/issues."
+      ))
+    }
+    new <- which(!x[[id]] %in% out[[id]])
+    added <- out[rep(NA_integer_, length(new)), , drop = FALSE]
+    details <- intersect(names(out)[!is_year(out)], names(x))
+    added[details] <- x[new, details]
+    out <- rbind(out, added)
+    out[years] <- x[match(out[[id]], x[[id]]), years]
+  }
+  # Details first, then the years in order.
+  year <- rep(0L, length(out))
+  year[is_year(out)] <- as.integer(sub(".*(20[0-9]{2})$", "\\1", names(out)[is_year(out)]))
+  out <- out[order(year)]
+  out <- out[order(out[[id]]), , drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
 #' RGGI allowance distribution by state and year
 #'
 #' Fetches the Regional Greenhouse Gas Initiative (RGGI) annual CO2
-#' allowance distribution table from the public RGGI website. Covers
-#' 11 participating US states from 2009 onwards.
+#' allowance distribution table from the public RGGI website. Covers the
+#' states taking part in each year from 2009: between 9 and 11, and 11 in
+#' 2026.
 #'
-#' Auction clearing prices are NOT returned here because RGGI
-#' publishes them only as per-auction PDFs (no CSV aggregation
-#' exists). For RGGI prices, use [co2_icap_prices()] with
-#' `jurisdiction = "Regional Greenhouse Gas Initiative"`.
+#' **Units.** An RGGI allowance is for one short ton of CO2, which is 0.907
+#' metric tonnes.
 #'
-#' @param year Integer year (2009-present). Default is the current
-#'   year.
+#' **Prices.** Clearing prices are not returned here. RGGI lists them, per
+#' short ton, at
+#' <https://www.rggi.org/auctions/auction-results/prices-volumes>.
+#' [co2_icap_prices()] with `jurisdiction = "RGGI"` gives them per metric
+#' tonne, which is 10.2% more: divide by 1.1023 before multiplying by
+#' allowances.
+#'
+#' @param year Integer year (2009-present). Default is the current year,
+#'   or the year before, with a message, while RGGI has not published the
+#'   current one.
 #' @param refresh Re-download? Default `FALSE`. The cached copy is
 #'   refreshed automatically when it is more than 30 days old.
 #' @return A data frame with one row per participating state plus a
@@ -201,8 +285,9 @@ co2_ukets_allocations <- function(sector = c("installations", "aviation"),
 #' options(op)
 #' }
 co2_rggi_allowances <- function(year = NULL, refresh = FALSE) {
-  year <- year %||% as.integer(format(Sys.Date(), "%Y"))
-  year <- co2_validate_year(year, min_year = 2009L)
+  co2_check_flag(refresh)
+  default <- is.null(year)
+  year <- co2_validate_year(year %||% co2_this_year(), min_year = 2009L)
   if (length(year) != 1L) {
     cli_abort("{.arg year} must be a single integer for RGGI allowances.")
   }
@@ -213,7 +298,17 @@ co2_rggi_allowances <- function(year = NULL, refresh = FALSE) {
   dest <- file.path(co2_cache_dir(), paste0("rggi_", filename))
   if (!co2_cached(dest, refresh, .co2_max_age)) {
     cli_inform(c("i" = "Downloading RGGI allowance distribution for {year}..."))
-    co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
+    found <- tryCatch({
+      co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
+      TRUE
+    }, co2_http_404 = function(e) if (year == co2_this_year()) FALSE else stop(e))
+    if (!found && !default) {
+      cli_abort("RGGI has not published its allowance table for {year}.")
+    }
+    if (!found) {
+      cli_inform(c("i" = "RGGI has not published its table for {year}, so returning {year - 1L}."))
+      return(co2_rggi_allowances(year - 1L, refresh = refresh))
+    }
   } else {
     cli_inform(c("i" = "Loading {.file {filename}} from cache."))
   }
@@ -268,7 +363,8 @@ co2_parse_rggi_allowances <- function(path, year) {
 #' RGGI state proceeds by auction
 #'
 #' Fetches allowances sold and proceeds for one RGGI state at each
-#' auction since 2008, from the per-state XLSX files on rggi.org. The
+#' auction since 2008, from the per-state XLSX files on rggi.org. Allowances
+#' are for one short ton (0.907 metric tonnes) of CO2. The
 #' columns are the same for every state, so states can be combined with
 #' `rbind()`.
 #'
@@ -296,6 +392,7 @@ co2_parse_rggi_allowances <- function(path, year) {
 co2_rggi_state_proceeds <- function(state, refresh = FALSE) {
   valid_states <- c("CT", "DE", "MA", "MD", "ME", "NH",
                     "NJ", "NY", "RI", "VA", "VT")
+  co2_check_flag(refresh)
   if (!is.character(state) || length(state) != 1L) {
     cli_abort("{.arg state} must be one two-letter state code.")
   }
@@ -348,10 +445,11 @@ co2_parse_rggi_proceeds <- function(path, state) {
              check.names = FALSE, stringsAsFactors = FALSE)
 }
 
-#' California Cap-and-Trade auction settlement prices
+#' California Cap-and-Invest auction settlement prices
 #'
 #' Fetches the California Air Resources Board auction settlement
-#' price time series, updated quarterly after each joint California-
+#' price time series for the programme formerly called Cap-and-Trade,
+#' updated quarterly after each joint California-
 #' Quebec auction. The series starts with the first joint auction, in the
 #' fourth quarter of 2014.
 #'
@@ -370,10 +468,11 @@ co2_parse_rggi_proceeds <- function(path, state) {
 #' options(op)
 #' }
 co2_california_prices <- function(refresh = FALSE) {
+  co2_check_flag(refresh)
   url <- "https://ww2.arb.ca.gov/sites/default/files/2022-12/nc-allowance_prices.csv"
   dest <- file.path(co2_cache_dir(), "california_allowance_prices.csv")
   if (!co2_cached(dest, refresh, .co2_max_age)) {
-    cli_inform(c("i" = "Downloading California Cap-and-Trade auction prices..."))
+    cli_inform(c("i" = "Downloading California auction prices..."))
     co2_download(url, dest, refresh = refresh, max_age_days = .co2_max_age)
   } else {
     cli_inform(c("i" = "Loading California prices from cache."))
@@ -392,14 +491,17 @@ co2_california_prices <- function(refresh = FALSE) {
   )
 }
 
-#' California overall emissions caps
+#' California allowance budgets
 #'
-#' Fetches the California Cap-and-Trade program overall cap and
-#' allocation channels, by vintage year.
+#' Fetches the allowance budgets of California's Cap-and-Invest programme
+#' (formerly Cap-and-Trade) by vintage year.
 #'
 #' @param refresh Re-download? Default `FALSE`. The cached copy is
 #'   refreshed automatically when it is more than 30 days old.
-#' @return A data frame.
+#' @return A data frame with one row per part of the budget and one column
+#'   per vintage year, 2013 to 2030, in allowances (tonnes of CO2e). For
+#'   2013 to 2026 there is no row for the cap itself: add the parts to get
+#'   it. For 2027 to 2030 only the budget and the reserve are given.
 #' @family compliance markets
 #' @export
 #' @examples
@@ -411,6 +513,7 @@ co2_california_prices <- function(refresh = FALSE) {
 #' options(op)
 #' }
 co2_california_caps <- function(refresh = FALSE) {
+  co2_check_flag(refresh)
   url <- "https://ww2.arb.ca.gov/sites/default/files/2025-06/nc-OverallCaps.csv"
   dest <- file.path(co2_cache_dir(), "california_overall_caps.csv")
   if (!co2_cached(dest, refresh, .co2_max_age)) {

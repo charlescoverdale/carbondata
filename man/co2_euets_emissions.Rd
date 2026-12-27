@@ -52,12 +52,32 @@ free allocation; \code{\link[=co2_euets_allocations]{co2_euets_allocations()}} s
 \description{
 Fetches annual verified greenhouse-gas emissions for installations
 covered by the EU Emissions Trading System, from the DG CLIMA
-Union Registry bulk download. Coverage: ~10,000 stationary
-installations plus ~1,500 aircraft operators across the EU and EEA,
-and from 2024 shipping companies. Emissions data from 2008 onwards;
-each file is published in April and runs to the year before.
+Union Registry bulk download. About 8,500 stationary installations and
+360 aircraft operators in the EU, Iceland, Liechtenstein, and Norway
+reported emissions for 2024; the file lists 13,490 and 1,516, those that
+have closed included. Shipping companies are covered from 2024. Emissions
+data from 2008 onwards; each file is published in April and runs to the
+year before.
 }
+\section{The latest year is incomplete}{
+
+DG CLIMA extracts the file on about 1 April, before every operator has
+reported. In the 2025 file about 1,100 accounts, with 90 million tonnes
+between them in 2024, have no figure for 2025. Later files raised the
+last year's total by 4\% to 12\% (2015 to 2024 files). So do not compare the
+last year with the one before: use the accounts that reported in both, or
+stop a year earlier. The function warns, with the number of accounts, when
+the last year of the file is in the result.
+}
+
 \section{What the totals cover}{
+
+The United Kingdom left after 2020: its installations (\code{GB}) have no
+figures from 2021. Power stations in Northern Ireland stay in the EU ETS
+and have the code \code{XI} in every year, so \code{country = "UK"} leaves them out.
+Leave out \code{GB} to compare years on either side of 2021. The scope of the
+system also grew in 2013, and DG CLIMA advises against comparing later
+years with 2012 and before.
 
 DG CLIMA's file leaves out installations and aircraft operators that
 closed before 2013, so sums for 2008 to 2012 are lower than the

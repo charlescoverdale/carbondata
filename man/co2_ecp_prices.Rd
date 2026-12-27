@@ -15,7 +15,8 @@ co2_ecp_prices(
 \item{level}{Character. One of \code{"jurisdiction"} (default),
 \code{"sector"}, \code{"coverage"}, \code{"coverage_sector"}, or \code{"region"}.}
 
-\item{gas}{Character. Greenhouse gas. Default \code{"CO2"}.}
+\item{gas}{Character. Greenhouse gas: \code{"CO2"} (default), \code{"CH4"}, or
+\code{"N2O"}.}
 
 \item{country}{Optional character vector of jurisdiction names to
 filter (matched case-insensitively, e.g. \code{"United Kingdom"}).}
@@ -24,14 +25,25 @@ filter (matched case-insensitively, e.g. \code{"United Kingdom"}).}
 automatically after 30 days.}
 }
 \value{
-A data frame.
+A data frame with one row per jurisdiction and year. Prices are
+in constant 2021 US dollars per tonne, converted at the 2019 exchange
+rate and adjusted for each country's inflation.
+
+In the names of the price columns, \code{ets} is the part from emissions
+trading, \code{tax} the part from carbon taxes, and \code{all} their sum. \code{jurCO2}
+averages over all of the jurisdiction's CO2 emissions and \code{jurGHG} over
+all of its greenhouse gases. \code{supra} columns give what a state or
+province contributes to its country's average, and are \code{NA} for
+countries.
+
+Countries, their states and provinces, and \code{World} are rows of the same
+table, so do not add or average over all of them.
 }
 \description{
-Fetches the emissions-weighted carbon price dataset published
-alongside the World Carbon Pricing Database at
-\url{https://worldcarbonpricing.org}. Unlike the raw WCPD files, these
-endpoints remain open and are updated with each release, so this is
-the current route to World Carbon Pricing Database derived data.
+Fetches the emissions-weighted carbon price dataset published at
+\url{https://worldcarbonpricing.org}: the average price paid per tonne across
+all of a jurisdiction's emissions, those with no price counted as zero.
+It is derived from the World Carbon Pricing Database (\code{\link[=co2_rff_pricing]{co2_rff_pricing()}}).
 }
 \details{
 \code{level = "jurisdiction"} returns average effective carbon prices by
@@ -46,6 +58,9 @@ the call errors with that explanation until they restore it. Their
 December 2026: every country is run together into one row per sector
 and year. The function checks for this and stops, and will return the
 data again once the publisher repairs the files.
+
+\strong{Terms of use.} The data are for non-commercial use: the publisher's
+website gives the licence as CC BY-NC-SA 4.0.
 }
 \examples{
 \donttest{
@@ -57,9 +72,9 @@ options(op)
 }
 }
 \references{
-Dolphin, G., Xiahou, Q. (2022). "World carbon pricing database:
-sources and methods." \emph{Scientific Data}, 9, 573.
-\url{doi:10.1038/s41597-022-01659-x}
+Dolphin, G. and Merkle, M. (2024). "Emissions-weighted carbon price:
+sources and methods." \emph{Scientific Data}, 11, 1017.
+\url{doi:10.1038/s41597-024-03121-6}
 }
 \seealso{
 Other aggregators:

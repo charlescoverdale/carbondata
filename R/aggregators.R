@@ -1,8 +1,7 @@
-# Cross-market aggregators: ICAP, World Bank, RFF/WCPD.
+# Cross-market aggregators: ICAP, World Bank, WCPD, ECP.
 
 # Public API behind worldcarbonpricing.org. Serves the emissions-
-# weighted carbon price (ECP) dataset without a key; full raw WCPD
-# downloads need an emailed token and are not wrapped here.
+# weighted carbon price (ECP) dataset without a key.
 .ecp_api_base <- "https://wcpd-dashboard.onrender.com/api/ecp"
 
 #' ICAP Allowance Price Explorer
@@ -13,17 +12,29 @@
 #' Korea, and other jurisdictions with auction and secondary-market
 #' prices where available.
 #'
+#' **How current it is.** ICAP updates the feed about once a quarter, so the
+#' latest prices can be several months old. For the latest auctions use
+#' [co2_euets_price()] and [co2_california_prices()].
+#'
+#' **What a series holds.** EU ETS secondary prices are spot prices up to
+#' 2018 and December futures from 2019. RGGI prices are per metric tonne,
+#' 10.2% above the prices RGGI publishes per short ton: divide by 1.1023
+#' before multiplying by allowances from [co2_rggi_allowances()].
+#'
+#' **Terms of use.** ICAP allows non-commercial use only, and asks for its
+#' written permission before the data are reproduced: see the
+#' [terms of use](https://icapcarbonaction.com/en/terms-use-and-documentation-notes-allowance-price-explorer).
+#'
 #' @param jurisdiction Optional character vector. Filter by
-#'   jurisdiction name. Matching is case-insensitive and partial, so
-#'   `"EU ETS"` matches
-#'   `"European Union Emissions Trading System (from 2019)"`. When
+#'   jurisdiction name: a short name such as `"EU ETS"`, `"UK ETS"` or
+#'   `"RGGI"`, an exact name, or part of one, in upper or lower case. When
 #'   `NULL`, returns all. Use [co2_icap_systems()] to list the exact
 #'   names.
 #' @param include_download Logical. ICAP publishes a second "(download)"
-#'   copy of several systems carrying the same prices as the main
-#'   series. These are excluded by default, because including them
-#'   duplicates a system in any chart or average. Set `TRUE` to keep
-#'   them.
+#'   series for several systems: the same auctions, and a weekly average
+#'   of secondary prices that ends six months earlier. It is the series
+#'   ICAP offers for download. Excluded by default, so that a system does
+#'   not appear twice in a chart or average. Set `TRUE` to keep it.
 #' @param refresh Re-download? Default `FALSE`. The cached copy is
 #'   refreshed automatically when it is more than a day old.
 #'
@@ -31,8 +42,8 @@
 #'   (`"primary"` auction or `"secondary"`), `price`, `currency`,
 #'   `price_usd`, and `price_eur`. `price` is in the currency named in
 #'   `currency`, which is the system's own; `price_usd` and `price_eur`
-#'   are ICAP's conversions of it at the rate of the day, for comparing
-#'   systems. Swiss auctions have been held in euros since November 2020,
+#'   are ICAP's conversions of it at monthly average exchange rates, for
+#'   comparing systems. Swiss auctions have been held in euros since November 2020,
 #'   so `currency` is `"EUR"` for those, although ICAP labels the whole
 #'   Swiss series CHF.
 #'
@@ -50,6 +61,13 @@
 #' }
 co2_icap_prices <- function(jurisdiction = NULL, include_download = FALSE,
                             refresh = FALSE) {
+  co2_check_flag(refresh)
+  co2_check_flag(include_download, "include_download")
+  if (!is.null(jurisdiction) &&
+      (!is.character(jurisdiction) || length(jurisdiction) == 0L ||
+       anyNA(jurisdiction) || !all(nzchar(trimws(jurisdiction))))) {
+    cli_abort("{.arg jurisdiction} must be one or more names, such as {.val EU ETS}.")
+  }
   body <- .icap_body(refresh)
   if (length(body) == 0L) return(data.frame())
 
@@ -104,9 +122,9 @@ co2_icap_prices <- function(jurisdiction = NULL, include_download = FALSE,
     stringsAsFactors = FALSE
   )
 
-  # The "(download)" entries repeat an existing system's prices; every
-  # one of them has a main-series counterpart, so dropping them loses
-  # no system and avoids plotting the same market twice.
+  # Every "(download)" entry has a main series for the same system, with the
+  # same auctions and daily secondary prices in place of weekly averages, so
+  # dropping them loses no system and avoids plotting a market twice.
   if (!include_download) {
     out <- out[!grepl("download\\)$", out$jurisdiction), , drop = FALSE]
   }
@@ -191,8 +209,8 @@ co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
   "uk ets"      = "^United Kingdom Emissions Trading Scheme",
   "uk"          = "^United Kingdom Emissions Trading Scheme",
   "rggi"        = "^Regional Greenhouse Gas Initiative",
-  "california"  = "^California Cap-and-Trade",
-  "quebec"      = "Cap-and-Trade System",
+  "california"  = "^California Cap-and-(Trade|Invest)",
+  "quebec"      = "^Qu.{1,2}bec Cap-and-(Trade|Invest)",
   "korea"       = "^Korean Emissions Trading System",
   "china"       = "^China National Emissions Trading System",
   "new zealand" = "^New Zealand Emissions Trading System",
@@ -214,7 +232,7 @@ co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
     this <- if (!is.null(.icap_aliases[[key]])) {
       grepl(.icap_aliases[[key]], trimws(available), ignore.case = TRUE)
     } else {
-      clean == key | grepl(w, available, ignore.case = TRUE)
+      clean == key | grepl(key, clean, fixed = TRUE)
     }
     if (!any(this)) unmatched <- c(unmatched, w)
     hit <- hit | this
@@ -223,7 +241,7 @@ co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
     cli_abort(c(
       "No ICAP jurisdiction matches {.val {unmatched}}.",
       "i" = "Available: {.val {sort(unique(trimws(available)))}}",
-      "i" = "Matching accepts short names ({.val EU ETS}, {.val RGGI}), exact names, or substrings.",
+      "i" = "Short names ({.val EU ETS}, {.val RGGI}), exact names, and parts of names all work.",
       "i" = "See {.fn co2_icap_systems} for the full list."
     ))
   }
@@ -232,9 +250,8 @@ co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
 
 .wb_dashboard_page <- "https://carbonpricingdashboard.worldbank.org/about-us"
 
-# Known-good direct file URL (verified 2026-08-02). Used when the
-# landing page cannot be scraped, which is the normal case now that the
-# host blocks non-browser clients.
+# A file that was there on 2 August 2026, with data to August 2025. Tried
+# when the page that names the current one cannot be read.
 .wb_known_file <- paste0(
   "https://carbonpricingdashboard.worldbank.org",
   "/sites/default/files/2026-04/data_08_2025.xlsx"
@@ -243,17 +260,15 @@ co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
 #' World Bank Carbon Pricing Dashboard
 #'
 #' Reads the World Bank Carbon Pricing Dashboard Excel file, which
-#' covers 70+ carbon pricing initiatives worldwide (carbon taxes and
-#' emissions trading systems) with price, coverage, and revenue data.
+#' covers carbon taxes and emissions trading systems worldwide (87 of them
+#' in 2026) with price, coverage, and revenue data.
 #'
 #' **Manual download may be required.** Since 2026 the dashboard host
-#' has answered automated requests from some networks with HTTP 403,
-#' whatever the user agent, while others still get the file. From a
-#' blocked network this function cannot fetch the file for you. When
-#' the automatic download fails it reports the
-#' direct file URL: download that in a browser and pass the local path
-#' via `path`. The file is republished roughly twice a year, so a
-#' manual copy stays current for months.
+#' has refused automated requests from some networks with HTTP 403, while
+#' others still get the file. From a blocked network, open
+#' <https://carbonpricingdashboard.worldbank.org/about-us> in a browser,
+#' download the data file, and pass its location as `path`. A cached copy,
+#' if there is one, is used with a warning.
 #'
 #' @param path Optional path to a locally downloaded dashboard `.xlsx`
 #'   file. When supplied, no network request is made.
@@ -270,20 +285,32 @@ co2_icap_systems <- function(include_download = FALSE, refresh = FALSE) {
 #' options(op)
 #' }
 co2_world_bank <- function(path = NULL, sheet = 1L, refresh = FALSE) {
+  co2_check_flag(refresh)
+  if (length(sheet) != 1L || is.na(sheet) ||
+      !(is.character(sheet) || is.numeric(sheet))) {
+    cli_abort("{.arg sheet} must be the name or number of one sheet.")
+  }
   if (!is.null(path)) {
+    co2_check_string(path, "path")
     if (!file.exists(path)) {
       cli_abort("{.arg path} does not exist: {.file {path}}.")
     }
-    df <- readxl::read_excel(path, sheet = sheet)
-    return(as.data.frame(df, stringsAsFactors = FALSE))
+    return(co2_read_wb(path, sheet))
   }
 
   cli_inform(c("i" = "Resolving latest World Bank Carbon Pricing file..."))
   hits <- tryCatch(
     co2_scrape_links(.wb_dashboard_page, "/sites/default/files/[^\"]+\\.xlsx$"),
-    error = function(e) character(0L)
+    error = function(e) e
   )
-  url <- if (length(hits) > 0L) co2_latest_release(hits) else .wb_known_file
+  if (inherits(hits, "error")) {
+    cached <- tryCatch(co2_cached_instead("^wb_.*\\.xlsx$", hits, refresh),
+                       error = function(e) NULL)
+    if (!is.null(cached)) return(co2_read_wb(cached, sheet))
+    hits <- character(0L)
+  }
+  known <- length(hits) == 0L
+  url <- if (known) .wb_known_file else co2_latest_release(hits)
 
   filename <- co2_safe_filename(basename(url))
   dest <- file.path(co2_cache_dir(), paste0("wb_", filename))
@@ -295,43 +322,66 @@ co2_world_bank <- function(path = NULL, sheet = 1L, refresh = FALSE) {
       cli_abort(c(
         "The World Bank dashboard host refused the request (HTTP 403).",
         "i" = "It blocks automated clients from some networks, so {.pkg carbondata} cannot fetch this file from here.",
-        "*" = "Download {.url {url}} in a browser, then pass the local path:",
-        " " = "{.code co2_world_bank(path = \"~/Downloads/{filename}\")}"
+        "*" = "Open {.url {(.wb_dashboard_page)}} in a browser and download the data file.",
+        "*" = "Then give its location: {.code co2_world_bank(path = \"...\")}"
       ))
     })
   }
-  df <- readxl::read_excel(dest, sheet = sheet, guess_max = 1048576L)
+  if (known) {
+    cli_warn(c(
+      "!" = "The dashboard page names no file that could be read, so this is the file with data to August 2025.",
+      "i" = "Look for a newer one at {.url {(.wb_dashboard_page)}} and pass it with {.arg path}."
+    ))
+  }
+  co2_read_wb(dest, sheet)
+}
+
+co2_read_wb <- function(path, sheet) {
+  df <- readxl::read_excel(path, sheet = sheet, guess_max = 1048576L)
   co2_clean_names(as.data.frame(df, stringsAsFactors = FALSE))
 }
 
-#' RFF World Carbon Pricing Database
+#' World Carbon Pricing Database (WCPD)
 #'
-#' Fetches the Dolphin-Pollitt-Newbery World Carbon Pricing Database
-#' for one country: national-level carbon pricing with CO2 tax and ETS
-#' instruments harmonised by IPCC sector across 200+ jurisdictions.
+#' Fetches the World Carbon Pricing Database of Dolphin and Xiahou (2022)
+#' for one country, state, or province: the carbon tax rate and emissions
+#' trading price that apply to CO2 from each IPCC sector and fuel, by year
+#' from 1989 to 2022.
 #'
-#' On 30 May 2026 the maintainer stopped distributing WCPD through
-#' GitHub and stripped the data files from the default branch; new
-#' releases moved to <https://worldcarbonpricing.org> behind an
-#' emailed download token. This function therefore reads the last
-#' openly published snapshot, the `v2025.0.0` tag, which remains
-#' available and covers 1989 to 2022. For newer vintages, request
-#' access on the WCPD site. For the companion emissions-weighted
-#' carbon price, which is still served openly, see [co2_ecp_prices()].
+#' **National files hold national schemes only.** Canada and the United
+#' States therefore show no carbon price. Their schemes are in the files for
+#' provinces and states, such as `"British_Columbia"` and `"California"`.
+#' There are also files for the provinces of China and the prefectures and
+#' states of Japan and Mexico.
 #'
-#' @param country Character. Country name using underscores
-#'   (e.g. `"United_Kingdom"`, `"Germany"`, `"Antigua_and_Barbuda"`).
+#' **Not the newest release.** The function reads the `v2025.0.0` release,
+#' the last on GitHub: 201 national and 175 subnational files. On 30 May 2026
+#' the publisher moved new releases to <https://worldcarbonpricing.org>. For
+#' average prices to a more recent year, from the same publisher, see
+#' [co2_ecp_prices()].
+#'
+#' **Terms of use.** The database is licensed under CC BY-NC-ND 4.0, which
+#' does not allow commercial use.
+#'
+#' @param country Character. Name of a country, state, or province. Spaces
+#'   and underscores are the same. Country names follow the World Bank's:
+#'   `"United Kingdom"`, `"Korea_Rep"`, `"Russian_Federation"`.
 #' @param version Character. Git tag of the dataset release to read.
-#'   Default `"v2025.0.0"`, the last openly published snapshot.
+#'   Default `"v2025.0.0"`.
 #' @param refresh Re-download? Default `FALSE`.
 #'
-#' @return A data frame of annual carbon prices by IPCC sector code.
+#' @return A data frame with one row per year, IPCC sector (`ipcc_code`),
+#'   and fuel (`Product`). `tax` and `ets` are 1 where a tax or a trading
+#'   system applies. `tax_rate_incl_ex_clcu` is the tax rate net of
+#'   exemptions (the highest, where fuels within a category are taxed at
+#'   different rates) and `ets_price` the allowance price, both per tonne of
+#'   CO2 in the currency in `tax_curr_code` and `ets_curr_code`. The `ets_2_`
+#'   columns hold a second trading system.
 #'
 #' @references
-#' Dolphin, G. G., Pollitt, M. G. and Newbery, D. M. (2020).
-#' "The political economy of carbon pricing: a panel analysis."
-#' \emph{Oxford Economic Papers}, 72(2), 472--500.
-#' <doi:10.1093/oep/gpz042>
+#' Dolphin, G. and Xiahou, Q. (2022). "World carbon pricing database:
+#' sources and methods." \emph{Scientific Data}, 9, 573.
+#' <doi:10.1038/s41597-022-01659-x>
 #'
 #' @family aggregators
 #' @export
@@ -339,44 +389,56 @@ co2_world_bank <- function(path = NULL, sheet = 1L, refresh = FALSE) {
 #' \donttest{
 #' op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 #' try({
-#'   uk <- co2_rff_pricing("United_Kingdom")
+#'   uk <- co2_rff_pricing("United Kingdom")
 #' })
 #' options(op)
 #' }
 co2_rff_pricing <- function(country, version = "v2025.0.0", refresh = FALSE) {
-  if (missing(country) || !is.character(country) || length(country) != 1L) {
-    cli_abort("{.arg country} must be a single country name with underscores.")
-  }
-  filename <- sprintf("wcpd_co2_%s.csv", country)
-  url <- sprintf(
-    "https://raw.githubusercontent.com/g-dolphin/WorldCarbonPricingDatabase/%s/_dataset/data/CO2/national/%s",
-    version, filename
-  )
+  if (missing(country)) cli_abort("{.arg country} is required.")
+  co2_check_string(country, "country")
+  co2_check_string(version, "version")
+  co2_check_flag(refresh)
+  name <- gsub(" +", "_", trimws(country))
+  filename <- sprintf("wcpd_co2_%s.csv", name)
   dest <- file.path(co2_cache_dir(), paste0("rff_", version, "_", filename))
   if (!co2_cached(dest, refresh)) {
-    cli_inform(c("i" = "Downloading RFF World Carbon Pricing Database for {country}..."))
-    tryCatch(co2_download(url, dest, refresh = refresh), co2_http_404 = function(e) {
+    cli_inform(c("i" = "Downloading World Carbon Pricing Database for {name}..."))
+    fetch <- function(level) {
+      co2_download(sprintf(
+        "https://raw.githubusercontent.com/g-dolphin/WorldCarbonPricingDatabase/%s/_dataset/data/CO2/%s/%s",
+        version, level, utils::URLencode(filename)
+      ), dest, refresh = refresh)
+    }
+    not_there <- function(e) {
       cli_abort(c(
-        "No WCPD file for country {.val {country}} at release {.val {version}}.",
-        "i" = "Country names use underscores, e.g. {.val United_Kingdom}.",
-        "i" = "Note that WCPD stopped publishing to GitHub on 2026-05-30;",
-        " " = "only tagged releases up to {.val v2025.0.0} remain openly available."
+        "No WCPD file for {.val {country}} in release {.val {version}}.",
+        "i" = "Country names follow the World Bank's, such as {.val United_Kingdom}, {.val Korea_Rep} and {.val Russian_Federation}.",
+        "i" = "All names: {.url https://github.com/g-dolphin/WorldCarbonPricingDatabase/tree/{version}/_dataset/data/CO2}"
       ))
+    }
+    tryCatch(fetch("national"), co2_http_404 = function(e) {
+      tryCatch(fetch("subnational"), co2_http_404 = not_there)
     })
   } else {
     cli_inform(c("i" = "Loading {.file {filename}} from cache."))
   }
-  utils::read.csv(dest, stringsAsFactors = FALSE, check.names = FALSE,
-                  na.strings = c("", "NA"))
+  df <- utils::read.csv(dest, stringsAsFactors = FALSE, check.names = FALSE,
+                        na.strings = c("", "NA"))
+  if (name %in% c("Canada", "United_States") && !any(df$tax %in% 1 | df$ets %in% 1)) {
+    cli_inform(c(
+      "!" = "This file holds national schemes only, so it shows no carbon price for {gsub('_', ' ', name)}.",
+      "i" = "Schemes of {if (name == 'Canada') 'provinces' else 'states'} are in files of their own, such as {.val {if (name == 'Canada') 'British_Columbia' else 'California'}}."
+    ))
+  }
+  df
 }
 
 #' Emissions-weighted carbon prices (ECP)
 #'
-#' Fetches the emissions-weighted carbon price dataset published
-#' alongside the World Carbon Pricing Database at
-#' <https://worldcarbonpricing.org>. Unlike the raw WCPD files, these
-#' endpoints remain open and are updated with each release, so this is
-#' the current route to World Carbon Pricing Database derived data.
+#' Fetches the emissions-weighted carbon price dataset published at
+#' <https://worldcarbonpricing.org>: the average price paid per tonne across
+#' all of a jurisdiction's emissions, those with no price counted as zero.
+#' It is derived from the World Carbon Pricing Database ([co2_rff_pricing()]).
 #'
 #' `level = "jurisdiction"` returns average effective carbon prices by
 #' jurisdiction and year and `"sector"` disaggregates by IPCC sector.
@@ -391,20 +453,36 @@ co2_rff_pricing <- function(country, version = "v2025.0.0", refresh = FALSE) {
 #' and year. The function checks for this and stops, and will return the
 #' data again once the publisher repairs the files.
 #'
+#' **Terms of use.** The data are for non-commercial use: the publisher's
+#' website gives the licence as CC BY-NC-SA 4.0.
+#'
 #' @param level Character. One of `"jurisdiction"` (default),
 #'   `"sector"`, `"coverage"`, `"coverage_sector"`, or `"region"`.
-#' @param gas Character. Greenhouse gas. Default `"CO2"`.
+#' @param gas Character. Greenhouse gas: `"CO2"` (default), `"CH4"`, or
+#'   `"N2O"`.
 #' @param country Optional character vector of jurisdiction names to
 #'   filter (matched case-insensitively, e.g. `"United Kingdom"`).
 #' @param refresh Re-download? Default `FALSE`. Cached copies refresh
 #'   automatically after 30 days.
 #'
-#' @return A data frame.
+#' @return A data frame with one row per jurisdiction and year. Prices are
+#'   in constant 2021 US dollars per tonne, converted at the 2019 exchange
+#'   rate and adjusted for each country's inflation.
+#'
+#'   In the names of the price columns, `ets` is the part from emissions
+#'   trading, `tax` the part from carbon taxes, and `all` their sum. `jurCO2`
+#'   averages over all of the jurisdiction's CO2 emissions and `jurGHG` over
+#'   all of its greenhouse gases. `supra` columns give what a state or
+#'   province contributes to its country's average, and are `NA` for
+#'   countries.
+#'
+#'   Countries, their states and provinces, and `World` are rows of the same
+#'   table, so do not add or average over all of them.
 #'
 #' @references
-#' Dolphin, G., Xiahou, Q. (2022). "World carbon pricing database:
-#' sources and methods." \emph{Scientific Data}, 9, 573.
-#' <doi:10.1038/s41597-022-01659-x>
+#' Dolphin, G. and Merkle, M. (2024). "Emissions-weighted carbon price:
+#' sources and methods." \emph{Scientific Data}, 11, 1017.
+#' <doi:10.1038/s41597-024-03121-6>
 #'
 #' @family aggregators
 #' @export
@@ -420,6 +498,12 @@ co2_ecp_prices <- function(level = c("jurisdiction", "sector", "coverage",
                                      "coverage_sector", "region"),
                            gas = "CO2", country = NULL, refresh = FALSE) {
   level <- match.arg(level)
+  co2_check_string(gas, "gas")
+  co2_check_flag(refresh)
+  if (!is.null(country) &&
+      (!is.character(country) || length(country) == 0L || anyNA(country))) {
+    cli_abort("{.arg country} must be one or more names, such as {.val United Kingdom}.")
+  }
   endpoint <- switch(level,
     jurisdiction    = "prices-jurisdiction",
     sector          = "prices-sector",

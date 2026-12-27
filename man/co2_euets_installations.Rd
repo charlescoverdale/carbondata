@@ -2,29 +2,40 @@
 % Please edit documentation in R/euets.R
 \name{co2_euets_installations}
 \alias{co2_euets_installations}
-\title{EU ETS installation registry (historical 2012 snapshot)}
+\title{EU ETS list of operators}
 \usage{
-co2_euets_installations(country = NULL, refresh = FALSE)
+co2_euets_installations(
+  country = NULL,
+  snapshot = c("2024", "2012"),
+  refresh = FALSE
+)
 }
 \arguments{
-\item{country}{Optional two-letter registry codes.}
+\item{country}{Optional two-letter registry codes. \code{EL} and \code{UK} are
+accepted for \code{GR} and \code{GB}.}
+
+\item{snapshot}{\code{"2024"} (default) for the list of April 2024, or
+\code{"2012"} for the one of 28 August 2012. The older list has stationary
+installations only, but includes the United Kingdom, which the 2024 list
+does not (Northern Ireland's power stations are there under \code{XI}).}
 
 \item{refresh}{Re-download? Default \code{FALSE}.}
 }
 \value{
-A data frame.
+A data frame with \code{country}, \code{installation_id},
+\code{installation_name}, \code{account_holder}, \code{activity}, \code{permit_id},
+\code{permit_status} (\code{"ACTIVE"} or \code{"REVOKED"}), \code{city}, \code{postcode},
+\code{company_number}, \code{lei} (Legal Entity Identifier), and
+\code{permit_revoked}, the date a permit was revoked. The last two are \code{NA}
+in the 2012 list. The two lists word \code{activity} differently.
 }
 \description{
-Returns the registry of stationary EU ETS installations with
-operator name, activity type, country, and permit details.
-}
-\details{
-\strong{Vintage warning}: the only bulk installation registry DG CLIMA
-publishes is a Union Registry snapshot dated 28 August 2012 (Phase
-2). It predates every installation added since, and permit statuses
-have not been updated. For current installation-level detail, use
-the identifier columns returned by \code{\link[=co2_euets_emissions]{co2_euets_emissions()}}, which
-come from the latest annual verified-emissions file.
+Returns the Union Registry's list of operators, with the account holder,
+activity, permit, and address of each. The latest list DG CLIMA publishes
+is dated April 2024 and holds 15,107 installations and shipping companies
+and 1,287 aircraft operators, those whose permits have been revoked
+included. Operators added since are missing: the identifiers returned by
+\code{\link[=co2_euets_emissions]{co2_euets_emissions()}} come from the latest annual file.
 }
 \examples{
 \donttest{

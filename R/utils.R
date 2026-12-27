@@ -13,14 +13,37 @@ co2_cache_dir <- function() {
   d
 }
 
+# Today's date. A function of its own so that tests can set the clock: some
+# files do not exist in the first weeks of a year.
+co2_today <- function() Sys.Date()
+
+co2_this_year <- function() as.integer(format(co2_today(), "%Y"))
+
+# Check that an argument is one TRUE or FALSE.
+co2_check_flag <- function(x, arg = "refresh") {
+  if (!is.logical(x) || length(x) != 1L || is.na(x)) {
+    cli_abort("{.arg {arg}} must be {.code TRUE} or {.code FALSE}.")
+  }
+  invisible(x)
+}
+
+# Check that an argument is one non-empty string.
+co2_check_string <- function(x, arg) {
+  if (!is.character(x) || length(x) != 1L || is.na(x) || !nzchar(trimws(x))) {
+    cli_abort("{.arg {arg}} must be a single piece of text.")
+  }
+  invisible(x)
+}
+
 # Normalise and validate a year argument
 co2_validate_year <- function(year, min_year = 1990L) {
   if (is.null(year)) return(NULL)
-  if (!is.numeric(year)) {
-    cli_abort("{.arg year} must be numeric.")
+  if (!is.numeric(year) || length(year) == 0L || anyNA(year) ||
+      any(year != trunc(year))) {
+    cli_abort("{.arg year} must be one or more whole numbers.")
   }
   year <- as.integer(year)
-  current_year <- as.integer(format(Sys.Date(), "%Y"))
+  current_year <- co2_this_year()
   bad <- year < min_year | year > current_year
   if (any(bad)) {
     cli_abort("{.arg year} must be between {min_year} and {current_year}.")
@@ -85,12 +108,18 @@ co2_request <- function(url) {
     req,
     max_tries = 3L,
     is_transient = function(resp) {
-      httr2::resp_status(resp) %in% c(429L, 503L)
+      httr2::resp_status(resp) %in% c(429L, 503L) && !co2_long_wait(resp)
     },
-    backoff = ~ min(60, 2 ^ .x)
+    backoff = function(attempt) min(60, 2 ^ attempt)
   )
-  req <- httr2::req_throttle(req, rate = 2)
-  req
+  httr2::req_throttle(req, capacity = 2, fill_time_s = 1)
+}
+
+# Whether the server asks for a wait of more than 20 seconds. httr2 waits as
+# long as it is told to, which can freeze R for an hour.
+co2_long_wait <- function(resp) {
+  wait <- tryCatch(httr2::resp_retry_after(resp), error = function(e) NA_real_)
+  isTRUE(wait > 20)
 }
 
 # Age limit, in days, for files a publisher replaces under the same name.
@@ -147,8 +176,11 @@ co2_fetch <- function(url, dest) {
       cli_abort(c(
         "Failed to download {.url {url}}.",
         "x" = "{co2_reason(e)}",
-        "i" = "If the publisher has moved the file, please report at",
-        " " = "https://github.com/charlescoverdale/carbondata/issues."
+        "i" = if (co2_error_class(e) == "co2_no_answer") {
+          "The server did not answer: check the connection, or try again later."
+        } else {
+          "If the publisher has moved the file, please report at https://github.com/charlescoverdale/carbondata/issues."
+        }
       ), class = co2_error_class(e))
     }
   )
@@ -185,6 +217,26 @@ co2_fetch <- function(url, dest) {
     }
   }
   dest
+}
+
+# When the page that names the current file cannot be read, fall back to the
+# newest file already in the cache whose name matches `pattern`, saying how old
+# it is. With nothing cached, or when a fresh copy was asked for, `error` stands.
+# `all` returns every match, newest first.
+co2_cached_instead <- function(pattern, error, refresh = FALSE, all = FALSE) {
+  files <- list.files(co2_cache_dir(), pattern = pattern, full.names = TRUE,
+                      ignore.case = TRUE)
+  files <- files[!vapply(files, co2_is_html, logical(1L))]
+  if (refresh || length(files) == 0L) stop(error)
+  file <- co2_by_release(files)
+  if (!all) file <- file[1L]
+  when <- format(min(file.mtime(file)), "%Y-%m-%d")
+  reason <- strsplit(conditionMessage(error), "\n", fixed = TRUE)[[1L]][1L]
+  cli_warn(c(
+    "!" = "Could not check for a newer file, so using {.file {basename(file)}}, downloaded on {when}.",
+    "x" = "{reason}"
+  ))
+  file
 }
 
 # The underlying cause of a failed request. httr2 wraps connection
@@ -226,7 +278,7 @@ co2_scrape_links <- function(page_url, pattern) {
   hrefs <- regmatches(html, gregexpr('href="[^"]+"', html))[[1L]]
   hrefs <- gsub('^href="|"$', "", hrefs)
   hrefs <- gsub("&amp;", "&", hrefs, fixed = TRUE)
-  hits <- grep(pattern, hrefs, value = TRUE)
+  hits <- grep(pattern, hrefs, value = TRUE, perl = TRUE)
   # Resolve relative URLs
   base_url <- sub("(https?://[^/]+).*", "\\1", page_url)
   ifelse(grepl("^https?://", hits), hits, paste0(base_url, hits))
@@ -258,6 +310,11 @@ co2_list_to_df <- function(items) {
 # carrying no parseable date.
 co2_latest_release <- function(urls) {
   if (length(urls) == 0L) return(character(0L))
+  co2_by_release(urls)[1L]
+}
+
+# The same URLs, newest release first.
+co2_by_release <- function(urls) {
   score <- vapply(basename(urls), function(f) {
     ym <- regmatches(f, regexpr("(19|20)\\d{2}[-_]\\d{2}([-_]\\d{2})?", f))
     if (length(ym) == 1L) {
@@ -273,8 +330,8 @@ co2_latest_release <- function(urls) {
     }
     NA_real_
   }, numeric(1L))
-  if (all(is.na(score))) return(sort(urls, decreasing = TRUE)[1L])
-  urls[order(score, urls, decreasing = TRUE, na.last = TRUE)][1L]
+  if (all(is.na(score))) return(sort(urls, decreasing = TRUE))
+  urls[order(score, urls, decreasing = TRUE, na.last = TRUE)]
 }
 
 # Collapse whitespace inside column names. Spreadsheet headers that

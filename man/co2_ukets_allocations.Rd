@@ -14,13 +14,26 @@ installations, \code{"aviation"} for aviation allocations.}
 refreshed automatically when it is more than 30 days old.}
 }
 \value{
-A data frame.
+A data frame with one row per installation or operator, its
+details as published, and columns by year, in allowances (tonnes of
+CO2e). For installations each year has \verb{(A) Allocation (Standard)},
+\verb{(B) Allocation (NER)} from the new entrants' reserve, and
+\verb{(C) Allocation (Total)}. Where DESNZ gives a total but not its
+parts, the parts are \code{NA}: that is so for 23 installations in 2026,
+whose totals are provisional.
 }
 \description{
-Fetches the UK ETS free-allocation table for stationary
-installations (OHA) published by DESNZ on GOV.UK. Filename
-includes a media GUID that changes when DESNZ republishes, so the
-package scrapes the stable publications landing page.
+Fetches the UK ETS free-allocation tables published by DESNZ on GOV.UK.
+}
+\details{
+For installations there are two: one for 2021 to 2026, and one for 2027
+(added on 22 December 2026). They are joined by installation, with the
+names from the newer table, so some installations have figures from only
+one of them. DESNZ marks with an asterisk after the name an installation
+where part of the site closed in 2025 and the 2027 figure does not
+allow for it yet. Allocations for 2028 to 2030 have not been published.
+
+For aviation the table covers 2021 to 2025.
 }
 \examples{
 \donttest{
