@@ -54,7 +54,8 @@ get have to buy the rest, at auction or from others. Those who emit less can sel
 
 Since 2013 the file has free allowances in three parts, and \code{allocation_eua} is their
 sum. The names of the articles are from the file's own notes and refer to the
-\href{https://eur-lex.europa.eu/eli/dir/2003/87/oj}{EU ETS Directive}.
+\href{https://op.europa.eu/en/publication-detail/-/publication/1c8a1afb-f104-11ee-8e14-01aa75ed71a1/language-en}{EU ETS Directive},
+here in its text of 1 March 2024.
 
 Three small things in the file are left out: allowances that Iceland gives to airlines
 (56,034 for 2025), allowances of the Swiss system, and support for sustainable

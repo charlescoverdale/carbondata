@@ -9,7 +9,7 @@
 #'
 #' Until the end of 2020 the United Kingdom sold its allowances on another exchange, ICE
 #' Futures Europe. Those auctions are not here, so `volume_t` does not add up to all that
-#' was sold. The Commission's [report for 2020](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021DC0962)
+#' was sold. The Commission's [report for 2020](https://op.europa.eu/en/publication-detail/-/publication/363c0cd0-363e-11ec-bd8e-01aa75ed71a1/language-en)
 #' has the totals in table 3. For general allowances EEX's auctions are 11 per cent short of
 #' them in 2017 and 2018 and 14 per cent short in 2020. For aviation allowances they are 15
 #' per cent short in 2017 and 2018 and 22 per cent short in 2020. In 2019 nothing is missing.
@@ -22,7 +22,7 @@
 #'
 #' @section Source and licence:
 #' EEX, [Emission Spot Primary Market Auction Report](https://public.eex-group.com/eex/eua-auction-report/).
-#' EU law has EEX publish the results of its auctions ([Regulation 2023/2830](https://eur-lex.europa.eu/eli/reg_del/2023/2830/oj),
+#' EU law has EEX publish the results of its auctions ([Regulation 2023/2830](https://op.europa.eu/en/publication-detail/-/publication/327b30d8-9ed9-11ee-b164-01aa75ed71a1/language-en),
 #' Articles 51 and 52), but the reports are not open data. The [disclaimer](https://www.eex.com/en/disclaimer)
 #' on EEX's website allows one copy for personal, non-commercial use. It asks for EEX's
 #' written approval before content is used commercially, published or passed on. The
