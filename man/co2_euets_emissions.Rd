@@ -66,7 +66,7 @@ businesses are not in these figures.
 
 \describe{
 \item{The latest year is incomplete}{The file is made about 1 April, before every
-operator has reported. Later files raised the last year's total by 4 to 12 per
+operator has reported. Later files raised the last year's total by 1 to 12 per
 cent. Leave the last year out, or compare the accounts that reported in both
 years. A warning says how much is missing.}
 \item{The United Kingdom}{It left after 2020, so \code{GB} has no figures from 2021.
