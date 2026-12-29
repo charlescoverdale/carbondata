@@ -60,8 +60,10 @@ raw <- readxl::read_excel("emissions.xlsx", sheet = "data", skip = 2)
 emissions <- co2_euets_emissions()
 ```
 
-A search of R-universe, which includes everything on CRAN, found no
-other package that reads these records.
+We found no other package that reads these records (we searched
+R-universe, which includes everything on CRAN), so we built
+`carbondata`. It puts four markets in one place, and each table has the
+same columns for every year.
 
 ## Installation
 
