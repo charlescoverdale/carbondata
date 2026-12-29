@@ -8,14 +8,16 @@ output:
 <!-- README.md is made from README.Rmd. Edit that file, then run rmarkdown::render("README.Rmd"). -->
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-",
-                      dev.args = list(type = "cairo"))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-")
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 options(width = 100)
 library(carbondata)
 fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
 total <- function(x) sum(x, na.rm = TRUE) / 1e6
 
-# The first trap: the newest year
+# How incomplete the newest year is
 eu <- suppressWarnings(co2_euets_emissions())
 newest <- max(eu$year)
 by_year <- tapply(eu$verified_emissions_tco2e, eu$year, total)
@@ -31,25 +33,22 @@ stopifnot(newest == 2025, round(by_year[["2024"]]) == 1095, fall > 9, real_fall 
 # carbondata
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/carbondata)](https://CRAN.R-project.org/package=carbondata) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/carbondata)](https://cran.r-project.org/package=carbondata) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/carbondata)](https://CRAN.R-project.org/package=carbondata) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/carbondata)](https://CRAN.R-project.org/package=carbondata) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/carbondata)](https://cran.r-project.org/package=carbondata) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/carbondata)](https://CRAN.R-project.org/package=carbondata) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-Read the official record of four carbon markets into R: the European Union, the United Kingdom, the Regional Greenhouse Gas Initiative (RGGI) in the north-east of the United States, and California.
+**This package is experimental.** It reads files whose addresses and layouts change, so a function can stop working until the package is updated.
 
-## Europe names its big emitters, but the newest year is never complete
+Read the official records of four carbon markets into R: the European Union, the United Kingdom, the Regional Greenhouse Gas Initiative (RGGI) in the north-east of the United States, and California.
 
-Each April the European Commission publishes what the power stations, factories and airlines in its carbon market emitted the year before, one by one. In `r newest - 1` that came to `r fmt(by_year[[as.character(newest - 1)]])` million tonnes.
+## About the data
 
-A carbon market sets a limit on emissions and hands out that many allowances. Some are sold at auction and some are given away. After the year is over, each emitter hands in one allowance for each tonne. So the record shows who emits, who pays, and what a tonne costs. The UK, RGGI and California publish theirs too.
+A carbon market sets a limit on emissions and issues that many allowances. Some are sold at auction and some are given away. Each year, every power station, factory or airline in the market hands in one allowance for each tonne it emitted. The public records show who emitted how much, and what allowances sold for.
 
-All of it is free to download, and easy to misread:
+`carbondata` finds the newest file on each publisher's own page, reads it, and returns the same columns for every year. Some things to know about the data:
 
-- **The newest year is incomplete.** The EU's file is made before everybody has reported. Add it up and emissions fell by `r fmt(fall, 1)` per cent in `r newest`. Among those that reported in both years, they fell by `r fmt(real_fall, 1)` per cent. The Commission's [later count](https://data.consilium.europa.eu/doc/document/ST-15651-2026-INIT/en/pdf), with shipping, was a fall of 2 per cent
-- **Who is covered changes.** The UK left the EU's market after 2020, and shipping joined in 2024. States have joined and left RGGI
-- **A ton is not always a tonne.** RGGI counts in short tons, which are 9 per cent lighter than metric tonnes
-- **Files move.** Each year's file has a new address, and its headings differ from the year before
-
-`carbondata` finds the newest file on the publisher's own page, reads it, and gives every year the same columns. It warns you when a year is incomplete. If a publisher changes a file so that it can't be read safely, you get an error that says so.
+- The newest year is usually incomplete, because not everybody has reported when the file is made. The package warns you
+- The countries, states and sectors covered change over time. The UK left the EU's market after 2020, for example
+- RGGI counts in short tons, which are 9 per cent lighter than metric tonnes
 
 ## How is this different from what already exists?
 
@@ -89,22 +88,38 @@ Five questions, from all of Europe down to one tonne.
 
 Leave out Great Britain in every year, because it left, and the last year, because it is incomplete. Leave out airlines too. Since Brexit, flights from Britain no longer count, and the accounts of British airlines have moved to Spain, Italy and other countries:
 
-```{r trend, fig.width = 8, fig.height = 4.4, dpi = 150, fig.cap = "", fig.alt = "Line chart of emissions in the EU carbon market from 2013 to 2024 without Great Britain and airlines, in million tonnes, for fuel burning and other industry"}
+```{r}
 library(carbondata)
 
 eu <- co2_euets_emissions(year = 2013:2024)
 eu <- eu[eu$country != "GB" & eu$activity != "10", ]              # 10 is aircraft
 eu$group <- ifelse(eu$activity %in% c("1", "20"), "Fuel burning, mostly power stations", "Other industry")
 trend <- tapply(eu$verified_emissions_tco2e, list(eu$year, eu$group), sum, na.rm = TRUE) / 1e6
-
-colours <- c("#1f4e79", "#5b8c5a")
-par(mar = c(2.5, 4.2, 2.5, 0.5), las = 1, bty = "l")
-matplot(as.integer(rownames(trend)), trend, type = "l", lty = 1, lwd = 2.5, col = colours, yaxs = "i",
-        ylim = c(0, 1400), xaxt = "n", xlab = "", ylab = "Million tonnes of CO2 equivalent")
-axis(1, 2013:2024)
-title("Emissions in the EU ETS without Great Britain and airlines", adj = 0, font.main = 1)
-text(2013, trend["2013", ] + 75, colnames(trend), col = colours, adj = 0)
 ```
+
+```{r trend, echo = FALSE, fig.cap = "", fig.alt = "Line chart of emissions in the EU carbon market from 2013 to 2024 without Great Britain and airlines, in million tonnes, for fuel burning and other industry"}
+local({
+  long <- data.frame(year = rep(as.integer(rownames(trend)), 2), group = rep(colnames(trend), each = nrow(trend)), mt = as.numeric(trend))
+  paint <- setNames(c(blue, gold), colnames(trend))
+  fall <- 100 * (trend[nrow(trend), ] / trend[1, ] - 1)
+  end <- data.frame(mt = trend[nrow(trend), ], group = colnames(trend))
+  ggplot(long, aes(year, mt, colour = group)) +
+    geom_hline(yintercept = 0, colour = ink, linewidth = 0.4) +
+    geom_line(linewidth = 1.2) +
+    tag(2013.1, trend[1, ] + c(75, 75), names(paint), paint) +
+    tag(2024.15, end$mt, paste0(minus(round(fall)), "%"), paint) +
+    scale_colour_manual(values = paint) +
+    scale_y_continuous(breaks = seq(0, 1200, 200), limits = c(0, 1300), expand = c(0, 0), labels = scales::comma) +
+    scale_x_continuous(breaks = 2013:2024, expand = expansion(c(0.02, 0.01))) +
+    coord_cartesian(clip = "off") +
+    words("Most of the fall in Europe's emissions came from power stations",
+          "EU carbon market, million tonnes of CO2 equivalent, without Great Britain and airlines",
+          "European Commission, Union Registry") +
+    theme_readme(right = 46)
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/carbondata/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 change <- 100 * (trend["2024", ] / trend["2013", ] - 1)
