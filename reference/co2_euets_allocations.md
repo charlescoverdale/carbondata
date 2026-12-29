@@ -1,7 +1,8 @@
-# EU ETS free allowance allocations
+# Free allowances in the EU ETS
 
-Returns free allowance allocations per installation per year, from 2008.
-Same source file as
+How many allowances every installation and airline in the EU Emissions
+Trading System received free of charge, for each year since 2008. It
+comes from the same file as
 [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md).
 
 ## Usage
@@ -20,78 +21,82 @@ co2_euets_allocations(
 
 - country:
 
-  Optional character vector of two-letter registry codes to filter (e.g.
-  `c("DE", "FR", "PL")`). Greece is `GR` and the United Kingdom `GB` in
-  the file; `EL` and `UK` are accepted too.
+  Two-letter country codes, such as `c("DE", "PL")`. The default is all.
+  `UK` and `EL` are taken as `GB` and `GR`.
 
 - year:
 
-  Optional integer vector of emissions years, from 2008. When `NULL`,
-  returns all years in the latest published file.
+  Years, from 2008. The default is all.
 
 - file_year:
 
-  Compliance year of the DG CLIMA file to use, which is the last year of
-  data in it: the 2025 file was published in April 2026 and covers 2008
-  to 2025. Default is the latest year available (see
-  [`co2_euets_files()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_files.md)).
+  The file to read, by its last year of data. The default is the newest.
+  Older files show what was known at the time.
 
 - scheme:
 
-  Which part of the file to return. `"ets1"` (default) is power,
-  industry, and aviation. `"maritime"` is the shipping companies that
-  joined the EU ETS for 2024. They are kept apart because they break the
-  series, and because DG CLIMA reports their emissions in full, before
-  the share that must be covered by allowances is applied (40% for 2024,
-  70% for 2025 and all of it from 2026). `"ets2"` is the separate system
-  for buildings, road transport, and small industry, which DG CLIMA has
-  published in the same file as one account per member state; none of
-  the files published as of December 2026 holds any. `"all"` returns
-  every row: use the `scheme` column to keep the parts apart before
-  summing. Accounts with an activity code this package does not know get
-  the scheme `"unknown"`, appear only under `"all"`, and raise a
-  warning.
+  `"ets1"` for power, industry and aviation, `"maritime"` for shipping,
+  `"ets2"` for the coming system for buildings and road transport, or
+  `"all"`. No file that the Commission offers today has any accounts of
+  `"ets2"`. The column `scheme` keeps the parts of `"all"` apart.
 
 - refresh:
 
-  Logical. Re-download? Default `FALSE`. The cached copy is refreshed
-  automatically when it is more than 30 days old.
+  `TRUE` to download the file again. By default a saved copy is used for
+  30 days, unless the Commission publishes a new file.
 
 ## Value
 
-A data frame with `country`, `installation_id`, `installation_name`,
-`activity`, `scheme`, `year`, `allocation_eua` (the total), and its
-parts `allocation_existing_eua` (Article 10a(1), or an aircraft
-operator's free allocation), `allocation_new_entrants_eua`, and
-`allocation_art10c_eua`. Before 2013 the file gives one figure, so the
-last two are `NA`.
+A data frame with one row for each account and year:
+
+- `country`, `installation_id`, `installation_name`, `activity`,
+  `scheme` and `year`, as in
+  [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
+
+- `allocation_eua`, all free allowances. `NA` where none were given.
+
+- `allocation_existing_eua`, those for existing installations (Article
+  10a(1)) and for airlines
+
+- `allocation_new_entrants_eua`, those from the new entrants' reserve
+  (Article 10a(7))
+
+- `allocation_art10c_eua`, those for modernising power stations (Article
+  10c)
+
+The last two are `NA` before 2013, when the file has one figure.
 
 ## Details
 
-`allocation_eua` is the total an installation received free of charge.
-From 2013 the file splits it into three parts, returned beside the
-total: allowances for existing installations under Article 10a(1) of the
-EU ETS Directive, allowances from the new entrants' reserve (Article
-10a(7)), and transitional allowances for modernising electricity
-generation (Article 10c). These are the definitions in the file's own
-notes.
+One allowance covers one tonne of CO2 equivalent. Operators who emit
+more than they get have to buy the rest, at auction or from others.
+Those who emit less can sell.
 
-Three small items in the file are not included: allowances issued to
-aircraft operators by Iceland (56,034 in 2025), Swiss ETS allowances,
-and the 2025 file's column for support for sustainable aviation fuel,
-which records none.
+Since 2013 the file has free allowances in three parts, and
+`allocation_eua` is their sum. The names of the articles are from the
+file's own notes and refer to the [EU ETS
+Directive](https://eur-lex.europa.eu/eli/dir/2003/87/oj).
 
-Later files revise the last year a little: 2024 went from 525.2 to 513.2
-million allowances between the 2024 and the 2025 file.
+Three small things in the file are left out: allowances that Iceland
+gives to airlines (56,034 for 2025), allowances of the Swiss system, and
+support for sustainable aviation fuel, of which the 2025 file has none.
+
+## Source and licence
+
+European Commission, [Union
+Registry](https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en),
+"Verified emissions". Content owned by the EU on that website is under
+the [Creative Commons Attribution
+4.0](https://creativecommons.org/licenses/by/4.0/) licence unless it
+says otherwise: use it freely, name the source and say what you changed.
+See the Commission's [legal
+notice](https://commission.europa.eu/legal-notice_en).
 
 ## See also
 
 Other EU ETS:
 [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md),
-[`co2_euets_files()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_files.md),
-[`co2_euets_installations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_installations.md),
-[`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md),
-[`co2_euets_surrendered()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_surrendered.md)
+[`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md)
 
 ## Examples
 
@@ -99,9 +104,14 @@ Other EU ETS:
 # \donttest{
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  alloc <- co2_euets_allocations(country = "DE")
+  free <- co2_euets_allocations("DE", year = 2013:2025)
+  tapply(free$allocation_eua, free$year, sum, na.rm = TRUE)
 })
-#> ℹ Downloading DG CLIMA verified_emissions file for 2025...
+#> ℹ Downloading the EU ETS emissions file for 2025.
+#>      2013      2014      2015      2016      2017      2018      2019      2020 
+#> 174897491 170330419 164203067 159976646 155457003 151331327 146401304 141813249 
+#>      2021      2022      2023      2024      2025 
+#> 128283758 129091042 127872671 119829783 115226993 
 options(op)
 # }
 ```

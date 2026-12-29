@@ -1,57 +1,99 @@
-# EU ETS allowance (EUA) auction settlement prices
+# Prices at EU ETS auctions
 
-Fetches EU Allowance (EUA) primary-auction settlement prices from the
-EEX public auction report. Auctions are held several times per week;
-each year's file accumulates all auctions for that year. EEX publishes
-these files from 2017. For earlier prices see
-[`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md).
+The price and the volume of every auction of EU allowances on the
+European Energy Exchange (EEX) since 2017, in euros for an allowance of
+one tonne of CO2 equivalent. There are several auctions a week. EEX adds
+each one to its report for the year.
 
 ## Usage
 
 ``` r
-co2_euets_price(from = NULL, to = NULL, year = NULL, refresh = FALSE)
+co2_euets_price(
+  from = NULL,
+  to = NULL,
+  year = NULL,
+  allowance = c("general", "aviation"),
+  refresh = FALSE
+)
 ```
 
 ## Arguments
 
 - from, to:
 
-  Optional character or Date. Date range. With `to` alone the range
-  starts in 2017; with neither, only the current year is returned. The
-  first auction of a year is held between 7 and 29 January. Until then
-  the call returns the year before, with a message.
+  The first and the last day, as a date or text such as `"2024-06-30"`.
+  With `to` alone the result starts in 2017.
 
 - year:
 
-  Optional integer year, from 2017. If supplied, only the file for that
-  year is fetched (faster than `from`/`to`).
+  One or more years, from 2017, in place of `from` and `to`. With none
+  of the three you get the newest report. In January that can be the one
+  for last year.
+
+- allowance:
+
+  `"general"` or `"aviation"`.
 
 - refresh:
 
-  Re-download? Default `FALSE`.
+  `TRUE` to download the reports again. By default the report for the
+  present year is saved for a day, and those for earlier years for good.
 
 ## Value
 
-A data frame, oldest auction first, with `date`, `auction_name`,
-`contract`, `status`, `price_eur`, `min_bid_eur`, `max_bid_eur`,
-`volume_t`. A cancelled auction has a price of `NA` but keeps the volume
-offered: leave it out before adding up volumes. `status` is `NA` before
-2020, when EEX did not publish it.
+A data frame with one row for each auction, the oldest first:
+
+- `date`
+
+- `auction_name`, which says who sold: the countries that auction
+  together (EU), Germany (DE), Poland (PL), or the United Kingdom for
+  Northern Ireland (NIR)
+
+- `contract`, EEX's code: `T3PA` for general allowances, `EAA3` for
+  aviation
+
+- `status`: `"successful"`, or `NA` before 2020, when the report does
+  not say
+
+- `price_eur`, the price that all winning bidders paid, in euros for
+  each tonne
+
+- `min_bid_eur` and `max_bid_eur`, the lowest and the highest bid
+
+- `volume_t`, allowances sold, in tonnes of CO2 equivalent
 
 ## Details
 
-From 2017 to 2024 each year also has 5 to 8 auctions of aviation
-allowances, a separate product with its own price. They have `contract`
-`"EAA3"`; keep `"T3PA"` for general allowances only.
+General allowances and aviation allowances were sold in separate
+auctions at separate prices, so you get one or the other. EEX last sold
+aviation allowances in 2024.
+
+Sometimes an auction is cancelled, for example when the bids are too
+low. It has no price and nothing is sold, so it is left out, and a
+message gives its date.
+
+These are prices at auction, not on the market between auctions. For
+2012 to 2016 EEX has a zip file on its [auctions
+page](https://www.eex.com/en/markets/environmentals/eu-ets1-eu-ets2-auctions/eu-ets1-auctions).
+
+## Source and licence
+
+EEX, [Emission Spot Primary Market Auction
+Report](https://public.eex-group.com/eex/eua-auction-report/). EU law
+has EEX publish the results of its auctions ([Regulation
+2023/2830](https://eur-lex.europa.eu/eli/reg_del/2023/2830/oj), Articles
+51 and 52), but the reports are not open data. The
+[disclaimer](https://www.eex.com/en/disclaimer) on EEX's website allows
+one copy for personal, non-commercial use. It asks for EEX's written
+approval before content is used commercially, published or passed on.
+The function downloads the reports from EEX to your own computer. Ask
+EEX before you do more with them.
 
 ## See also
 
 Other EU ETS:
 [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md),
-[`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md),
-[`co2_euets_files()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_files.md),
-[`co2_euets_installations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_installations.md),
-[`co2_euets_surrendered()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_surrendered.md)
+[`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
 
 ## Examples
 
@@ -60,8 +102,10 @@ Other EU ETS:
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
   prices <- co2_euets_price(year = 2025)
+  weighted.mean(prices$price_eur, prices$volume_t)
 })
-#> ℹ Downloading EEX EUA auction report for 2025...
+#> ℹ Downloading EEX's auction report for 2025.
+#> [1] 73.43193
 options(op)
 # }
 ```

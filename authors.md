@@ -10,12 +10,12 @@
 Source:
 [`DESCRIPTION`](https://github.com/charlescoverdale/carbondata/blob/main/DESCRIPTION)
 
-Coverdale C (2026). *carbondata: Access Carbon Market Data from
-Emissions Trading Systems and Voluntary Registries*. R package version
-0.2.2.9000, <https://charlescoverdale.github.io/carbondata/>.
+Coverdale C (2026). *carbondata: Official Emissions, Allowances and
+Prices of Four Carbon Markets*. R package version 0.2.2.9000,
+<https://charlescoverdale.github.io/carbondata/>.
 
     @Manual{,
-      title = {carbondata: Access Carbon Market Data from Emissions Trading Systems and Voluntary Registries},
+      title = {carbondata: Official Emissions, Allowances and Prices of Four Carbon Markets},
       author = {Charles Coverdale},
       year = {2026},
       note = {R package version 0.2.2.9000},

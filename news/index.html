@@ -35,48 +35,105 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="carbondata-development-version">carbondata (development version)<a class="anchor" aria-label="anchor" href="#carbondata-development-version"></a></h2>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<p>These came from an audit of every exported function against the publishers’ own files.</p>
-<ul><li><p>Four examples stopped with an error when the publisher’s website was down or had changed. They now report the problem and carry on, as CRAN’s policy on internet resources asks.</p></li>
-<li><p><code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> warns when the last year of the file is in the result, because DG CLIMA extracts the file before every operator has reported. For 2025, 1,098 accounts with 89.8 Mt in 2024 have no figure, so the default totals of 1,095.0 Mt for 2024 and 992.0 Mt for 2025 cannot be compared. Accounts that reported in both years fell by 1.5%, not 9.4%.</p></li>
-<li><p><code><a href="../reference/co2_euets_price.html">co2_euets_price()</a></code> and <code><a href="../reference/co2_rggi_allowances.html">co2_rggi_allowances()</a></code> with their defaults stopped with an error from 1 January until the first file of the year was published. They now return the year before, with a message, and a longer range of prices keeps the years there are.</p></li>
-<li><p><code><a href="../reference/co2_euets_price.html">co2_euets_price()</a></code> returns the oldest auction first. <strong>Row order changes</strong>: each year ran newest first, with the years in order, so <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">head()</a></code> and <code><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail()</a></code> of a range gave neither the first nor the last auction, and a line chart zigzagged.</p></li>
-<li><p><code><a href="../reference/co2_euets_installations.html">co2_euets_installations()</a></code> reads DG CLIMA’s list of April 2024, not the one of August 2012. <strong>Results change</strong>: 16,394 operators, aircraft operators, Croatia, and Northern Ireland among them, with new columns <code>company_number</code>, <code>lei</code>, and <code>permit_revoked</code>. The United Kingdom is only in the old list: <code>snapshot = "2012"</code>.</p></li>
-<li><p><code><a href="../reference/co2_ukets_allocations.html">co2_ukets_allocations()</a></code> includes the 2027 allocations published on 22 December 2026, which are in a file of their own. The two tables are joined by installation, and rows are in order of installation number.</p></li>
-<li><p><code><a href="../reference/co2_rff_pricing.html">co2_rff_pricing()</a></code> finds the files for states and provinces, such as <code>"California"</code>, which it said did not exist, and accepts spaces in names. The files for Canada and the United States hold national schemes only and so show no price: the function now says so.</p></li>
-<li><p><code><a href="../reference/co2_ukets.html">co2_ukets()</a></code>, <code><a href="../reference/co2_ukets_allocations.html">co2_ukets_allocations()</a></code>, <code><a href="../reference/co2_vrod.html">co2_vrod()</a></code>, and <code><a href="../reference/co2_offsets_db.html">co2_offsets_db()</a></code> can be used without a connection. They stopped, even with the file in the cache; they now use the newest cached copy and warn.</p></li>
-<li><p><code>co2_world_bank(path = )</code> reads a file in the same way as a download. Line breaks stayed in column names, and a column blank for its first 1,000 rows lost its values. When the host refuses the request, the message points to the dashboard page, not to a file from 2025.</p></li>
-<li><p><code><a href="../reference/co2_vrod.html">co2_vrod()</a></code> leaves out two working columns of the publisher’s.</p></li>
-<li><p><code><a href="../reference/co2_icap_prices.html">co2_icap_prices()</a></code> takes a name as text, not as a pattern, so <code>"(from 2019)"</code> works.</p></li>
-<li><p>A server that asks for a wait of more than 20 seconds is reported at once. R waited for as long as it was told to.</p></li>
-<li><p>Clear messages for a missing or repeated argument, a year that is not a whole number, and a <code>from</code> after <code>to</code>.</p></li>
-<li><p><code><a href="../reference/co2_icap_prices.html">co2_icap_prices()</a></code> returned US dollar prices labelled with each system’s own currency. <strong>Results change</strong> for every system not priced in dollars: <code>price</code> is now in the currency named in <code>currency</code>. The EU auction of 11 June 2024 was 75.65 “EUR” and is now 70.31, the price EEX published. New columns <code>price_usd</code> and <code>price_eur</code> hold ICAP’s conversions, so earlier results are now in <code>price_usd</code>.</p></li>
-<li><p><code><a href="../reference/co2_icap_prices.html">co2_icap_prices()</a></code> gives <code>NA</code>, not 0, as the price of an auction that did not clear. <strong>Results change</strong>: the mean of New Zealand’s auctions from 2023 was USD 6.32 across all 12, and is now NZD 64 across the two that cleared (with <code>na.rm = TRUE</code>). Swiss auctions since November 2020 are labelled EUR, the currency they are held in.</p></li>
-<li><p><code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> no longer counts shipping as power, industry, and aviation. <strong>Results change</strong> from 2024: the default total for 2024 was 1,185.4 Mt and is now 1,095.0 Mt. Shipping (90.4 Mt, before the phase-in share) has its own value, <code>scheme = "maritime"</code>. An activity code the package does not know gives a warning and stays out of the totals.</p></li>
-<li><p><code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> and <code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> return all free allocation, in its three parts. <strong>Results change</strong> for 2013 onwards: the 2013 total was 894.8 million and is now 1,045.9 million. Free allocation from the new entrants’ reserve and under Article 10c was left out. <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> has a column for each part.</p></li>
-<li><p>Free allocation for 2008 is returned (1,873.6 million). It was missing because that column is spelled differently in the file.</p></li>
-<li><p><code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> and <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> with an older <code>file_year</code>: <strong>results change</strong>. Files up to 2024 mark an empty cell with -1, which was returned as emissions of -1 tonne and is now <code>NA</code>. The 2023 file gives several Cypriot and Maltese installations the same identifier, which multiplied their rows: Cyprus’s 2022 emissions were 51.9 Mt and are now 4.4 Mt.</p></li>
-<li><p><code><a href="../reference/co2_euets_surrendered.html">co2_euets_surrendered()</a></code>: <code>compliance_status</code> held a year and now holds the status in words, with the year in a new column <code>compliance_year</code>. New columns <code>activity</code> and <code>scheme</code> tell shipping apart. The 2018 and 2019 files can be read again, the 2012 totals are no longer all <code>NA</code>, and the help says which years the totals cover.</p></li>
-<li><p>Aircraft operators have their name as <code>installation_name</code> in <code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> and <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code>, not a number.</p></li>
-<li><p>EU ETS functions accept <code>EL</code> for Greece and <code>UK</code> for the United Kingdom, and warn when a country, year, or scheme matches nothing.</p></li>
-<li><p><code><a href="../reference/co2_euets_price.html">co2_euets_price()</a></code> with only <code>to</code> returned nothing. It now starts in 2017, the first year EEX publishes, and earlier dates stop with a clear message.</p></li>
-<li><p><code>co2_ukets_allocations("aviation")</code> returned the HTML of a web page and now returns the table. A web page is never cached as data.</p></li>
-<li><p><code><a href="../reference/co2_ukets.html">co2_ukets()</a></code> returns one row per account and year, as its help said, with numeric emissions, for the years with any (2021 to 2025). <strong>Results change</strong>: it returned one row per account with a text column for each year. “EXCLUDED” is now in <code>Emissions note</code>.</p></li>
-<li><p><code><a href="../reference/co2_rggi_state_proceeds.html">co2_rggi_state_proceeds()</a></code> returns numbers, one row per auction, with the same columns for every state. <strong>Results change</strong>: the state’s “All Auctions” total is no longer a row, so summing New York’s proceeds gives USD 4,021m, not twice that. The first column is called <code>auction</code>. The figures are per auction; the help called them cumulative.</p></li>
-<li><p><code><a href="../reference/co2_vrod.html">co2_vrod()</a></code> names its year columns for what they count, such as <code>retired_2024</code>. They were <code>2024...83</code> and the like, with nothing to tell four blocks apart.</p></li>
-<li><p><code><a href="../reference/co2_ecp_prices.html">co2_ecp_prices()</a></code> stops with an explanation when the publisher’s sector file has all countries run together, as it has at the moment. The message for the missing regional file no longer fails itself.</p></li>
-<li><p><code><a href="../reference/co2_clear_cache.html">co2_clear_cache()</a></code> deletes only the files this package downloaded. It deleted everything in the cache folder, including your own files if the folder was one you use. <code><a href="../reference/co2_cache_info.html">co2_cache_info()</a></code> counts the same files.</p></li>
-<li><p>Files that publishers replace under the same name (DG CLIMA, UK ETS, RGGI, California) are downloaded again after 30 days. They were kept for ever. If the download fails, the old copy is used and a warning gives its age.</p></li>
-<li><p>A failed refresh no longer deletes the cached copy, and offline errors say that there was no connection rather than blaming the country, the report, or the publisher.</p></li>
-<li><p><code><a href="../reference/co2_rggi_allowances.html">co2_rggi_allowances()</a></code> strips all footnote marks from names, such as “Retired4,5”.</p></li>
-<li><p>Help and README: corrected what each source covers and the README’s EU ETS total for 2024 (1,095 million tonnes, not 1,190). The World Carbon Pricing Database is credited to Dolphin and Xiahou (2022), and the emissions-weighted prices to Dolphin and Merkle (2024). The help now gives the units of those prices (2021 US dollars), says that RGGI allowances are for short tons while ICAP’s RGGI prices are per metric tonne, says when the United Kingdom left the EU ETS figures, and names the sources that do not allow commercial use. The README is built from code.</p></li>
-<li><p>httr2 1.2.2 or later is needed.</p></li>
+<h3 id="cut-to-seven-functions-development-version">Cut to seven functions<a class="anchor" aria-label="anchor" href="#cut-to-seven-functions-development-version"></a></h3>
+<p>The package had 23 functions over 19 sources. It now does one thing: it reads what the administrators of four carbon markets (EU, UK, RGGI and California) publish themselves. Fewer functions can be checked more thoroughly.</p>
+<p>Most of what went passed on collections that other people make. Some also have licences that limit what you may do with them. The World Carbon Pricing Database (CC BY-NC-SA 4.0) and the emissions-weighted carbon price (ECP, CC BY-NC-ND 4.0) do not allow commercial use, and the ECP may not be shared in a changed version. ICAP allows non-commercial use only, with its written permission first.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td>
+<code>co2_euets_surrendered()</code>, <code>co2_euets_installations()</code>, <code>co2_euets_files()</code>
+</td>
+<td>The compliance files, the list of operators and all other files on the Commission’s <a href="https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en" class="external-link">Union Registry page</a>
+</td>
+</tr><tr><td><code>co2_ukets_allocations()</code></td>
+<td>The allocation tables for <a href="https://www.gov.uk/government/publications/uk-ets-allocation-table-for-operators-of-installations" class="external-link">installations</a> and <a href="https://www.gov.uk/government/publications/uk-ets-aviation-allocation-table" class="external-link">airlines</a> on GOV.UK</td>
+</tr><tr><td><code>co2_rggi_state_proceeds()</code></td>
+<td>The files for each state on RGGI’s <a href="https://www.rggi.org/auctions/auction-results" class="external-link">auction results page</a>
+</td>
+</tr><tr><td><code>co2_california_caps()</code></td>
+<td>The allowance budgets on CARB’s <a href="https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/program-data/cap-and-invest-program-data-dashboard" class="external-link">data dashboard</a>
+</td>
+</tr><tr><td>
+<code>co2_icap_prices()</code>, <code>co2_icap_systems()</code>
+</td>
+<td>ICAP’s <a href="https://icapcarbonaction.com/en/ets-prices" class="external-link">Allowance Price Explorer</a>. For the EU and California: <code><a href="../reference/co2_euets_price.html">co2_euets_price()</a></code> and <code><a href="../reference/co2_california_prices.html">co2_california_prices()</a></code>. For RGGI: its <a href="https://www.rggi.org/auctions/auction-results/prices-volumes" class="external-link">prices and volumes</a>
+</td>
+</tr><tr><td><code>co2_rff_pricing()</code></td>
+<td>The <a href="https://worldcarbonpricing.org/developers" class="external-link">World Carbon Pricing Database</a>
+</td>
+</tr><tr><td><code>co2_ecp_prices()</code></td>
+<td>The <a href="https://github.com/g-dolphin/ECP" class="external-link">ECP repository</a>
+</td>
+</tr><tr><td><code>co2_world_bank()</code></td>
+<td>The World Bank’s Carbon Pricing Dashboard, at carbonpricingdashboard.worldbank.org</td>
+</tr><tr><td><code>co2_vrod()</code></td>
+<td>Berkeley’s <a href="https://gspp.berkeley.edu/berkeley-carbon-trading-project/offsets-database" class="external-link">Voluntary Registry Offsets Database</a>
+</td>
+</tr><tr><td><code>co2_offsets_db()</code></td>
+<td>CarbonPlan’s <a href="https://carbonplan.org/research/offsets-db" class="external-link">OffsetsDB</a>
+</td>
+</tr><tr><td><code>co2_cad_trust()</code></td>
+<td>The Climate Action Data Trust’s <a href="https://climateactiondata.org/data-dashboard/" class="external-link">dashboard</a>. The function never returned data</td>
+</tr><tr><td><code>co2_markets()</code></td>
+<td>The table of sources in the <a href="https://github.com/charlescoverdale/carbondata#functions" class="external-link">README</a>
+</td>
+</tr><tr><td><code>co2_cache_info()</code></td>
+<td><code>list.files(tools::R_user_dir("carbondata", "cache"))</code></td>
+</tr></tbody></table><p>arrow, jsonlite, nanoparquet and writexl are no longer needed. rlang is, for error messages.</p>
+</div>
+<div class="section level3">
+<h3 id="results-that-change-development-version">Results that change<a class="anchor" aria-label="anchor" href="#results-that-change-development-version"></a></h3>
+<p><strong>Please run your code again if you used one of these.</strong> The faults are in version 0.2.2.</p>
+<ul><li>
+<code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> counted shipping as power, industry and aviation. The total for 2024 was 1,185.4 million tonnes and is now 1,095.0 million. Shipping, which joined in 2024, has its own value: <code>scheme = "maritime"</code>.</li>
+<li>
+<code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> and <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> left out free allowances from the new entrants’ reserve and for modernising power stations. The total for 2013 was 894.8 million and is now 1,046.0 million, with a column for each part. 2008 was missing, and is now there (1,873.6 million).</li>
+<li>The same two functions with an older <code>file_year</code> returned an empty cell as -1 tonne. It is now <code>NA</code>. In the 2023 file, some accounts in Cyprus and Malta share a number, which multiplied their rows: Cyprus’s emissions in 2022 were 51.9 million tonnes and are now 4.4 million.</li>
+<li>
+<code><a href="../reference/co2_euets_price.html">co2_euets_price()</a></code> mixed two products and included auctions that did not clear. You now get general allowances, or aviation allowances with <code>allowance = "aviation"</code>. Four auctions since 2017 did not clear. They are left out, and a message gives their dates. Rows run from the oldest to the newest.</li>
+<li>
+<code><a href="../reference/co2_ukets.html">co2_ukets()</a></code> returned one row for each account, with a column of text for each year. It now has a row for each account and year. Emissions are numbers, “EXCLUDED” is a column of its own (<code>excluded</code>), and columns have short names such as <code>verified_emissions_tco2e</code>.</li>
+<li>
+<code><a href="../reference/co2_rggi_allowances.html">co2_rggi_allowances()</a></code> has the same columns for every year, with short names, and a <code>year</code>, so several years can be asked for at once. The row “Total” is gone, because it doubled any sum.</li>
+<li>A year, country or date that a source does not have now stops with an error that says what there is. Before, you got an empty table. A country and scheme with nothing in common give an empty table and a warning.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-development-version">Fixes<a class="anchor" aria-label="anchor" href="#fixes-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> warns when a result includes a year that is not complete, and says how much is missing. The file for 2025 was made before 1,098 accounts had reported. They emitted 89.8 million tonnes in 2024.</li>
+<li>Files are found on the publisher’s own page. The list of addresses that came with the package, and was used when the page could not be read, is gone: it could give you an old file without saying so. Now the saved copy is used, with a warning that gives its date, or the function stops and says why.</li>
+<li>A file is downloaded again when the publisher has a new one, or after 1 to 30 days, depending on the source. Some were kept for ever.</li>
+<li>A table whose headings or figures are not as expected stops with an error. RGGI’s states must add up to its own total.</li>
+<li>Airlines have their name, not a number, in <code>installation_name</code>. <code>EL</code> and <code>UK</code> work for Greece and the United Kingdom.</li>
+<li>The functions work in January, before the first file of the year is there.</li>
+<li>
+<code><a href="../reference/co2_clear_cache.html">co2_clear_cache()</a></code> deleted everything in the folder, including files of your own. It now deletes only what carbondata saved, by any version.</li>
+<li>The help says what each figure counts and leaves out, its unit, and the terms of its source. RGGI’s allowances are for short tons.</li>
+<li>The examples carry on when a website is down.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="if-you-used-a-removed-function-development-version">If you used a removed function<a class="anchor" aria-label="anchor" href="#if-you-used-a-removed-function-development-version"></a></h3>
+<p>These faults are in version 0.2.2:</p>
+<ul><li>
+<code>co2_icap_prices()</code> gave prices in US dollars with the name of another currency, such as “EUR” for the EU. Auctions in New Zealand that did not clear had a price of 0.</li>
+<li>
+<code>co2_rggi_state_proceeds()</code> had the state’s total as a row, so a sum was twice too high.</li>
+<li>
+<code>co2_euets_installations()</code> read a list of 2012. The Commission has one of April 2024.</li>
+<li>
+<code>co2_euets_surrendered()</code> had a year in the column <code>compliance_status</code>.</li>
+<li>
+<code>co2_ukets_allocations("aviation")</code> returned the text of a web page.</li>
+<li>
+<code>co2_rff_pricing()</code> said that the files for states and provinces did not exist.</li>
+<li>
+<code>co2_vrod()</code> had year columns with names such as <code>2024...83</code>, which did not say what they counted.</li>
 </ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="carbondata-022">carbondata 0.2.2<a class="anchor" aria-label="anchor" href="#carbondata-022"></a></h2><p class="text-muted">CRAN release: 2026-12-05</p>
-<ul><li><p><code><a href="../reference/co2_offsets_db.html">co2_offsets_db()</a></code> failed on every call from 29 November 2026. CarbonPlan has paused OffsetsDB and published nothing since its 1 June 2026 snapshot, which then fell outside the 180-day walk back. When the walk finds nothing, the function now returns that last snapshot with a warning giving its age. The walk also checks thirty days at a time in parallel, so a full 180 days takes about ten seconds rather than a minute and a half, and an unreachable bucket is reported as such rather than as a missing snapshot.</p></li>
-<li><p><code><a href="../reference/co2_world_bank.html">co2_world_bank()</a></code> documentation and error message no longer say the dashboard host refuses every automated request: it refuses some networks (HTTP 403) and serves others.</p></li>
+<ul><li><p><code>co2_offsets_db()</code> failed on every call from 29 November 2026. CarbonPlan has paused OffsetsDB and published nothing since its 1 June 2026 snapshot, which then fell outside the 180-day walk back. When the walk finds nothing, the function now returns that last snapshot with a warning giving its age. The walk also checks thirty days at a time in parallel, so a full 180 days takes about ten seconds rather than a minute and a half, and an unreachable bucket is reported as such rather than as a missing snapshot.</p></li>
+<li><p><code>co2_world_bank()</code> documentation and error message no longer say the dashboard host refuses every automated request: it refuses some networks (HTTP 403) and serves others.</p></li>
 <li><p>HTTP requests had no timeout. httr2 sets none by default, so a publisher server that accepted the connection and then stopped sending hung the R session indefinitely, for any user calling a download or scrape function, and would stall a CRAN check. Every request now goes through one builder that aborts a connection taking over 20 seconds to open, or a transfer moving under 1 byte per second for 60 seconds, while letting slow but progressing downloads finish. A stall now surfaces as the usual “Failed to download” error. Set <code>options(carbondata.timeout = &lt;seconds&gt;)</code> for a hard cap on each request.</p></li>
 </ul></div>
     <div class="section level2">
@@ -97,15 +154,15 @@
 <ul><li>
 <code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> and <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> gain a <code>scheme</code> argument and a <code>scheme</code> column. From compliance year 2024 DG CLIMA publishes the new EU ETS2 (buildings, road transport, small industry) in the same file as ETS1 installations, as one aggregate account per member state carrying activity code 60. These 25 accounts added 981 Mt to the 2024 file, about 45% of the reported total, so any country-year sum roughly doubled. The default is now <code>"ets1"</code>, which is what the function returned before ETS2 existed. Pass <code>scheme = "ets2"</code> or <code>"all"</code> for the rest. Only compliance year 2024 carries ETS2 emissions so far.</li>
 <li>
-<code><a href="../reference/co2_vrod.html">co2_vrod()</a></code> read sheet 1, which is now a “READ FIRST” cover sheet, and returned a 98-row single-column frame of prose instead of the project register. It now reads the <code>PROJECTS</code> sheet (11,468 projects, 170 columns), locates the header row, and takes a <code>sheet</code> argument. It also picks the newest release by the date in the filename rather than lexically, which had selected the 2021 file because <code>v4</code> sorts above <code>v2026</code>.</li>
+<code>co2_vrod()</code> read sheet 1, which is now a “READ FIRST” cover sheet, and returned a 98-row single-column frame of prose instead of the project register. It now reads the <code>PROJECTS</code> sheet (11,468 projects, 170 columns), locates the header row, and takes a <code>sheet</code> argument. It also picks the newest release by the date in the filename rather than lexically, which had selected the 2021 file because <code>v4</code> sorts above <code>v2026</code>.</li>
 <li>
-<code><a href="../reference/co2_vrod.html">co2_vrod()</a></code> and <code><a href="../reference/co2_ukets.html">co2_ukets()</a></code> now guess column types from the whole sheet. Several VROD columns stay blank well past readxl’s default 1000-row window and only fill in later, so they were typed as logical and every later value was discarded: 9 columns and 13,156 values in the 2026-06 release, including all 3,737 project registration dates and the project owner field.</li>
+<code>co2_vrod()</code> and <code><a href="../reference/co2_ukets.html">co2_ukets()</a></code> now guess column types from the whole sheet. Several VROD columns stay blank well past readxl’s default 1000-row window and only fill in later, so they were typed as logical and every later value was discarded: 9 columns and 13,156 values in the 2026-06 release, including all 3,737 project registration dates and the project owner field.</li>
 <li>
-<code><a href="../reference/co2_euets_surrendered.html">co2_euets_surrendered()</a></code> returned zero rows for older compliance files. Their header sits below a preamble (row 11 in the 2015 file) rather than on row 1, so every identifier parsed as <code>NA</code> and the country filter dropped everything. The header row is now located, and the identifier columns are required, so a layout change errors rather than returning an empty frame.</li>
+<code>co2_euets_surrendered()</code> returned zero rows for older compliance files. Their header sits below a preamble (row 11 in the 2015 file) rather than on row 1, so every identifier parsed as <code>NA</code> and the country filter dropped everything. The header row is now located, and the identifier columns are required, so a layout change errors rather than returning an empty frame.</li>
 <li>
-<code><a href="../reference/co2_icap_prices.html">co2_icap_prices()</a></code> excludes ICAP’s “(download)” copies of systems by default. ICAP publishes a second entry for several systems carrying the same prices under a <code>(download)</code> suffix, so asking for one system returned it twice, duplicating it in any chart or average. Pass <code>include_download = TRUE</code> to keep them.</li>
+<code>co2_icap_prices()</code> excludes ICAP’s “(download)” copies of systems by default. ICAP publishes a second entry for several systems carrying the same prices under a <code>(download)</code> suffix, so asking for one system returned it twice, duplicating it in any chart or average. Pass <code>include_download = TRUE</code> to keep them.</li>
 <li>
-<code><a href="../reference/co2_euets_installations.html">co2_euets_installations()</a></code> returned zero rows for any <code>country</code> filter, because a banner row above the header meant no column matched and the identifiers came back as <code>NA</code>. It now finds the header row. The function also warns that DG CLIMA’s only bulk registry file is a snapshot dated 28 August 2012, which no amount of parsing fixes.</li>
+<code>co2_euets_installations()</code> returned zero rows for any <code>country</code> filter, because a banner row above the header meant no column matched and the identifiers came back as <code>NA</code>. It now finds the header row. The function also warns that DG CLIMA’s only bulk registry file is a snapshot dated 28 August 2012, which no amount of parsing fixes.</li>
 <li>
 <code>co2_icap_prices(jurisdiction = ...)</code> matched exactly against names that ICAP spells out in full and pads with a trailing space, so the documented <code>"EU ETS"</code> example returned an empty data frame. Names are now trimmed, short aliases (<code>"EU ETS"</code>, <code>"RGGI"</code>, <code>"UK ETS"</code>, and others) resolve to the official names, and an unmatched name errors with the list of valid ones instead of returning nothing.</li>
 </ul></div>
@@ -116,23 +173,23 @@
 <li>
 <code><a href="../reference/co2_ukets.html">co2_ukets()</a></code> works again. The registry moved the compliance report from section 4 to section 5 and renamed it, and sheet 1 of the new workbook is an empty “Information” sheet. Both sections are now tried, the filename match is looser, and the <code>Data</code> sheet is read.</li>
 <li>
-<code><a href="../reference/co2_ukets_allocations.html">co2_ukets_allocations()</a></code> works again. DESNZ dropped the month from the filename (<code>...-table-march-2025.xlsx</code> became <code>...-table-2026.xlsx</code>), which the old pattern required.</li>
+<code>co2_ukets_allocations()</code> works again. DESNZ dropped the month from the filename (<code>...-table-march-2025.xlsx</code> became <code>...-table-2026.xlsx</code>), which the old pattern required.</li>
 <li>
-<code><a href="../reference/co2_rff_pricing.html">co2_rff_pricing()</a></code> works again, reading the <code>v2025.0.0</code> tag. The World Carbon Pricing Database stopped distributing through GitHub on 30 May 2026 and stripped the data from the default branch; new releases sit behind an emailed token. The <code>version</code> default changed from <code>"v2026.1"</code> to <code>"v2025.0.0"</code>, the last openly published snapshot.</li>
+<code>co2_rff_pricing()</code> works again, reading the <code>v2025.0.0</code> tag. The World Carbon Pricing Database stopped distributing through GitHub on 30 May 2026 and stripped the data from the default branch; new releases sit behind an emailed token. The <code>version</code> default changed from <code>"v2026.1"</code> to <code>"v2025.0.0"</code>, the last openly published snapshot.</li>
 <li>
-<code><a href="../reference/co2_offsets_db.html">co2_offsets_db()</a></code> walks back up to 180 days (was 7) and probes every day rather than stepping weekly past isolated snapshots. CarbonPlan’s daily publishing became irregular during 2026 and the last snapshot seen is 1 June 2026, so the function warns when the newest available snapshot is more than a fortnight old.</li>
+<code>co2_offsets_db()</code> walks back up to 180 days (was 7) and probes every day rather than stepping weekly past isolated snapshots. CarbonPlan’s daily publishing became irregular during 2026 and the last snapshot seen is 1 June 2026, so the function warns when the newest available snapshot is more than a fortnight old.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="known-unavailable-sources-0-2-0">Known-unavailable sources<a class="anchor" aria-label="anchor" href="#known-unavailable-sources-0-2-0"></a></h3>
 <ul><li>
-<code><a href="../reference/co2_world_bank.html">co2_world_bank()</a></code> gains a <code>path</code> argument. The dashboard host began rejecting non-browser clients in 2026: every programmatic request returns HTTP 403 regardless of user agent, so the file cannot be fetched automatically. Download it in a browser and pass the local path. The function reports the direct URL when the fetch fails, and the <code>/about</code> page it used to scrape is now <code>/about-us</code>.</li>
+<code>co2_world_bank()</code> gains a <code>path</code> argument. The dashboard host began rejecting non-browser clients in 2026: every programmatic request returns HTTP 403 regardless of user agent, so the file cannot be fetched automatically. Download it in a browser and pass the local path. The function reports the direct URL when the fetch fails, and the <code>/about</code> page it used to scrape is now <code>/about-us</code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-0-2-0">New<a class="anchor" aria-label="anchor" href="#new-0-2-0"></a></h3>
 <ul><li>
-<code><a href="../reference/co2_ecp_prices.html">co2_ecp_prices()</a></code> reads the emissions-weighted carbon price dataset published alongside WCPD at worldcarbonpricing.org. These endpoints are open and updated with each release, making this the live route to World Carbon Pricing Database derived data now that the GitHub distribution has stopped. Covers prices by jurisdiction and sector plus coverage shares by jurisdiction and sector. The publisher’s <code>region</code> endpoint is accepted but currently has no data file behind it for any gas, and says so rather than failing obscurely.</li>
+<code>co2_ecp_prices()</code> reads the emissions-weighted carbon price dataset published alongside WCPD at worldcarbonpricing.org. These endpoints are open and updated with each release, making this the live route to World Carbon Pricing Database derived data now that the GitHub distribution has stopped. Covers prices by jurisdiction and sector plus coverage shares by jurisdiction and sector. The publisher’s <code>region</code> endpoint is accepted but currently has no data file behind it for any gas, and says so rather than failing obscurely.</li>
 <li>
-<code><a href="../reference/co2_icap_systems.html">co2_icap_systems()</a></code> lists the ICAP systems with date ranges and observation counts, so the exact <code>jurisdiction</code> names are discoverable.</li>
+<code>co2_icap_systems()</code> lists the ICAP systems with date ranges and observation counts, so the exact <code>jurisdiction</code> names are discoverable.</li>
 <li>Column names coming from published spreadsheets have their internal whitespace collapsed, so a header that wraps across two lines in the sheet no longer arrives with the line break embedded in the name. VROD shipped a column called <code>"Total Credits \r\nIssued"</code>, which is now <code>"Total Credits Issued"</code>.</li>
 <li>
 <code>llms.txt</code> and <code>llms-full.txt</code> are generated from the package’s own Rd files by <code>inst/tools/build-llms-txt.R</code>. They were hand-maintained and had drifted, advertising a stale version, old signatures, and none of the new functions.</li>
@@ -140,12 +197,12 @@
 </ul></div>
 <div class="section level3">
 <h3 id="other-changes-0-2-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-2-0"></a></h3>
-<ul><li>EU ETS file UUIDs are scraped from the DG CLIMA Union Registry page at runtime, with the bundled list as an offline fallback, so new annual releases no longer need a package update to become visible. <code><a href="../reference/co2_euets_files.html">co2_euets_files()</a></code> consequently lists far more vintages, and all of them now parse: verified emissions back to 2015 and compliance back to 2012. Making that work meant handling three layout differences between vintages, namely a data sheet named after the year rather than <code>data</code> (2021), a Read Me preamble inside the data sheet pushing the header to about row 21 (2022-2024), and allocation columns spelled <code>ALLOCATED_</code> rather than <code>ALLOCATION_</code> (2016 and earlier). As a cross-check, German 2015 emissions now read as 464.7 Mt from every file vintage between 2016 and 2025.</li>
+<ul><li>EU ETS file UUIDs are scraped from the DG CLIMA Union Registry page at runtime, with the bundled list as an offline fallback, so new annual releases no longer need a package update to become visible. <code>co2_euets_files()</code> consequently lists far more vintages, and all of them now parse: verified emissions back to 2015 and compliance back to 2012. Making that work meant handling three layout differences between vintages, namely a data sheet named after the year rather than <code>data</code> (2021), a Read Me preamble inside the data sheet pushing the header to about row 21 (2022-2024), and allocation columns spelled <code>ALLOCATED_</code> rather than <code>ALLOCATION_</code> (2016 and earlier). As a cross-check, German 2015 emissions now read as 464.7 Mt from every file vintage between 2016 and 2025.</li>
 <li>A failed download no longer poisons the cache. <code>httr2</code> writes the response body to the destination before raising on an HTTP error, so a 403 or 404 left the error page sitting in the cache and every later call served that instead of retrying. Downloads now land in a temporary file and are moved into place only on success.</li>
 <li>A successful status code carrying an empty body is now treated as a failed download rather than a valid one. Some publishers sit behind a CDN that answers automated clients with an empty 200 instead of a 403, and the zero-byte file was being cached: the next call saw a cached copy, skipped the fetch, and failed in the parser with <code>no lines available in input</code>, which points at neither the source nor the network. The download now aborts naming the URL and the status.</li>
 <li>Downloads accept a cache age limit, applied to the ICAP JSON (1 day) and the current-year EEX auction report (1 day). Previously a cached copy of a file that updates in place under a stable name was served indefinitely, so a report downloaded in January still looked current in August.</li>
 <li>
-<code><a href="../reference/co2_icap_prices.html">co2_icap_prices()</a></code> builds its result by column instead of row-binding about 45,000 single-row data frames, cutting a call from roughly 15 seconds to under 1.</li>
+<code>co2_icap_prices()</code> builds its result by column instead of row-binding about 45,000 single-row data frames, cutting a call from roughly 15 seconds to under 1.</li>
 <li>Internal column lookup can now be marked required, so a layout change aborts with the columns it did find instead of filling <code>NA</code>.</li>
 </ul></div>
 </div>
@@ -154,12 +211,12 @@
 <p>CRAN policy compliance pass. No functional API changes.</p>
 <ul><li>Converted 14 of 17 <code>\dontrun{}</code> roxygen examples to <code>\donttest{}</code>. These examples wrap public, unauthenticated data fetches from ‘UK ETS’, ‘RGGI’, California Cap-and-Trade, ‘ICAP’, World Bank, ‘RFF’, Berkeley VROD, and ‘CarbonPlan OffsetsDB’. Each converted example now also sets <code>options(carbondata.cache_dir = tempdir())</code> around the call and restores the prior value afterwards, so running the example on CRAN does not write to the user’s home filespace.</li>
 <li>
-<code><a href="../reference/co2_offsets_db.html">co2_offsets_db()</a></code> example now guards the <code><a href="https://arrow.apache.org/docs/r/reference/read_parquet.html" class="external-link">arrow::read_parquet()</a></code> call with <code><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace("arrow", quietly = TRUE)</a></code> so the example does not error when <code>arrow</code> (in Suggests) is not installed.</li>
+<code>co2_offsets_db()</code> example now guards the <code><a href="https://arrow.apache.org/docs/r/reference/read_parquet.html" class="external-link">arrow::read_parquet()</a></code> call with <code><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace("arrow", quietly = TRUE)</a></code> so the example does not error when <code>arrow</code> (in Suggests) is not installed.</li>
 <li>Three <code>\dontrun{}</code> remain:
 <ul><li>
 <code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> and <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code>: DG CLIMA wide-format file schema drifted in 2026, so these functions currently abort. Marked <code>\dontrun{}</code> with a comment pending a parser update.</li>
 <li>
-<code><a href="../reference/co2_cad_trust.html">co2_cad_trust()</a></code>: placeholder that always aborts (CAD Trust has no unauthenticated public API).</li>
+<code>co2_cad_trust()</code>: placeholder that always aborts (CAD Trust has no unauthenticated public API).</li>
 </ul></li>
 </ul></div>
     <div class="section level2">
@@ -172,11 +229,11 @@
 <li>
 <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> fetches free allowance allocations.</li>
 <li>
-<code><a href="../reference/co2_euets_surrendered.html">co2_euets_surrendered()</a></code> fetches surrendered units per installation per year.</li>
+<code>co2_euets_surrendered()</code> fetches surrendered units per installation per year.</li>
 <li>
 <code><a href="../reference/co2_euets_price.html">co2_euets_price()</a></code> fetches EUA auction settlement prices from EEX public reports.</li>
 <li>
-<code><a href="../reference/co2_euets_installations.html">co2_euets_installations()</a></code> returns the EU ETS installation registry.</li>
+<code>co2_euets_installations()</code> returns the EU ETS installation registry.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="other-compliance-markets-functions-0-1-0">Other compliance markets (3 functions)<a class="anchor" aria-label="anchor" href="#other-compliance-markets-functions-0-1-0"></a></h3>
@@ -190,29 +247,29 @@
 <div class="section level3">
 <h3 id="cross-market-aggregators-functions-0-1-0">Cross-market aggregators (3 functions)<a class="anchor" aria-label="anchor" href="#cross-market-aggregators-functions-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/co2_icap_prices.html">co2_icap_prices()</a></code> fetches the ICAP Allowance Price Explorer dataset covering 20+ ETS jurisdictions globally.</li>
+<code>co2_icap_prices()</code> fetches the ICAP Allowance Price Explorer dataset covering 20+ ETS jurisdictions globally.</li>
 <li>
-<code><a href="../reference/co2_world_bank.html">co2_world_bank()</a></code> fetches the World Bank Carbon Pricing Dashboard (carbon taxes + ETS, 70+ initiatives).</li>
+<code>co2_world_bank()</code> fetches the World Bank Carbon Pricing Dashboard (carbon taxes + ETS, 70+ initiatives).</li>
 <li>
-<code><a href="../reference/co2_rff_pricing.html">co2_rff_pricing()</a></code> fetches the RFF World Carbon Pricing Database (Dolphin, Pollitt, Newbery 2020).</li>
+<code>co2_rff_pricing()</code> fetches the RFF World Carbon Pricing Database (Dolphin, Pollitt, Newbery 2020).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="voluntary-markets-functions-0-1-0">Voluntary markets (3 functions)<a class="anchor" aria-label="anchor" href="#voluntary-markets-functions-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/co2_vrod.html">co2_vrod()</a></code> fetches the Berkeley Voluntary Registry Offsets Database aggregating Verra, Gold Standard, ACR, CAR, and ART TREES.</li>
+<code>co2_vrod()</code> fetches the Berkeley Voluntary Registry Offsets Database aggregating Verra, Gold Standard, ACR, CAR, and ART TREES.</li>
 <li>
-<code><a href="../reference/co2_offsets_db.html">co2_offsets_db()</a></code> queries the CarbonPlan OffsetsDB REST API.</li>
+<code>co2_offsets_db()</code> queries the CarbonPlan OffsetsDB REST API.</li>
 <li>
-<code><a href="../reference/co2_cad_trust.html">co2_cad_trust()</a></code> queries the Climate Action Data Trust (CAD Trust) API for Article 6-aligned carbon credit metadata.</li>
+<code>co2_cad_trust()</code> queries the Climate Action Data Trust (CAD Trust) API for Article 6-aligned carbon credit metadata.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="helpers-functions-0-1-0">Helpers (3 functions)<a class="anchor" aria-label="anchor" href="#helpers-functions-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/co2_markets.html">co2_markets()</a></code> lists all supported markets with coverage metadata.</li>
+<code>co2_markets()</code> lists all supported markets with coverage metadata.</li>
 <li>
 <code><a href="../reference/co2_clear_cache.html">co2_clear_cache()</a></code> empties the local download cache.</li>
 <li>
-<code><a href="../reference/co2_cache_info.html">co2_cache_info()</a></code> reports what is cached and how much space it uses.</li>
+<code>co2_cache_info()</code> reports what is cached and how much space it uses.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="deferred-to-v020-0-1-0">Deferred to v0.2.0<a class="anchor" aria-label="anchor" href="#deferred-to-v020-0-1-0"></a></h3>

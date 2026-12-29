@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Access Carbon Market Data from Emissions Trading Systems and Voluntary Registries • carbondata</title>
+<title>Official Emissions, Allowances and Prices of Four Carbon Markets • carbondata</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Access Carbon Market Data from Emissions Trading Systems and Voluntary Registries">
-<meta name="description" content="Access to carbon market data from emissions trading systems (EU ETS, UK ETS, RGGI, and Californias Cap-and-Invest) and offset registries (Verra, Gold Standard, American Carbon Registry, Climate Action Reserve, and others, from the Berkeley Voluntary Registry Offsets Database and CarbonPlan OffsetsDB). Also reads prices across trading systems from the International Carbon Action Partnership (ICAP') Allowance Price Explorer &lt;https://icapcarbonaction.com/en/ets-prices&gt;, the World Bank Carbon Pricing Dashboard &lt;https://carbonpricingdashboard.worldbank.org/&gt;, the World Carbon Pricing Database of Dolphin and Xiahou (2022) &lt;doi:10.1038/s41597-022-01659-x&gt;, and the emissions-weighted carbon prices of Dolphin and Merkle (2024) &lt;doi:10.1038/s41597-024-03121-6&gt;. Data are downloaded from public sources on first use and cached.">
-<meta property="og:description" content="Access to carbon market data from emissions trading systems (EU ETS, UK ETS, RGGI, and Californias Cap-and-Invest) and offset registries (Verra, Gold Standard, American Carbon Registry, Climate Action Reserve, and others, from the Berkeley Voluntary Registry Offsets Database and CarbonPlan OffsetsDB). Also reads prices across trading systems from the International Carbon Action Partnership (ICAP') Allowance Price Explorer &lt;https://icapcarbonaction.com/en/ets-prices&gt;, the World Bank Carbon Pricing Dashboard &lt;https://carbonpricingdashboard.worldbank.org/&gt;, the World Carbon Pricing Database of Dolphin and Xiahou (2022) &lt;doi:10.1038/s41597-022-01659-x&gt;, and the emissions-weighted carbon prices of Dolphin and Merkle (2024) &lt;doi:10.1038/s41597-024-03121-6&gt;. Data are downloaded from public sources on first use and cached.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Official Emissions, Allowances and Prices of Four Carbon Markets">
+<meta name="description" content="Reads the official record of four carbon markets into data frames: the emissions trading systems of the European Union and the United Kingdom, the Regional Greenhouse Gas Initiative of states in the north-east of the United States, and Californias Cap-and-Invest. There are verified emissions of the power stations, factories and airlines in the two European systems, allowances given free of charge in the European Union, allowances by state in the Regional Greenhouse Gas Initiative, and prices at the auctions of the European Union and California. The newest file is found on the publishers own page: the European Commission &lt;https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en&gt;, the European Energy Exchange &lt;https://public.eex-group.com/eex/eua-auction-report/&gt;, the UK Emissions Trading Registry &lt;https://reports.view-emissions-trading-registry.service.gov.uk/ets-reports.html&gt;, the Regional Greenhouse Gas Initiative &lt;https://www.rggi.org/allowance-tracking/allowance-distribution&gt; and the California Air Resources Board &lt;https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/program-data/cap-and-invest-program-data-dashboard&gt;. Files are saved, and downloaded again when there may be newer ones.">
+<meta property="og:description" content="Reads the official record of four carbon markets into data frames: the emissions trading systems of the European Union and the United Kingdom, the Regional Greenhouse Gas Initiative of states in the north-east of the United States, and Californias Cap-and-Invest. There are verified emissions of the power stations, factories and airlines in the two European systems, allowances given free of charge in the European Union, allowances by state in the Regional Greenhouse Gas Initiative, and prices at the auctions of the European Union and California. The newest file is found on the publishers own page: the European Commission &lt;https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en&gt;, the European Energy Exchange &lt;https://public.eex-group.com/eex/eua-auction-report/&gt;, the UK Emissions Trading Registry &lt;https://reports.view-emissions-trading-registry.service.gov.uk/ets-reports.html&gt;, the Regional Greenhouse Gas Initiative &lt;https://www.rggi.org/allowance-tracking/allowance-distribution&gt; and the California Air Resources Board &lt;https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/program-data/cap-and-invest-program-data-dashboard&gt;. Files are saved, and downloaded again when there may be newer ones.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -50,264 +50,224 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>Access carbon market data in R: prices, verified emissions, and allowances from emissions trading systems, credits from the offset registries, and carbon prices by country.</p>
+<p>Read the official record of four carbon markets into R: the European Union, the United Kingdom, the Regional Greenhouse Gas Initiative (RGGI) in the north-east of the United States, and California.</p>
 <div class="section level2">
-<h2 id="carbon-pricing-covers-over-a-quarter-of-global-emissions-the-data-is-a-mess">Carbon pricing covers over a quarter of global emissions. The data is a mess.<a class="anchor" aria-label="anchor" href="#carbon-pricing-covers-over-a-quarter-of-global-emissions-the-data-is-a-mess"></a>
+<h2 id="europe-names-its-big-emitters-but-the-newest-year-is-never-complete">Europe names its big emitters, but the newest year is never complete<a class="anchor" aria-label="anchor" href="#europe-names-its-big-emitters-but-the-newest-year-is-never-complete"></a>
 </h2>
-<p>In 2026 a carbon tax or an emissions trading system covered just over 29% of global greenhouse gas emissions (<a href="https://www.worldbank.org/en/news/press-release/2026/05/19/direct-carbon-pricing-covers-nearly-one-third-of-global-emissions" class="external-link">World Bank</a>). On the data this package returns, EU ETS auctions raised EUR 43.2bn across 213 auctions in 2025 at a mean settlement price of EUR 73.45, the EU ETS covered 1,095 million tonnes of verified emissions from installations and aircraft in 2024, and the main offset registries have issued 2.74 billion credits since 2002, 10% of them for the compliance programmes of California and Washington.</p>
-<p>The catch is that the data are scattered across dozens of agencies and registries, each with its own format, access pattern, and quirks:</p>
+<p>Each April the European Commission publishes what the power stations, factories and airlines in its carbon market emitted the year before, one by one. In 2024 that came to 1,095 million tonnes.</p>
+<p>A carbon market sets a limit on emissions and hands out that many allowances. Some are sold at auction and some are given away. After the year is over, each emitter hands in one allowance for each tonne. So the record shows who emits, who pays, and what a tonne costs. The UK, RGGI and California publish theirs too.</p>
+<p>All of it is free to download, and easy to misread:</p>
 <ul>
 <li>
-<strong>EU ETS</strong>: verified emissions and allocations are XLSX files behind year-specific addresses on the DG CLIMA website; auction prices are yearly reports from EEX</li>
+<strong>The newest year is incomplete.</strong> The EU’s file is made before everybody has reported. Add it up and emissions fell by 9.4 per cent in 2025. Among those that reported in both years, they fell by 1.5 per cent. The Commission’s <a href="https://data.consilium.europa.eu/doc/document/ST-15651-2026-INIT/en/pdf" class="external-link">later count</a>, with shipping, was a fall of 2 per cent</li>
 <li>
-<strong>UK Emissions Trading Registry</strong>: compliance and allocation reports are XLSX files whose names change with each edition</li>
+<strong>Who is covered changes.</strong> The UK left the EU’s market after 2020, and shipping joined in 2024. States have joined and left RGGI</li>
 <li>
-<strong>RGGI</strong>: allowance distributions and proceeds are XLSX files, one per year or per state; clearing prices are a table on a web page</li>
+<strong>A ton is not always a tonne.</strong> RGGI counts in short tons, which are 9 per cent lighter than metric tonnes</li>
 <li>
-<strong>California Air Resources Board</strong>: auction prices and allowance budgets are CSV files</li>
-<li>
-<strong>ICAP Allowance Price Explorer</strong>: prices across trading systems come from an undocumented JSON feed</li>
-<li>
-<strong>World Bank Carbon Pricing Dashboard</strong>: an XLSX file whose name carries its edition</li>
-<li>
-<strong>World Carbon Pricing Database</strong>: one CSV file per country, on GitHub until May 2026 and now on the publisher’s website</li>
-<li>
-<strong>Berkeley VROD</strong>: six offset registries in one XLSX file, renewed about every two months</li>
-<li>
-<strong>CarbonPlan OffsetsDB</strong>: Parquet snapshots of seven offset registries in a public bucket, paused since June 2026</li>
+<strong>Files move.</strong> Each year’s file has a new address, and its headings differ from the year before</li>
 </ul>
-<p><code>carbondata</code> reads them all through one set of functions, and finds the current file, caches it, and tidies the columns for you.</p>
+<p><code>carbondata</code> finds the newest file on the publisher’s own page, reads it, and gives every year the same columns. It warns you when a year is incomplete. If a publisher changes a file so that it can’t be read safely, you get an error that says so.</p>
+</div>
+<div class="section level2">
+<h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
+</h2>
+<p>You can download the files yourself. For the EU that looks like this:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Without carbondata</span></span>
+<span><span class="co"># ... open the Commission's Union Registry page and copy the address of the newest file ...</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span><span class="va">address</span>, <span class="st">"emissions.xlsx"</span>, mode <span class="op">=</span> <span class="st">"wb"</span><span class="op">)</span></span>
+<span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu">readxl</span><span class="fu">::</span><span class="fu"><a href="https://readxl.tidyverse.org/reference/read_excel.html" class="external-link">read_excel</a></span><span class="op">(</span><span class="st">"emissions.xlsx"</span>, sheet <span class="op">=</span> <span class="st">"data"</span>, skip <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co"># ... turn 85 columns into rows by year, "n/a" and "Excluded" into missing values,</span></span>
+<span><span class="co"># add up three kinds of free allowance, set shipping apart, find the airlines' names ...</span></span>
+<span></span>
+<span><span class="co"># With carbondata</span></span>
+<span><span class="va">emissions</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>A search of R-universe, which includes everything on CRAN, found no other package that reads these records.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"carbondata"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Or install the development version from GitHub</span></span>
 <span><span class="co"># install.packages("devtools")</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/carbondata"</span><span class="op">)</span></span></code></pre></div>
+<p>This page describes the development version. <strong>The version on CRAN gives wrong results for several functions</strong>: the <a href="https://charlescoverdale.github.io/carbondata/news/">change log</a> lists them.</p>
 </div>
 <div class="section level2">
-<h2 id="data-sources-covered">Data sources covered<a class="anchor" aria-label="anchor" href="#data-sources-covered"></a>
+<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Source</th>
-<th>Coverage</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>
-<strong>EU Emissions Trading System</strong> (DG CLIMA and EEX)</td>
-<td>Verified emissions and free allocations (2008 to 2025), surrendered units, list of operators (April 2024), auction prices (2017 to present)</td>
-</tr>
-<tr>
-<td><strong>UK Emissions Trading Scheme</strong></td>
-<td>Verified emissions and surrender status (2021 to 2025), free allocations (installations 2021 to 2027, aviation 2021 to 2025). Auction prices: <code>co2_icap_prices("UK ETS")</code>
-</td>
-</tr>
-<tr>
-<td><strong>Regional Greenhouse Gas Initiative</strong></td>
-<td>Allowance distribution by state (2009 to present) and auction proceeds by state (2008 to present). Prices: <code>co2_icap_prices("RGGI")</code>
-</td>
-</tr>
-<tr>
-<td>
-<strong>California Cap-and-Invest</strong> (formerly Cap-and-Trade)</td>
-<td>Auction settlement and reserve prices (joint auctions, late 2014 to present), allowance budgets by vintage (2013 to 2030)</td>
-</tr>
-<tr>
-<td><strong>ICAP Allowance Price Explorer</strong></td>
-<td>Prices for more than 20 trading systems. Non-commercial use only</td>
-</tr>
-<tr>
-<td><strong>World Bank Carbon Pricing Dashboard</strong></td>
-<td>Carbon taxes and trading systems worldwide</td>
-</tr>
-<tr>
-<td>
-<strong>World Carbon Pricing Database</strong> (Dolphin and Xiahou 2022)</td>
-<td>Carbon prices by country, state, or province, sector, and fuel, 1989 to 2022. Non-commercial use only</td>
-</tr>
-<tr>
-<td>
-<strong>Emissions-weighted carbon price</strong> (Dolphin and Merkle 2024)</td>
-<td>Average carbon prices and coverage by jurisdiction, in 2021 US dollars. The publisher’s sector files are malformed and its regional file is missing (December 2026). Non-commercial use only</td>
-</tr>
-<tr>
-<td><strong>Berkeley VROD</strong></td>
-<td>Credits issued and retired by project: Verra, Gold Standard, ACR, CAR, ART TREES, Isometric</td>
-</tr>
-<tr>
-<td><strong>CarbonPlan OffsetsDB</strong></td>
-<td>Projects and credit transactions, the same six registries and Cercarbono, to June 2026</td>
-</tr>
-</tbody>
-</table>
-<p>All of them can be read without paying, but not all may be used commercially. ICAP, the World Carbon Pricing Database, and the emissions-weighted prices are for non-commercial use, and ICAP asks for written permission before its data are reproduced. Check the publisher’s terms: this package’s licence covers its code only.</p>
-</div>
-<div class="section level2">
-<h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
-</h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<p>Five questions, from all of Europe down to one tonne.</p>
+<div class="section level3">
+<h3 id="id_1-are-europes-emissions-falling">1. Are Europe’s emissions falling?<a class="anchor" aria-label="anchor" href="#id_1-are-europes-emissions-falling"></a>
+</h3>
+<p>Leave out Great Britain in every year, because it left, and the last year, because it is incomplete. Leave out airlines too. Since Brexit, flights from Britain no longer count, and the accounts of British airlines have moved to Spain, Italy and other countries:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/carbondata/">carbondata</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># The latest EU ETS auctions</span></span>
-<span><span class="va">prices</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_euets_price.html">co2_euets_price</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2024-01-01"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">prices</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date"</span>, <span class="st">"auction_name"</span>, <span class="st">"price_eur"</span>, <span class="st">"volume_t"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;           date              auction_name price_eur volume_t</span></span>
-<span><span class="co">#&gt; 644 2026-12-07 Auction 4. Period CAP3 EU     84.19  2791500</span></span>
-<span><span class="co">#&gt; 645 2026-12-08 Auction 4. Period CAP3 EU     83.37  2791500</span></span>
-<span><span class="co">#&gt; 646 2026-12-09 Auction 4. Period CAP3 PL     81.72  1944000</span></span>
-<span><span class="co">#&gt; 647 2026-12-10 Auction 4. Period CAP3 EU     81.81  2791500</span></span>
-<span><span class="co">#&gt; 648 2026-12-11      Auction 4. Period DE     81.04  1544500</span></span>
-<span><span class="co">#&gt; 649 2026-12-14 Auction 4. Period CAP3 EU     80.86  2845500</span></span></code></pre></div>
-<p><img src="reference/figures/README-prices-1.png" alt="Line chart of the settlement price of EU ETS auctions since 2017, in euros per tonne" width="100%"></p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Verified emissions of German installations and aircraft operators, 2022</span></span>
-<span><span class="va">emissions</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>country <span class="op">=</span> <span class="st">"DE"</span>, year <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">emissions</span><span class="op">$</span><span class="va">verified_emissions_tco2e</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span></span>
-<span><span class="co">#&gt; [1] 361.1456</span></span>
+<span><span class="va">eu</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2013</span><span class="op">:</span><span class="fl">2024</span><span class="op">)</span></span>
+<span><span class="va">eu</span> <span class="op">&lt;-</span> <span class="va">eu</span><span class="op">[</span><span class="va">eu</span><span class="op">$</span><span class="va">country</span> <span class="op">!=</span> <span class="st">"GB"</span> <span class="op">&amp;</span> <span class="va">eu</span><span class="op">$</span><span class="va">activity</span> <span class="op">!=</span> <span class="st">"10"</span>, <span class="op">]</span>              <span class="co"># 10 is aircraft</span></span>
+<span><span class="va">eu</span><span class="op">$</span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">eu</span><span class="op">$</span><span class="va">activity</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="st">"20"</span><span class="op">)</span>, <span class="st">"Fuel burning, mostly power stations"</span>, <span class="st">"Other industry"</span><span class="op">)</span></span>
+<span><span class="va">trend</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">eu</span><span class="op">$</span><span class="va">verified_emissions_tco2e</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">eu</span><span class="op">$</span><span class="va">year</span>, <span class="va">eu</span><span class="op">$</span><span class="va">group</span><span class="op">)</span>, <span class="va">sum</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span></span>
 <span></span>
-<span><span class="co"># UK ETS emissions by year, in million tonnes</span></span>
-<span><span class="va">uk</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_ukets.html">co2_ukets</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">uk</span><span class="op">$</span><span class="va">`Recorded emissions`</span>, <span class="va">uk</span><span class="op">$</span><span class="va">year</span>, <span class="va">sum</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1f4e79"</span>, <span class="st">"#5b8c5a"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">4.2</span>, <span class="fl">2.5</span>, <span class="fl">0.5</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, bty <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">trend</span><span class="op">)</span><span class="op">)</span>, <span class="va">trend</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">2.5</span>, col <span class="op">=</span> <span class="va">colours</span>, yaxs <span class="op">=</span> <span class="st">"i"</span>,</span>
+<span>        ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1400</span><span class="op">)</span>, xaxt <span class="op">=</span> <span class="st">"n"</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"Million tonnes of CO2 equivalent"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2013</span><span class="op">:</span><span class="fl">2024</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Emissions in the EU ETS without Great Britain and airlines"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">2013</span>, <span class="va">trend</span><span class="op">[</span><span class="st">"2013"</span>, <span class="op">]</span> <span class="op">+</span> <span class="fl">75</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">trend</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">colours</span>, adj <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-trend-1.png" alt="Line chart of emissions in the EU carbon market from 2013 to 2024 without Great Britain and airlines, in million tonnes, for fuel burning and other industry"></p>
+<p>Yes, and most of the fall is in power. Emissions from burning fuel fell by 49 per cent between 2013 and 2024, and those of other industry by 16 per cent.</p>
+</div>
+<div class="section level3">
+<h3 id="id_2-who-emits-the-most">2. Who emits the most?<a class="anchor" aria-label="anchor" href="#id_2-who-emits-the-most"></a>
+</h3>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">last</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
+<span><span class="va">last</span> <span class="op">&lt;-</span> <span class="va">last</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">last</span><span class="op">$</span><span class="va">verified_emissions_tco2e</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>country <span class="op">=</span> <span class="va">last</span><span class="op">$</span><span class="va">country</span>, name <span class="op">=</span> <span class="va">last</span><span class="op">$</span><span class="va">installation_name</span>, activity <span class="op">=</span> <span class="va">last</span><span class="op">$</span><span class="va">activity</span>,</span>
+<span>           million_tonnes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">last</span><span class="op">$</span><span class="va">verified_emissions_tco2e</span> <span class="op">/</span> <span class="fl">1e6</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;   country                                        name activity million_tonnes</span></span>
+<span><span class="co">#&gt; 1      PL PGE GiEK S.A. Oddział Elektrownia Bełchatów       20           27.2</span></span>
+<span><span class="co">#&gt; 2      DE                           Kraftwerk Neurath       20           13.4</span></span>
+<span><span class="co">#&gt; 3      IE                                 Ryanair DAC       10           12.1</span></span>
+<span><span class="co">#&gt; 4      DE                       Kraftwerk Jänschwalde       20           12.1</span></span>
+<span><span class="co">#&gt; 5      DE                       Kraftwerk Niederaußem       20           11.8</span></span>
+<span><span class="co">#&gt; 6      DE                       Kraftwerk  Weisweiler       20           10.3</span></span></code></pre></div>
+<p>A power station in Poland. An airline is third: it counts as one emitter, with all its flights that the EU’s market covers. (Activity 20 is burning fuel and 10 is aircraft.) The 100 largest made 38 per cent of all emissions.</p>
+</div>
+<div class="section level3">
+<h3 id="id_3-who-gets-allowances-free">3. Who gets allowances free?<a class="anchor" aria-label="anchor" href="#id_3-who-gets-allowances-free"></a>
+</h3>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">kind</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"10"</span> <span class="op">=</span> <span class="st">"Airlines"</span>, <span class="st">"20"</span> <span class="op">=</span> <span class="st">"Burning fuel"</span>, <span class="st">"21"</span> <span class="op">=</span> <span class="st">"Oil refining"</span>, <span class="st">"24"</span> <span class="op">=</span> <span class="st">"Iron and steel"</span>, <span class="st">"29"</span> <span class="op">=</span> <span class="st">"Cement"</span><span class="op">)</span></span>
+<span><span class="va">some</span> <span class="op">&lt;-</span> <span class="va">last</span><span class="op">[</span><span class="va">last</span><span class="op">$</span><span class="va">activity</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">kind</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">free</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rowsum.html" class="external-link">rowsum</a></span><span class="op">(</span><span class="va">some</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"verified_emissions_tco2e"</span>, <span class="st">"allocation_eua"</span><span class="op">)</span><span class="op">]</span>, <span class="va">kind</span><span class="op">[</span><span class="va">some</span><span class="op">$</span><span class="va">activity</span><span class="op">]</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span></span>
+<span><span class="va">free</span><span class="op">$</span><span class="va">free_pct</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">free</span><span class="op">$</span><span class="va">allocation_eua</span> <span class="op">/</span> <span class="va">free</span><span class="op">$</span><span class="va">verified_emissions_tco2e</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">free</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                verified_emissions_tco2e allocation_eua free_pct</span></span>
+<span><span class="co">#&gt; Airlines                           61.5           17.3     28.0</span></span>
+<span><span class="co">#&gt; Burning fuel                      576.0           72.6     12.6</span></span>
+<span><span class="co">#&gt; Cement                             88.9           91.6    103.0</span></span>
+<span><span class="co">#&gt; Iron and steel                     84.0          108.5    129.2</span></span>
+<span><span class="co">#&gt; Oil refining                       96.7           67.3     69.6</span></span></code></pre></div>
+<p>Power stations have to buy most of theirs. Steelworks got more than they emitted. That can happen, <a href="https://data.consilium.europa.eu/doc/document/ST-15651-2026-INIT/en/pdf" class="external-link">the Commission says</a>, when output falls or when another plant burns their waste gases. <code><a href="reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> splits the free allowances by the reason they were given for.</p>
+</div>
+<div class="section level3">
+<h3 id="id_4-what-does-a-tonne-cost">4. What does a tonne cost?<a class="anchor" aria-label="anchor" href="#id_4-what-does-a-tonne-cost"></a>
+</h3>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">eu_price</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_euets_price.html">co2_euets_price</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span>                 <span class="co"># every auction, in euros</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/weighted.mean.html" class="external-link">weighted.mean</a></span><span class="op">(</span><span class="va">eu_price</span><span class="op">$</span><span class="va">price_eur</span>, <span class="va">eu_price</span><span class="op">$</span><span class="va">volume_t</span><span class="op">)</span>     <span class="co"># the mean price of an allowance</span></span>
+<span></span>
+<span><span class="va">california</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_california_prices.html">co2_california_prices</a></span><span class="op">(</span><span class="op">)</span>                    <span class="co"># every quarter since 2014, in US dollars</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">california</span><span class="op">$</span><span class="va">settlement_price_usd</span>, type <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">california</span><span class="op">$</span><span class="va">reserve_price_usd</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>             <span class="co"># the lowest price allowed</span></span></code></pre></div>
+<p>The results are not shown here, because the publishers do not allow it or ask people not to: see <a href="#licence">Licence</a>. Run the code and you get the prices from them.</p>
+</div>
+<div class="section level3">
+<h3 id="id_5-how-do-the-other-markets-compare">5. How do the other markets compare?<a class="anchor" aria-label="anchor" href="#id_5-how-do-the-other-markets-compare"></a>
+</h3>
+<p>RGGI counts in short tons, so convert before you compare:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">uk</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_ukets.html">co2_ukets</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">uk_total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">uk</span><span class="op">$</span><span class="va">verified_emissions_tco2e</span>, <span class="va">uk</span><span class="op">$</span><span class="va">year</span>, <span class="va">sum</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">uk_total</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  2021  2022  2023  2024  2025 </span></span>
 <span><span class="co">#&gt; 107.9 110.5  96.7  85.6  79.7</span></span>
 <span></span>
-<span><span class="co"># Every source at a glance</span></span>
-<span><span class="fu"><a href="reference/co2_markets.html">co2_markets</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"market"</span>, <span class="st">"name"</span>, <span class="st">"coverage_start"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;        market                                               name coverage_start</span></span>
-<span><span class="co">#&gt; 1      eu_ets                        EU Emissions Trading System           2008</span></span>
-<span><span class="co">#&gt; 2      uk_ets                        UK Emissions Trading Scheme           2021</span></span>
-<span><span class="co">#&gt; 3        rggi                 Regional Greenhouse Gas Initiative           2008</span></span>
-<span><span class="co">#&gt; 4  california California Cap-and-Invest (formerly Cap-and-Trade)           2013</span></span>
-<span><span class="co">#&gt; 5        icap                      ICAP Allowance Price Explorer           2005</span></span>
-<span><span class="co">#&gt; 6  world_bank                World Bank Carbon Pricing Dashboard           1990</span></span>
-<span><span class="co">#&gt; 7         rff               World Carbon Pricing Database (WCPD)           1989</span></span>
-<span><span class="co">#&gt; 8         ecp              Emissions-weighted carbon price (ECP)           1989</span></span>
-<span><span class="co">#&gt; 9        vrod       Berkeley Voluntary Registry Offsets Database           1996</span></span>
-<span><span class="co">#&gt; 10 offsets_db                               CarbonPlan OffsetsDB           1996</span></span></code></pre></div>
+<span><span class="va">rggi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_rggi_allowances.html">co2_rggi_allowances</a></span><span class="op">(</span><span class="fl">2024</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>EU <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">last</span><span class="op">$</span><span class="va">verified_emissions_tco2e</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>, UK <span class="op">=</span> <span class="va">uk_total</span><span class="op">[[</span><span class="st">"2024"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>  RGGI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">rggi</span><span class="op">$</span><span class="va">adjusted_budget</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.90718474</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     EU     UK   RGGI </span></span>
+<span><span class="co">#&gt; 1095.0   85.6   63.0</span></span></code></pre></div>
+<p>The EU’s market is by far the largest of the three. For the EU and the UK these are emissions in 2024. For RGGI it is the number of allowances for 2024, and RGGI covers only power stations.</p>
 </div>
-<div class="section level2">
-<h2 id="a-trap-the-latest-eu-ets-year-is-incomplete">A trap: the latest EU ETS year is incomplete<a class="anchor" aria-label="anchor" href="#a-trap-the-latest-eu-ets-year-is-incomplete"></a>
-</h2>
-<p>DG CLIMA extracts its file on about 1 April, before every operator has reported. The function says how much is missing:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">eu</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: ! 2025 is incomplete: 1098 accounts with emissions in 2024 have no figure for</span></span>
-<span><span class="co">#&gt;   2025.</span></span>
-<span><span class="co">#&gt; ℹ In 2024 they emitted 89.8 million tonnes, 8.2% of the total for the accounts</span></span>
-<span><span class="co">#&gt;   returned.</span></span>
-<span><span class="co">#&gt; ℹ DG CLIMA extracts the file before every operator has reported, so do not</span></span>
-<span><span class="co">#&gt;   compare 2025 with 2024.</span></span></code></pre></div>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">total</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">eu</span><span class="op">$</span><span class="va">verified_emissions_tco2e</span>, <span class="va">eu</span><span class="op">$</span><span class="va">year</span>, <span class="va">sum</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">total</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2023"</span>, <span class="st">"2024"</span>, <span class="st">"2025"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   2023   2024   2025 </span></span>
-<span><span class="co">#&gt; 1150.2 1095.0  992.0</span></span></code></pre></div>
-<p>So the apparent fall of 9.4% in 2025 is mostly missing reports. Compare the accounts that reported in both years instead:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">key</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"country"</span>, <span class="st">"installation_id"</span><span class="op">)</span></span>
-<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">eu</span><span class="op">[</span><span class="va">eu</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2024</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">key</span>, <span class="st">"verified_emissions_tco2e"</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>              <span class="va">eu</span><span class="op">[</span><span class="va">eu</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2025</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">key</span>, <span class="st">"verified_emissions_tco2e"</span><span class="op">)</span><span class="op">]</span>,</span>
-<span>              by <span class="op">=</span> <span class="va">key</span>, suffixes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"_2024"</span>, <span class="st">"_2025"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">both</span> <span class="op">&lt;-</span> <span class="va">both</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span><span class="va">both</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">both</span><span class="op">$</span><span class="va">verified_emissions_tco2e_2025</span><span class="op">)</span> <span class="op">/</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">both</span><span class="op">$</span><span class="va">verified_emissions_tco2e_2024</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">change</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] -1.5</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="another-trap-shipping">Another trap: shipping<a class="anchor" aria-label="anchor" href="#another-trap-shipping"></a>
-</h2>
-<p>Shipping companies joined the EU ETS in 2024, and DG CLIMA lists them in the same file as installations and aircraft operators. Their emissions (90.4 Mt in 2024) are given in full, before the phase-in share: allowances were due on 40% of 2024 emissions and 70% of 2025 emissions, rising to 100% from 2026. Adding them in hides the trend: installations and aircraft fell 4.8% from 2023 to 2024.</p>
-<p><code>carbondata</code> keeps them apart. The default is power, industry, and aviation:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>country <span class="op">=</span> <span class="st">"DE"</span>, year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span>                       <span class="co"># power, industry, aviation</span></span>
-<span><span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>country <span class="op">=</span> <span class="st">"DE"</span>, year <span class="op">=</span> <span class="fl">2024</span>, scheme <span class="op">=</span> <span class="st">"maritime"</span><span class="op">)</span>  <span class="co"># shipping companies</span></span>
-<span><span class="fu"><a href="reference/co2_euets_emissions.html">co2_euets_emissions</a></span><span class="op">(</span>country <span class="op">=</span> <span class="st">"DE"</span>, year <span class="op">=</span> <span class="fl">2024</span>, scheme <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span>       <span class="co"># everything, see the scheme column</span></span></code></pre></div>
-<p>EU ETS2 (buildings, road transport, small industry) appeared in an earlier version of the 2024 file. The files DG CLIMA serves in December 2026 hold no ETS2 accounts, so <code>scheme = "ets2"</code> returns no rows and says so.</p>
-</div>
-<div class="section level2">
-<h2 id="comparing-trading-systems">Comparing trading systems<a class="anchor" aria-label="anchor" href="#comparing-trading-systems"></a>
-</h2>
-<p>ICAP’s feed puts more than 20 systems side by side. <code>price</code> is in each system’s own currency, named in <code>currency</code>; <code>price_usd</code> and <code>price_eur</code> are ICAP’s conversions at monthly average rates. ICAP updates the feed about once a quarter. Its terms do not allow the data to be reproduced here, so run this to see the chart:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">icap</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_icap_prices.html">co2_icap_prices</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EU ETS"</span>, <span class="st">"UK ETS"</span>, <span class="st">"California"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">icap</span> <span class="op">&lt;-</span> <span class="va">icap</span><span class="op">[</span><span class="va">icap</span><span class="op">$</span><span class="va">market_type</span> <span class="op">==</span> <span class="st">"secondary"</span>, <span class="op">]</span></span>
-<span><span class="va">system</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">" \\(.*"</span>, <span class="st">""</span>, <span class="va">icap</span><span class="op">$</span><span class="va">jurisdiction</span><span class="op">)</span><span class="op">)</span>  <span class="co"># the EU series is in two parts</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">icap</span><span class="op">$</span><span class="va">date</span>, <span class="va">icap</span><span class="op">$</span><span class="va">price_usd</span>, col <span class="op">=</span> <span class="va">system</span>, pch <span class="op">=</span> <span class="fl">20</span>, cex <span class="op">=</span> <span class="fl">0.4</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">"USD per tonne of CO2e"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">system</span><span class="op">)</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">system</span><span class="op">)</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></code></pre></div>
-<p>Short names such as <code>"EU ETS"</code> and <code>"RGGI"</code> stand for the full names ICAP uses. <code><a href="reference/co2_icap_systems.html">co2_icap_systems()</a></code> lists every system with its dates.</p>
-<p><strong>Units.</strong> A RGGI allowance is for one short ton of CO2, but ICAP gives RGGI prices per metric tonne, 10.2% higher than the clearing price. Divide them by 1.1023 before multiplying by <code><a href="reference/co2_rggi_allowances.html">co2_rggi_allowances()</a></code>.</p>
-</div>
-<div class="section level2">
-<h2 id="offset-credits-by-project">Offset credits by project<a class="anchor" aria-label="anchor" href="#offset-credits-by-project"></a>
-</h2>
-<p>VROD counts credits and holds no prices.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">vrod</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_vrod.html">co2_vrod</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">forestry</span> <span class="op">&lt;-</span> <span class="va">vrod</span><span class="op">[</span><span class="va">vrod</span><span class="op">$</span><span class="va">`Voluntary Registry`</span> <span class="op">==</span> <span class="st">"VCS"</span> <span class="op">&amp;</span></span>
-<span>                   <span class="va">vrod</span><span class="op">$</span><span class="va">Scope</span> <span class="op">==</span> <span class="st">"Forestry &amp; Land Use"</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">forestry</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1413</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">forestry</span><span class="op">$</span><span class="va">`Total Credits Issued`</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span></span>
-<span><span class="co">#&gt; [1] 628.0353</span></span></code></pre></div>
-<p>Registry codes are <code>VCS</code> (Verra), <code>GOLD</code>, <code>ACR</code>, <code>CAR</code>, <code>ART</code>, and <code>ISO</code>. Column names come from the workbook, with line breaks taken out. The four blocks of year columns, which the sheet names only by year, are called <code>issued_vintage_2024</code>, <code>retired_2024</code>, <code>remaining_2024</code>, and <code>issued_2024</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr>
+<th>Market</th>
+<th>What it covers</th>
+<th>From</th>
+<th>Unit</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en" class="external-link">EU ETS</a></td>
+<td>Emissions and free allowances of every account</td>
+<td>2008</td>
+<td>Metric tonnes</td>
+</tr>
+<tr>
+<td><a href="https://public.eex-group.com/eex/eua-auction-report/" class="external-link">EU ETS auctions</a></td>
+<td>Price and volume of every auction</td>
+<td>2017</td>
+<td>Euros a tonne</td>
+</tr>
+<tr>
+<td><a href="https://reports.view-emissions-trading-registry.service.gov.uk/ets-reports.html" class="external-link">UK ETS</a></td>
+<td>Emissions and compliance of every account</td>
+<td>2021</td>
+<td>Metric tonnes</td>
+</tr>
+<tr>
+<td><a href="https://www.rggi.org/allowance-tracking/allowance-distribution" class="external-link">RGGI</a></td>
+<td>Allowances of each state</td>
+<td>2009</td>
+<td>Short tons</td>
+</tr>
+<tr>
+<td><a href="https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/program-data/cap-and-invest-program-data-dashboard" class="external-link">California</a></td>
+<td>Price at each quarterly auction</td>
+<td>2014</td>
+<td>US dollars a metric tonne</td>
+</tr>
+</tbody>
+</table>
 <div class="section level3">
-<h3 id="eu-ets-dg-clima-and-eex">EU ETS (DG CLIMA and EEX)<a class="anchor" aria-label="anchor" href="#eu-ets-dg-clima-and-eex"></a>
+<h3 id="european-union">European Union<a class="anchor" aria-label="anchor" href="#european-union"></a>
 </h3>
 <table class="table">
 <colgroup>
-<col width="38%">
-<col width="61%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
 <th>Function</th>
-<th>What it returns</th>
+<th>Description</th>
 </tr></thead>
 <tbody>
 <tr>
 <td><code><a href="reference/co2_euets_emissions.html">co2_euets_emissions()</a></code></td>
-<td>Verified emissions by installation and year</td>
+<td>Emissions of each power station, factory, airline and shipping company, by year</td>
 </tr>
 <tr>
 <td><code><a href="reference/co2_euets_allocations.html">co2_euets_allocations()</a></code></td>
-<td>Free allowance allocations</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_euets_surrendered.html">co2_euets_surrendered()</a></code></td>
-<td>Surrendered units and compliance status</td>
+<td>Their free allowances, by the reason they were given for</td>
 </tr>
 <tr>
 <td><code><a href="reference/co2_euets_price.html">co2_euets_price()</a></code></td>
-<td>Auction settlement prices and volumes</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_euets_installations.html">co2_euets_installations()</a></code></td>
-<td>List of operators, April 2024 or August 2012</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_euets_files.html">co2_euets_files()</a></code></td>
-<td>DG CLIMA files available</td>
+<td>Price and volume of each auction, for general or aviation allowances</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="other-compliance-markets">Other compliance markets<a class="anchor" aria-label="anchor" href="#other-compliance-markets"></a>
+<h3 id="united-kingdom">United Kingdom<a class="anchor" aria-label="anchor" href="#united-kingdom"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -316,150 +276,85 @@
 </colgroup>
 <thead><tr>
 <th>Function</th>
-<th>What it returns</th>
+<th>Description</th>
+</tr></thead>
+<tbody><tr>
+<td><code><a href="reference/co2_ukets.html">co2_ukets()</a></code></td>
+<td>Emissions of each installation and airline by year, and whether enough allowances were handed in</td>
+</tr></tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="united-states">United States<a class="anchor" aria-label="anchor" href="#united-states"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
 </tr></thead>
 <tbody>
 <tr>
-<td><code><a href="reference/co2_ukets.html">co2_ukets()</a></code></td>
-<td>UK ETS verified emissions and surrender status</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_ukets_allocations.html">co2_ukets_allocations()</a></code></td>
-<td>UK ETS free allocations (installations or aviation)</td>
-</tr>
-<tr>
 <td><code><a href="reference/co2_rggi_allowances.html">co2_rggi_allowances()</a></code></td>
-<td>RGGI allowance distribution by state</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_rggi_state_proceeds.html">co2_rggi_state_proceeds()</a></code></td>
-<td>RGGI auction proceeds by state, one row per auction</td>
+<td>How many allowances each state had, and what became of them</td>
 </tr>
 <tr>
 <td><code><a href="reference/co2_california_prices.html">co2_california_prices()</a></code></td>
-<td>California auction settlement prices</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_california_caps.html">co2_california_caps()</a></code></td>
-<td>California allowance budgets by vintage</td>
+<td>Price and lowest allowed price at each auction that California holds with Québec</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="prices-across-markets">Prices across markets<a class="anchor" aria-label="anchor" href="#prices-across-markets"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="28%">
-<col width="71%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>What it returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/co2_icap_prices.html">co2_icap_prices()</a></code></td>
-<td>ICAP Allowance Price Explorer</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_icap_systems.html">co2_icap_systems()</a></code></td>
-<td>ICAP systems with date ranges and observation counts</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_world_bank.html">co2_world_bank()</a></code></td>
-<td>World Bank Carbon Pricing Dashboard</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_rff_pricing.html">co2_rff_pricing()</a></code></td>
-<td>World Carbon Pricing Database, release <code>v2025.0.0</code>
-</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_ecp_prices.html">co2_ecp_prices()</a></code></td>
-<td>Emissions-weighted carbon prices and coverage</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="offset-registries">Offset registries<a class="anchor" aria-label="anchor" href="#offset-registries"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="27%">
-<col width="72%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>What it returns</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/co2_vrod.html">co2_vrod()</a></code></td>
-<td>Berkeley Voluntary Registry Offsets Database</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_offsets_db.html">co2_offsets_db()</a></code></td>
-<td>CarbonPlan OffsetsDB, as the path of a Parquet file</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_cad_trust.html">co2_cad_trust()</a></code></td>
-<td>Climate Action Data Trust (not supported, see below)</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="helpers">Helpers<a class="anchor" aria-label="anchor" href="#helpers"></a>
+<h3 id="saved-files">Saved files<a class="anchor" aria-label="anchor" href="#saved-files"></a>
 </h3>
 <table class="table">
 <thead><tr>
 <th>Function</th>
-<th>What it returns</th>
+<th>Description</th>
 </tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/co2_markets.html">co2_markets()</a></code></td>
-<td>List of sources</td>
-</tr>
-<tr>
+<tbody><tr>
 <td><code><a href="reference/co2_clear_cache.html">co2_clear_cache()</a></code></td>
-<td>Delete the files this package has downloaded</td>
-</tr>
-<tr>
-<td><code><a href="reference/co2_cache_info.html">co2_cache_info()</a></code></td>
-<td>Show cached files</td>
-</tr>
-</tbody>
+<td>Delete the files the package has saved</td>
+</tr></tbody>
 </table>
 </div>
-</div>
-<div class="section level2">
-<h2 id="source-availability">Source availability<a class="anchor" aria-label="anchor" href="#source-availability"></a>
-</h2>
-<p>Carbon market publishers move files without notice. As of December 2026:</p>
+<div class="section level3">
+<h3 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
+</h3>
 <ul>
 <li>
-<strong>World Bank Carbon Pricing Dashboard</strong>: the host refuses automated requests from some networks (HTTP 403), while others, GitHub’s servers among them, get the file. Where it is blocked, download the data file from <a href="https://carbonpricingdashboard.worldbank.org/about-us" class="external-link">the dashboard</a> in a browser and pass its location: <code>co2_world_bank(path = "~/Downloads/file.xlsx")</code>.</li>
+<strong>Not all emissions are here.</strong> The EU ETS covered about 37 per cent of the EU’s greenhouse gases in 2025. Road transport, homes and farming are not in it</li>
 <li>
-<strong>World Carbon Pricing Database</strong>: new releases left GitHub on 30 May 2026. <code><a href="reference/co2_rff_pricing.html">co2_rff_pricing()</a></code> reads the last one there. <code><a href="reference/co2_ecp_prices.html">co2_ecp_prices()</a></code> gives average prices by jurisdiction from the publisher’s current release.</li>
+<strong>Shipping is left out</strong> of EU results unless you ask for <code>scheme = "maritime"</code> or <code>"all"</code>, because it only joined in 2024</li>
 <li>
-<strong>CarbonPlan OffsetsDB</strong>: updates are paused, and the last snapshot is dated 1 June 2026. <code><a href="reference/co2_offsets_db.html">co2_offsets_db()</a></code> looks for anything newer, falls back to that snapshot when it finds none, and warns when what it returns is more than a fortnight old.</li>
+<strong>Northern Ireland’s power stations</strong> are in the EU ETS, as <code>XI</code>. The rest of the UK’s emitters are in <code><a href="reference/co2_ukets.html">co2_ukets()</a></code> from 2021, and in the EU ETS as <code>GB</code> until 2020. British airlines are in both, because flights to Britain count in the EU’s market</li>
 <li>
-<strong>Climate Action Data Trust</strong>: no open API. <code><a href="reference/co2_cad_trust.html">co2_cad_trust()</a></code> stops with directions to the ways in.</li>
+<strong>Years before 2013</strong> can’t be compared with later ones: more industries and gases joined in 2013</li>
 <li>
-<strong>New year</strong>: the first EU ETS auction of a year is held between 7 and 29 January, and RGGI’s table comes out later. Until then <code><a href="reference/co2_euets_price.html">co2_euets_price()</a></code> and <code><a href="reference/co2_rggi_allowances.html">co2_rggi_allowances()</a></code> return the year before by default, with a message.</li>
+<strong>Auctions that did not clear</strong> have no price. They are left out, and a message gives their dates</li>
+<li>
+<strong>RGGI’s <code>adjusted_budget</code></strong> is the one to use for 2014 to 2025, when RGGI held back allowances to make up for those left over from earlier years</li>
+<li>
+<strong>Saved files.</strong> Downloads are kept in <code>tools::R_user_dir("carbondata", "cache")</code> for between a day and a month, or until there is a newer file. EEX’s reports for past years are kept for good. <code>options(carbondata.cache_dir = "path")</code> saves elsewhere, and <code>refresh = TRUE</code> downloads again</li>
+<li>
+<strong>When a website is down,</strong> you get the saved copy and a warning with its date</li>
+<li>
+<strong>Old figures change too.</strong> Publishers correct past years, so the same call can give slightly different totals later. <code>co2_euets_emissions(file_year = 2020)</code> reads an older file</li>
 </ul>
-<p>A weekly GitHub Actions job tries every source and opens an issue when one breaks. Run it yourself with:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="ex">Rscript</span> inst/canary/check-endpoints.R</span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
-<h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a>
+<h2 id="academic-references">Academic references<a class="anchor" aria-label="anchor" href="#academic-references"></a>
 </h2>
-<p>Downloads are kept in <code>tools::R_user_dir("carbondata", "cache")</code>. Choose another folder with <code>options(carbondata.cache_dir = "/path/to/dir")</code>. <code><a href="reference/co2_clear_cache.html">co2_clear_cache()</a></code> deletes only files this package downloaded and leaves anything else in the folder.</p>
-<p>Files that change under a stable name are fetched again: the ICAP feed and the current year’s EEX report after a day, and the DG CLIMA, UK ETS, RGGI, California, and ECP files after 30 days. <code><a href="reference/co2_ukets.html">co2_ukets()</a></code>, <code><a href="reference/co2_ukets_allocations.html">co2_ukets_allocations()</a></code>, <code><a href="reference/co2_vrod.html">co2_vrod()</a></code>, and <code><a href="reference/co2_offsets_db.html">co2_offsets_db()</a></code> look for a newer edition on each call. Without a connection, the newest cached copy is used and a warning gives its date or age. Everything else is kept until you pass <code>refresh = TRUE</code>.</p>
+<ul>
+<li>Bayer, P. and Aklin, M. (2020). The European Union Emissions Trading System reduced CO2 emissions despite low prices. <em>Proceedings of the National Academy of Sciences</em>, 117(16), 8804-8812. <a href="https://doi.org/10.1073/pnas.1918128117" class="external-link">doi:10.1073/pnas.1918128117</a>. Compares sectors in the EU’s market with an estimate of what they would have emitted without it.</li>
+<li>Borenstein, S., Bushnell, J., Wolak, F. A. and Zaragoza-Watkins, M. (2019). Expecting the unexpected: emissions uncertainty and environmental market design. <em>American Economic Review</em>, 109(11), 3953-3977. <a href="https://doi.org/10.1257/aer.20161218" class="external-link">doi:10.1257/aer.20161218</a>. Explains why the price in California’s market was likely to sit at its lowest or highest allowed level.</li>
+<li>Colmer, J., Martin, R., Muûls, M. and Wagner, U. J. (2025). Does pricing carbon mitigate climate change? Firm-level evidence from the European Union Emissions Trading System. <em>Review of Economic Studies</em>, 92(3), 1625-1660. <a href="https://doi.org/10.1093/restud/rdae055" class="external-link">doi:10.1093/restud/rdae055</a>. Finds that French manufacturing firms in the EU’s market cut emissions by 14 to 16 per cent, with no sign that they produced less.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="related-packages">Related packages<a class="anchor" aria-label="anchor" href="#related-packages"></a>
@@ -471,45 +366,78 @@
 </colgroup>
 <thead><tr>
 <th>Package</th>
-<th>Description</th>
+<th>What it adds</th>
 </tr></thead>
 <tbody>
 <tr>
 <td><a href="https://github.com/charlescoverdale/cer" class="external-link">cer</a></td>
-<td>Australian Clean Energy Regulator (ACCUs, Safeguard, NGER)</td>
-</tr>
-<tr>
-<td><a href="https://github.com/charlescoverdale/aemo" class="external-link">aemo</a></td>
-<td>Australian Energy Market Operator (NEM prices, dispatch)</td>
+<td>Emissions limits and carbon credits in Australia, from its Clean Energy Regulator</td>
 </tr>
 <tr>
 <td><a href="https://github.com/charlescoverdale/climatekit" class="external-link">climatekit</a></td>
-<td>Climate indices (temperature, precipitation, drought)</td>
+<td>Climate indices from daily weather data</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/readnoaa" class="external-link">readnoaa</a></td>
-<td>NOAA climate and weather data</td>
+<td><a href="https://CRAN.R-project.org/package=eurostat" class="external-link">eurostat</a></td>
+<td>Statistics from Eurostat</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/inflateR" class="external-link">inflateR</a></td>
-<td>Convert prices to real terms</td>
+<td><a href="https://CRAN.R-project.org/package=hockeystick" class="external-link">hockeystick</a></td>
+<td>Data and charts on global heating</td>
 </tr>
 <tr>
-<td><a href="https://cran.r-project.org/package=carbonr" class="external-link">carbonr</a></td>
-<td>Carbon footprint calculator (activity to tCO2e)</td>
+<td><a href="https://CRAN.R-project.org/package=intensegRid" class="external-link">intensegRid</a></td>
+<td>The carbon intensity of electricity in Great Britain</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="issues">Issues<a class="anchor" aria-label="anchor" href="#issues"></a>
+<h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
 </h2>
-<p>Report bugs or request features at <a href="https://github.com/charlescoverdale/carbondata/issues" class="external-link">GitHub Issues</a>.</p>
+<p>The package is under the MIT licence, which covers its code. It is not connected with any of the publishers. It downloads their files from their websites to your computer, and each has its own terms:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Data</th>
+<th>Terms</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>EU emissions and free allowances</td>
+<td>© European Union. <a href="https://commission.europa.eu/legal-notice_en" class="external-link">Creative Commons Attribution 4.0</a>: use them freely, name the source and say what you changed</td>
+</tr>
+<tr>
+<td>UK emissions</td>
+<td>The registry’s page names no licence. The <a href="https://www.nationalarchives.gov.uk/information-management/re-using-public-sector-information/uk-government-licensing-framework/crown-copyright/" class="external-link">default</a> for most UK government information is the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" class="external-link">Open Government Licence v3.0</a>: use it freely and name the source</td>
+</tr>
+<tr>
+<td>EU auction prices, from the European Energy Exchange (EEX)</td>
+<td>
+<a href="https://www.eex.com/en/disclaimer" class="external-link">Not open</a>: one copy for personal, non-commercial use. Anything more needs EEX’s written approval</td>
+</tr>
+<tr>
+<td>RGGI</td>
+<td>
+<a href="https://www.rggi.org/sites/default/files/Uploads/RGGI-Inc-Documents/Website_Terms_Of_Use.pdf" class="external-link">Terms of use</a> offer the data for information and say nothing about reuse</td>
+</tr>
+<tr>
+<td>California, from the California Air Resources Board</td>
+<td>
+<a href="https://ww2.arb.ca.gov/privacy-conditions-use" class="external-link">Conditions of use</a> ask you to link to its website and not to copy information to another one</td>
+</tr>
+</tbody>
+</table>
+<p>The tables and the chart on this page are based on data from the European Commission and the UK Emissions Trading Registry, changed by adding up and rearranging.</p>
+<p>Please report problems at <a href="https://github.com/charlescoverdale/carbondata/issues" class="external-link">GitHub Issues</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="keywords">Keywords<a class="anchor" aria-label="anchor" href="#keywords"></a>
 </h2>
-<p>carbon markets, emissions trading, EU ETS, UK ETS, RGGI, California Cap-and-Invest, Verra, Gold Standard, ICAP, World Bank carbon pricing, voluntary carbon markets, climate finance, CO2, greenhouse gas, sustainability disclosure, TCFD, CSRD, SFDR, ISSB</p>
+<p>carbon markets, emissions trading, EU ETS, UK ETS, RGGI, California Cap-and-Invest, carbon price, carbon allowances, verified emissions, greenhouse gas emissions</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -548,7 +476,6 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://CRAN.R-project.org/package=carbondata" class="external-link"><img src="https://www.r-pkg.org/badges/version/carbondata" alt="CRAN status"></a></li>
-<li><a href="https://github.com/charlescoverdale/carbondata/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/charlescoverdale/carbondata/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
 <li><a href="https://cran.r-project.org/package=carbondata" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/carbondata" alt="CRAN downloads"></a></li>
 <li><a href="https://CRAN.R-project.org/package=carbondata" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/carbondata" alt="Total Downloads"></a></li>
 <li><a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a></li>

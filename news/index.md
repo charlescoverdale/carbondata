@@ -2,219 +2,140 @@
 
 ## carbondata (development version)
 
-### Bug fixes
+### Cut to seven functions
 
-These came from an audit of every exported function against the
-publishers’ own files.
+The package had 23 functions over 19 sources. It now does one thing: it
+reads what the administrators of four carbon markets (EU, UK, RGGI and
+California) publish themselves. Fewer functions can be checked more
+thoroughly.
 
-- Four examples stopped with an error when the publisher’s website was
-  down or had changed. They now report the problem and carry on, as
-  CRAN’s policy on internet resources asks.
+Most of what went passed on collections that other people make. Some
+also have licences that limit what you may do with them. The World
+Carbon Pricing Database (CC BY-NC-SA 4.0) and the emissions-weighted
+carbon price (ECP, CC BY-NC-ND 4.0) do not allow commercial use, and the
+ECP may not be shared in a changed version. ICAP allows non-commercial
+use only, with its written permission first.
 
-- [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
-  warns when the last year of the file is in the result, because DG
-  CLIMA extracts the file before every operator has reported. For 2025,
-  1,098 accounts with 89.8 Mt in 2024 have no figure, so the default
-  totals of 1,095.0 Mt for 2024 and 992.0 Mt for 2025 cannot be
-  compared. Accounts that reported in both years fell by 1.5%, not 9.4%.
+| Removed | Use instead |
+|----|----|
+| `co2_euets_surrendered()`, `co2_euets_installations()`, `co2_euets_files()` | The compliance files, the list of operators and all other files on the Commission’s [Union Registry page](https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en) |
+| `co2_ukets_allocations()` | The allocation tables for [installations](https://www.gov.uk/government/publications/uk-ets-allocation-table-for-operators-of-installations) and [airlines](https://www.gov.uk/government/publications/uk-ets-aviation-allocation-table) on GOV.UK |
+| `co2_rggi_state_proceeds()` | The files for each state on RGGI’s [auction results page](https://www.rggi.org/auctions/auction-results) |
+| `co2_california_caps()` | The allowance budgets on CARB’s [data dashboard](https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/program-data/cap-and-invest-program-data-dashboard) |
+| `co2_icap_prices()`, `co2_icap_systems()` | ICAP’s [Allowance Price Explorer](https://icapcarbonaction.com/en/ets-prices). For the EU and California: [`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md) and [`co2_california_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_california_prices.md). For RGGI: its [prices and volumes](https://www.rggi.org/auctions/auction-results/prices-volumes) |
+| `co2_rff_pricing()` | The [World Carbon Pricing Database](https://worldcarbonpricing.org/developers) |
+| `co2_ecp_prices()` | The [ECP repository](https://github.com/g-dolphin/ECP) |
+| `co2_world_bank()` | The World Bank’s Carbon Pricing Dashboard, at carbonpricingdashboard.worldbank.org |
+| `co2_vrod()` | Berkeley’s [Voluntary Registry Offsets Database](https://gspp.berkeley.edu/berkeley-carbon-trading-project/offsets-database) |
+| `co2_offsets_db()` | CarbonPlan’s [OffsetsDB](https://carbonplan.org/research/offsets-db) |
+| `co2_cad_trust()` | The Climate Action Data Trust’s [dashboard](https://climateactiondata.org/data-dashboard/). The function never returned data |
+| `co2_markets()` | The table of sources in the [README](https://github.com/charlescoverdale/carbondata#functions) |
+| `co2_cache_info()` | `list.files(tools::R_user_dir("carbondata", "cache"))` |
 
-- [`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md)
-  and
-  [`co2_rggi_allowances()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_allowances.md)
-  with their defaults stopped with an error from 1 January until the
-  first file of the year was published. They now return the year before,
-  with a message, and a longer range of prices keeps the years there
-  are.
+arrow, jsonlite, nanoparquet and writexl are no longer needed. rlang is,
+for error messages.
 
-- [`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md)
-  returns the oldest auction first. **Row order changes**: each year ran
-  newest first, with the years in order, so
-  [`head()`](https://rdrr.io/r/utils/head.html) and
-  [`tail()`](https://rdrr.io/r/utils/head.html) of a range gave neither
-  the first nor the last auction, and a line chart zigzagged.
+### Results that change
 
-- [`co2_euets_installations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_installations.md)
-  reads DG CLIMA’s list of April 2024, not the one of August 2012.
-  **Results change**: 16,394 operators, aircraft operators, Croatia, and
-  Northern Ireland among them, with new columns `company_number`, `lei`,
-  and `permit_revoked`. The United Kingdom is only in the old list:
-  `snapshot = "2012"`.
-
-- [`co2_ukets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets_allocations.md)
-  includes the 2027 allocations published on 22 December 2026, which are
-  in a file of their own. The two tables are joined by installation, and
-  rows are in order of installation number.
-
-- [`co2_rff_pricing()`](https://charlescoverdale.github.io/carbondata/reference/co2_rff_pricing.md)
-  finds the files for states and provinces, such as `"California"`,
-  which it said did not exist, and accepts spaces in names. The files
-  for Canada and the United States hold national schemes only and so
-  show no price: the function now says so.
-
-- [`co2_ukets()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets.md),
-  [`co2_ukets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets_allocations.md),
-  [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.md),
-  and
-  [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.md)
-  can be used without a connection. They stopped, even with the file in
-  the cache; they now use the newest cached copy and warn.
-
-- `co2_world_bank(path = )` reads a file in the same way as a download.
-  Line breaks stayed in column names, and a column blank for its first
-  1,000 rows lost its values. When the host refuses the request, the
-  message points to the dashboard page, not to a file from 2025.
-
-- [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.md)
-  leaves out two working columns of the publisher’s.
-
-- [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
-  takes a name as text, not as a pattern, so `"(from 2019)"` works.
-
-- A server that asks for a wait of more than 20 seconds is reported at
-  once. R waited for as long as it was told to.
-
-- Clear messages for a missing or repeated argument, a year that is not
-  a whole number, and a `from` after `to`.
-
-- [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
-  returned US dollar prices labelled with each system’s own currency.
-  **Results change** for every system not priced in dollars: `price` is
-  now in the currency named in `currency`. The EU auction of 11 June
-  2024 was 75.65 “EUR” and is now 70.31, the price EEX published. New
-  columns `price_usd` and `price_eur` hold ICAP’s conversions, so
-  earlier results are now in `price_usd`.
-
-- [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
-  gives `NA`, not 0, as the price of an auction that did not clear.
-  **Results change**: the mean of New Zealand’s auctions from 2023 was
-  USD 6.32 across all 12, and is now NZD 64 across the two that cleared
-  (with `na.rm = TRUE`). Swiss auctions since November 2020 are labelled
-  EUR, the currency they are held in.
+**Please run your code again if you used one of these.** The faults are
+in version 0.2.2.
 
 - [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
-  no longer counts shipping as power, industry, and aviation. **Results
-  change** from 2024: the default total for 2024 was 1,185.4 Mt and is
-  now 1,095.0 Mt. Shipping (90.4 Mt, before the phase-in share) has its
-  own value, `scheme = "maritime"`. An activity code the package does
-  not know gives a warning and stays out of the totals.
-
-- [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md)
-  and
-  [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
-  return all free allocation, in its three parts. **Results change** for
-  2013 onwards: the 2013 total was 894.8 million and is now 1,045.9
-  million. Free allocation from the new entrants’ reserve and under
-  Article 10c was left out.
-  [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md)
-  has a column for each part.
-
-- Free allocation for 2008 is returned (1,873.6 million). It was missing
-  because that column is spelled differently in the file.
-
+  counted shipping as power, industry and aviation. The total for 2024
+  was 1,185.4 million tonnes and is now 1,095.0 million. Shipping, which
+  joined in 2024, has its own value: `scheme = "maritime"`.
 - [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
   and
   [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md)
-  with an older `file_year`: **results change**. Files up to 2024 mark
-  an empty cell with -1, which was returned as emissions of -1 tonne and
-  is now `NA`. The 2023 file gives several Cypriot and Maltese
-  installations the same identifier, which multiplied their rows:
-  Cyprus’s 2022 emissions were 51.9 Mt and are now 4.4 Mt.
-
-- [`co2_euets_surrendered()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_surrendered.md):
-  `compliance_status` held a year and now holds the status in words,
-  with the year in a new column `compliance_year`. New columns
-  `activity` and `scheme` tell shipping apart. The 2018 and 2019 files
-  can be read again, the 2012 totals are no longer all `NA`, and the
-  help says which years the totals cover.
-
-- Aircraft operators have their name as `installation_name` in
-  [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
-  and
-  [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md),
-  not a number.
-
-- EU ETS functions accept `EL` for Greece and `UK` for the United
-  Kingdom, and warn when a country, year, or scheme matches nothing.
-
+  left out free allowances from the new entrants’ reserve and for
+  modernising power stations. The total for 2013 was 894.8 million and
+  is now 1,046.0 million, with a column for each part. 2008 was missing,
+  and is now there (1,873.6 million).
+- The same two functions with an older `file_year` returned an empty
+  cell as -1 tonne. It is now `NA`. In the 2023 file, some accounts in
+  Cyprus and Malta share a number, which multiplied their rows: Cyprus’s
+  emissions in 2022 were 51.9 million tonnes and are now 4.4 million.
 - [`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md)
-  with only `to` returned nothing. It now starts in 2017, the first year
-  EEX publishes, and earlier dates stop with a clear message.
-
-- `co2_ukets_allocations("aviation")` returned the HTML of a web page
-  and now returns the table. A web page is never cached as data.
-
+  mixed two products and included auctions that did not clear. You now
+  get general allowances, or aviation allowances with
+  `allowance = "aviation"`. Four auctions since 2017 did not clear. They
+  are left out, and a message gives their dates. Rows run from the
+  oldest to the newest.
 - [`co2_ukets()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets.md)
-  returns one row per account and year, as its help said, with numeric
-  emissions, for the years with any (2021 to 2025). **Results change**:
-  it returned one row per account with a text column for each year.
-  “EXCLUDED” is now in `Emissions note`.
-
-- [`co2_rggi_state_proceeds()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_state_proceeds.md)
-  returns numbers, one row per auction, with the same columns for every
-  state. **Results change**: the state’s “All Auctions” total is no
-  longer a row, so summing New York’s proceeds gives USD 4,021m, not
-  twice that. The first column is called `auction`. The figures are per
-  auction; the help called them cumulative.
-
-- [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.md)
-  names its year columns for what they count, such as `retired_2024`.
-  They were `2024...83` and the like, with nothing to tell four blocks
-  apart.
-
-- [`co2_ecp_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_ecp_prices.md)
-  stops with an explanation when the publisher’s sector file has all
-  countries run together, as it has at the moment. The message for the
-  missing regional file no longer fails itself.
-
-- [`co2_clear_cache()`](https://charlescoverdale.github.io/carbondata/reference/co2_clear_cache.md)
-  deletes only the files this package downloaded. It deleted everything
-  in the cache folder, including your own files if the folder was one
-  you use.
-  [`co2_cache_info()`](https://charlescoverdale.github.io/carbondata/reference/co2_cache_info.md)
-  counts the same files.
-
-- Files that publishers replace under the same name (DG CLIMA, UK ETS,
-  RGGI, California) are downloaded again after 30 days. They were kept
-  for ever. If the download fails, the old copy is used and a warning
-  gives its age.
-
-- A failed refresh no longer deletes the cached copy, and offline errors
-  say that there was no connection rather than blaming the country, the
-  report, or the publisher.
-
+  returned one row for each account, with a column of text for each
+  year. It now has a row for each account and year. Emissions are
+  numbers, “EXCLUDED” is a column of its own (`excluded`), and columns
+  have short names such as `verified_emissions_tco2e`.
 - [`co2_rggi_allowances()`](https://charlescoverdale.github.io/carbondata/reference/co2_rggi_allowances.md)
-  strips all footnote marks from names, such as “Retired4,5”.
+  has the same columns for every year, with short names, and a `year`,
+  so several years can be asked for at once. The row “Total” is gone,
+  because it doubled any sum.
+- A year, country or date that a source does not have now stops with an
+  error that says what there is. Before, you got an empty table. A
+  country and scheme with nothing in common give an empty table and a
+  warning.
 
-- Help and README: corrected what each source covers and the README’s EU
-  ETS total for 2024 (1,095 million tonnes, not 1,190). The World Carbon
-  Pricing Database is credited to Dolphin and Xiahou (2022), and the
-  emissions-weighted prices to Dolphin and Merkle (2024). The help now
-  gives the units of those prices (2021 US dollars), says that RGGI
-  allowances are for short tons while ICAP’s RGGI prices are per metric
-  tonne, says when the United Kingdom left the EU ETS figures, and names
-  the sources that do not allow commercial use. The README is built from
-  code.
+### Fixes
 
-- httr2 1.2.2 or later is needed.
+- [`co2_euets_emissions()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_emissions.md)
+  warns when a result includes a year that is not complete, and says how
+  much is missing. The file for 2025 was made before 1,098 accounts had
+  reported. They emitted 89.8 million tonnes in 2024.
+- Files are found on the publisher’s own page. The list of addresses
+  that came with the package, and was used when the page could not be
+  read, is gone: it could give you an old file without saying so. Now
+  the saved copy is used, with a warning that gives its date, or the
+  function stops and says why.
+- A file is downloaded again when the publisher has a new one, or after
+  1 to 30 days, depending on the source. Some were kept for ever.
+- A table whose headings or figures are not as expected stops with an
+  error. RGGI’s states must add up to its own total.
+- Airlines have their name, not a number, in `installation_name`. `EL`
+  and `UK` work for Greece and the United Kingdom.
+- The functions work in January, before the first file of the year is
+  there.
+- [`co2_clear_cache()`](https://charlescoverdale.github.io/carbondata/reference/co2_clear_cache.md)
+  deleted everything in the folder, including files of your own. It now
+  deletes only what carbondata saved, by any version.
+- The help says what each figure counts and leaves out, its unit, and
+  the terms of its source. RGGI’s allowances are for short tons.
+- The examples carry on when a website is down.
+
+### If you used a removed function
+
+These faults are in version 0.2.2:
+
+- `co2_icap_prices()` gave prices in US dollars with the name of another
+  currency, such as “EUR” for the EU. Auctions in New Zealand that did
+  not clear had a price of 0.
+- `co2_rggi_state_proceeds()` had the state’s total as a row, so a sum
+  was twice too high.
+- `co2_euets_installations()` read a list of 2012. The Commission has
+  one of April 2024.
+- `co2_euets_surrendered()` had a year in the column
+  `compliance_status`.
+- `co2_ukets_allocations("aviation")` returned the text of a web page.
+- `co2_rff_pricing()` said that the files for states and provinces did
+  not exist.
+- `co2_vrod()` had year columns with names such as `2024...83`, which
+  did not say what they counted.
 
 ## carbondata 0.2.2
 
 CRAN release: 2026-12-05
 
-- [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.md)
-  failed on every call from 29 November 2026. CarbonPlan has paused
-  OffsetsDB and published nothing since its 1 June 2026 snapshot, which
-  then fell outside the 180-day walk back. When the walk finds nothing,
-  the function now returns that last snapshot with a warning giving its
-  age. The walk also checks thirty days at a time in parallel, so a full
-  180 days takes about ten seconds rather than a minute and a half, and
-  an unreachable bucket is reported as such rather than as a missing
-  snapshot.
+- `co2_offsets_db()` failed on every call from 29 November 2026.
+  CarbonPlan has paused OffsetsDB and published nothing since its 1 June
+  2026 snapshot, which then fell outside the 180-day walk back. When the
+  walk finds nothing, the function now returns that last snapshot with a
+  warning giving its age. The walk also checks thirty days at a time in
+  parallel, so a full 180 days takes about ten seconds rather than a
+  minute and a half, and an unreachable bucket is reported as such
+  rather than as a missing snapshot.
 
-- [`co2_world_bank()`](https://charlescoverdale.github.io/carbondata/reference/co2_world_bank.md)
-  documentation and error message no longer say the dashboard host
-  refuses every automated request: it refuses some networks (HTTP 403)
-  and serves others.
+- `co2_world_bank()` documentation and error message no longer say the
+  dashboard host refuses every automated request: it refuses some
+  networks (HTTP 403) and serves others.
 
 - HTTP requests had no timeout. httr2 sets none by default, so a
   publisher server that accepted the connection and then stopped sending
@@ -278,15 +199,14 @@ is the rule obr was archived under on 2026-08-22.
   `"ets1"`, which is what the function returned before ETS2 existed.
   Pass `scheme = "ets2"` or `"all"` for the rest. Only compliance year
   2024 carries ETS2 emissions so far.
-- [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.md)
-  read sheet 1, which is now a “READ FIRST” cover sheet, and returned a
-  98-row single-column frame of prose instead of the project register.
-  It now reads the `PROJECTS` sheet (11,468 projects, 170 columns),
-  locates the header row, and takes a `sheet` argument. It also picks
-  the newest release by the date in the filename rather than lexically,
-  which had selected the 2021 file because `v4` sorts above `v2026`.
-- [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.md)
-  and
+- `co2_vrod()` read sheet 1, which is now a “READ FIRST” cover sheet,
+  and returned a 98-row single-column frame of prose instead of the
+  project register. It now reads the `PROJECTS` sheet (11,468 projects,
+  170 columns), locates the header row, and takes a `sheet` argument. It
+  also picks the newest release by the date in the filename rather than
+  lexically, which had selected the 2021 file because `v4` sorts above
+  `v2026`.
+- `co2_vrod()` and
   [`co2_ukets()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets.md)
   now guess column types from the whole sheet. Several VROD columns stay
   blank well past readxl’s default 1000-row window and only fill in
@@ -294,25 +214,22 @@ is the rule obr was archived under on 2026-08-22.
   discarded: 9 columns and 13,156 values in the 2026-06 release,
   including all 3,737 project registration dates and the project owner
   field.
-- [`co2_euets_surrendered()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_surrendered.md)
-  returned zero rows for older compliance files. Their header sits below
-  a preamble (row 11 in the 2015 file) rather than on row 1, so every
-  identifier parsed as `NA` and the country filter dropped everything.
-  The header row is now located, and the identifier columns are
-  required, so a layout change errors rather than returning an empty
-  frame.
-- [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
-  excludes ICAP’s “(download)” copies of systems by default. ICAP
-  publishes a second entry for several systems carrying the same prices
-  under a `(download)` suffix, so asking for one system returned it
-  twice, duplicating it in any chart or average. Pass
+- `co2_euets_surrendered()` returned zero rows for older compliance
+  files. Their header sits below a preamble (row 11 in the 2015 file)
+  rather than on row 1, so every identifier parsed as `NA` and the
+  country filter dropped everything. The header row is now located, and
+  the identifier columns are required, so a layout change errors rather
+  than returning an empty frame.
+- `co2_icap_prices()` excludes ICAP’s “(download)” copies of systems by
+  default. ICAP publishes a second entry for several systems carrying
+  the same prices under a `(download)` suffix, so asking for one system
+  returned it twice, duplicating it in any chart or average. Pass
   `include_download = TRUE` to keep them.
-- [`co2_euets_installations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_installations.md)
-  returned zero rows for any `country` filter, because a banner row
-  above the header meant no column matched and the identifiers came back
-  as `NA`. It now finds the header row. The function also warns that DG
-  CLIMA’s only bulk registry file is a snapshot dated 28 August 2012,
-  which no amount of parsing fixes.
+- `co2_euets_installations()` returned zero rows for any `country`
+  filter, because a banner row above the header meant no column matched
+  and the identifiers came back as `NA`. It now finds the header row.
+  The function also warns that DG CLIMA’s only bulk registry file is a
+  snapshot dated 28 August 2012, which no amount of parsing fixes.
 - `co2_icap_prices(jurisdiction = ...)` matched exactly against names
   that ICAP spells out in full and pads with a trailing space, so the
   documented `"EU ETS"` example returned an empty data frame. Names are
@@ -335,47 +252,42 @@ is the rule obr was archived under on 2026-08-22.
   to section 5 and renamed it, and sheet 1 of the new workbook is an
   empty “Information” sheet. Both sections are now tried, the filename
   match is looser, and the `Data` sheet is read.
-- [`co2_ukets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets_allocations.md)
-  works again. DESNZ dropped the month from the filename
-  (`...-table-march-2025.xlsx` became `...-table-2026.xlsx`), which the
-  old pattern required.
-- [`co2_rff_pricing()`](https://charlescoverdale.github.io/carbondata/reference/co2_rff_pricing.md)
-  works again, reading the `v2025.0.0` tag. The World Carbon Pricing
-  Database stopped distributing through GitHub on 30 May 2026 and
-  stripped the data from the default branch; new releases sit behind an
-  emailed token. The `version` default changed from `"v2026.1"` to
-  `"v2025.0.0"`, the last openly published snapshot.
-- [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.md)
-  walks back up to 180 days (was 7) and probes every day rather than
-  stepping weekly past isolated snapshots. CarbonPlan’s daily publishing
-  became irregular during 2026 and the last snapshot seen is 1 June
-  2026, so the function warns when the newest available snapshot is more
-  than a fortnight old.
+- `co2_ukets_allocations()` works again. DESNZ dropped the month from
+  the filename (`...-table-march-2025.xlsx` became
+  `...-table-2026.xlsx`), which the old pattern required.
+- `co2_rff_pricing()` works again, reading the `v2025.0.0` tag. The
+  World Carbon Pricing Database stopped distributing through GitHub on
+  30 May 2026 and stripped the data from the default branch; new
+  releases sit behind an emailed token. The `version` default changed
+  from `"v2026.1"` to `"v2025.0.0"`, the last openly published snapshot.
+- `co2_offsets_db()` walks back up to 180 days (was 7) and probes every
+  day rather than stepping weekly past isolated snapshots. CarbonPlan’s
+  daily publishing became irregular during 2026 and the last snapshot
+  seen is 1 June 2026, so the function warns when the newest available
+  snapshot is more than a fortnight old.
 
 ### Known-unavailable sources
 
-- [`co2_world_bank()`](https://charlescoverdale.github.io/carbondata/reference/co2_world_bank.md)
-  gains a `path` argument. The dashboard host began rejecting
-  non-browser clients in 2026: every programmatic request returns HTTP
-  403 regardless of user agent, so the file cannot be fetched
-  automatically. Download it in a browser and pass the local path. The
-  function reports the direct URL when the fetch fails, and the `/about`
-  page it used to scrape is now `/about-us`.
+- `co2_world_bank()` gains a `path` argument. The dashboard host began
+  rejecting non-browser clients in 2026: every programmatic request
+  returns HTTP 403 regardless of user agent, so the file cannot be
+  fetched automatically. Download it in a browser and pass the local
+  path. The function reports the direct URL when the fetch fails, and
+  the `/about` page it used to scrape is now `/about-us`.
 
 ### New
 
-- [`co2_ecp_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_ecp_prices.md)
-  reads the emissions-weighted carbon price dataset published alongside
-  WCPD at worldcarbonpricing.org. These endpoints are open and updated
-  with each release, making this the live route to World Carbon Pricing
-  Database derived data now that the GitHub distribution has stopped.
-  Covers prices by jurisdiction and sector plus coverage shares by
-  jurisdiction and sector. The publisher’s `region` endpoint is accepted
-  but currently has no data file behind it for any gas, and says so
-  rather than failing obscurely.
-- [`co2_icap_systems()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_systems.md)
-  lists the ICAP systems with date ranges and observation counts, so the
-  exact `jurisdiction` names are discoverable.
+- `co2_ecp_prices()` reads the emissions-weighted carbon price dataset
+  published alongside WCPD at worldcarbonpricing.org. These endpoints
+  are open and updated with each release, making this the live route to
+  World Carbon Pricing Database derived data now that the GitHub
+  distribution has stopped. Covers prices by jurisdiction and sector
+  plus coverage shares by jurisdiction and sector. The publisher’s
+  `region` endpoint is accepted but currently has no data file behind it
+  for any gas, and says so rather than failing obscurely.
+- `co2_icap_systems()` lists the ICAP systems with date ranges and
+  observation counts, so the exact `jurisdiction` names are
+  discoverable.
 - Column names coming from published spreadsheets have their internal
   whitespace collapsed, so a header that wraps across two lines in the
   sheet no longer arrives with the line break embedded in the name. VROD
@@ -395,16 +307,15 @@ is the rule obr was archived under on 2026-08-22.
 - EU ETS file UUIDs are scraped from the DG CLIMA Union Registry page at
   runtime, with the bundled list as an offline fallback, so new annual
   releases no longer need a package update to become visible.
-  [`co2_euets_files()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_files.md)
-  consequently lists far more vintages, and all of them now parse:
-  verified emissions back to 2015 and compliance back to 2012. Making
-  that work meant handling three layout differences between vintages,
-  namely a data sheet named after the year rather than `data` (2021), a
-  Read Me preamble inside the data sheet pushing the header to about row
-  21 (2022-2024), and allocation columns spelled `ALLOCATED_` rather
-  than `ALLOCATION_` (2016 and earlier). As a cross-check, German 2015
-  emissions now read as 464.7 Mt from every file vintage between 2016
-  and 2025.
+  `co2_euets_files()` consequently lists far more vintages, and all of
+  them now parse: verified emissions back to 2015 and compliance back
+  to 2012. Making that work meant handling three layout differences
+  between vintages, namely a data sheet named after the year rather than
+  `data` (2021), a Read Me preamble inside the data sheet pushing the
+  header to about row 21 (2022-2024), and allocation columns spelled
+  `ALLOCATED_` rather than `ALLOCATION_` (2016 and earlier). As a
+  cross-check, German 2015 emissions now read as 464.7 Mt from every
+  file vintage between 2016 and 2025.
 - A failed download no longer poisons the cache. `httr2` writes the
   response body to the destination before raising on an HTTP error, so a
   403 or 404 left the error page sitting in the cache and every later
@@ -422,10 +333,9 @@ is the rule obr was archived under on 2026-08-22.
   copy of a file that updates in place under a stable name was served
   indefinitely, so a report downloaded in January still looked current
   in August.
-- [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
-  builds its result by column instead of row-binding about 45,000
-  single-row data frames, cutting a call from roughly 15 seconds to
-  under 1.
+- `co2_icap_prices()` builds its result by column instead of row-binding
+  about 45,000 single-row data frames, cutting a call from roughly 15
+  seconds to under 1.
 - Internal column lookup can now be marked required, so a layout change
   aborts with the columns it did find instead of filling `NA`.
 
@@ -440,8 +350,7 @@ CRAN policy compliance pass. No functional API changes.
   also sets `options(carbondata.cache_dir = tempdir())` around the call
   and restores the prior value afterwards, so running the example on
   CRAN does not write to the user’s home filespace.
-- [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.md)
-  example now guards the
+- `co2_offsets_db()` example now guards the
   [`arrow::read_parquet()`](https://arrow.apache.org/docs/r/reference/read_parquet.html)
   call with
   [`requireNamespace("arrow", quietly = TRUE)`](https://rdrr.io/r/base/ns-load.html)
@@ -454,9 +363,8 @@ CRAN policy compliance pass. No functional API changes.
     DG CLIMA wide-format file schema drifted in 2026, so these functions
     currently abort. Marked `\dontrun{}` with a comment pending a parser
     update.
-  - [`co2_cad_trust()`](https://charlescoverdale.github.io/carbondata/reference/co2_cad_trust.md):
-    placeholder that always aborts (CAD Trust has no unauthenticated
-    public API).
+  - `co2_cad_trust()`: placeholder that always aborts (CAD Trust has no
+    unauthenticated public API).
 
 ## carbondata 0.1.0
 
@@ -471,12 +379,11 @@ CRAN release: 2026-04-21
   from the European Environment Agency.
 - [`co2_euets_allocations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_allocations.md)
   fetches free allowance allocations.
-- [`co2_euets_surrendered()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_surrendered.md)
-  fetches surrendered units per installation per year.
+- `co2_euets_surrendered()` fetches surrendered units per installation
+  per year.
 - [`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md)
   fetches EUA auction settlement prices from EEX public reports.
-- [`co2_euets_installations()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_installations.md)
-  returns the EU ETS installation registry.
+- `co2_euets_installations()` returns the EU ETS installation registry.
 
 ### Other compliance markets (3 functions)
 
@@ -489,35 +396,27 @@ CRAN release: 2026-04-21
 
 ### Cross-market aggregators (3 functions)
 
-- [`co2_icap_prices()`](https://charlescoverdale.github.io/carbondata/reference/co2_icap_prices.md)
-  fetches the ICAP Allowance Price Explorer dataset covering 20+ ETS
-  jurisdictions globally.
-- [`co2_world_bank()`](https://charlescoverdale.github.io/carbondata/reference/co2_world_bank.md)
-  fetches the World Bank Carbon Pricing Dashboard (carbon taxes + ETS,
-  70+ initiatives).
-- [`co2_rff_pricing()`](https://charlescoverdale.github.io/carbondata/reference/co2_rff_pricing.md)
-  fetches the RFF World Carbon Pricing Database (Dolphin, Pollitt,
-  Newbery 2020).
+- `co2_icap_prices()` fetches the ICAP Allowance Price Explorer dataset
+  covering 20+ ETS jurisdictions globally.
+- `co2_world_bank()` fetches the World Bank Carbon Pricing Dashboard
+  (carbon taxes + ETS, 70+ initiatives).
+- `co2_rff_pricing()` fetches the RFF World Carbon Pricing Database
+  (Dolphin, Pollitt, Newbery 2020).
 
 ### Voluntary markets (3 functions)
 
-- [`co2_vrod()`](https://charlescoverdale.github.io/carbondata/reference/co2_vrod.md)
-  fetches the Berkeley Voluntary Registry Offsets Database aggregating
-  Verra, Gold Standard, ACR, CAR, and ART TREES.
-- [`co2_offsets_db()`](https://charlescoverdale.github.io/carbondata/reference/co2_offsets_db.md)
-  queries the CarbonPlan OffsetsDB REST API.
-- [`co2_cad_trust()`](https://charlescoverdale.github.io/carbondata/reference/co2_cad_trust.md)
-  queries the Climate Action Data Trust (CAD Trust) API for Article
-  6-aligned carbon credit metadata.
+- `co2_vrod()` fetches the Berkeley Voluntary Registry Offsets Database
+  aggregating Verra, Gold Standard, ACR, CAR, and ART TREES.
+- `co2_offsets_db()` queries the CarbonPlan OffsetsDB REST API.
+- `co2_cad_trust()` queries the Climate Action Data Trust (CAD Trust)
+  API for Article 6-aligned carbon credit metadata.
 
 ### Helpers (3 functions)
 
-- [`co2_markets()`](https://charlescoverdale.github.io/carbondata/reference/co2_markets.md)
-  lists all supported markets with coverage metadata.
+- `co2_markets()` lists all supported markets with coverage metadata.
 - [`co2_clear_cache()`](https://charlescoverdale.github.io/carbondata/reference/co2_clear_cache.md)
   empties the local download cache.
-- [`co2_cache_info()`](https://charlescoverdale.github.io/carbondata/reference/co2_cache_info.md)
-  reports what is cached and how much space it uses.
+- `co2_cache_info()` reports what is cached and how much space it uses.
 
 ### Deferred to v0.2.0
 

@@ -1,19 +1,24 @@
-# carbondata: Access Carbon Market Data from Emissions Trading Systems and Voluntary Registries
+# carbondata: Official Emissions, Allowances and Prices of Four Carbon Markets
 
-Access to carbon market data from emissions trading systems ('EU ETS',
-'UK ETS', 'RGGI', and California's Cap-and-Invest) and offset registries
-(Verra, Gold Standard, American Carbon Registry, Climate Action Reserve,
-and others, from the Berkeley Voluntary Registry Offsets Database and
-'CarbonPlan' 'OffsetsDB'). Also reads prices across trading systems from
-the 'International Carbon Action Partnership' ('ICAP') Allowance Price
-Explorer <https://icapcarbonaction.com/en/ets-prices>, the World Bank
-Carbon Pricing Dashboard
-<https://carbonpricingdashboard.worldbank.org/>, the World Carbon
-Pricing Database of Dolphin and Xiahou (2022)
-[doi:10.1038/s41597-022-01659-x](https://doi.org/10.1038/s41597-022-01659-x)
-, and the emissions-weighted carbon prices of Dolphin and Merkle (2024)
-[doi:10.1038/s41597-024-03121-6](https://doi.org/10.1038/s41597-024-03121-6)
-. Data are downloaded from public sources on first use and cached.
+Reads the official record of four carbon markets into data frames: the
+emissions trading systems of the European Union and the United Kingdom,
+the Regional Greenhouse Gas Initiative of states in the north-east of
+the United States, and California's Cap-and-Invest. There are verified
+emissions of the power stations, factories and airlines in the two
+European systems, allowances given free of charge in the European Union,
+allowances by state in the Regional Greenhouse Gas Initiative, and
+prices at the auctions of the European Union and California. The newest
+file is found on the publisher's own page: the European Commission
+<https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en>,
+the European Energy Exchange
+<https://public.eex-group.com/eex/eua-auction-report/>, the UK Emissions
+Trading Registry
+<https://reports.view-emissions-trading-registry.service.gov.uk/ets-reports.html>,
+the Regional Greenhouse Gas Initiative
+<https://www.rggi.org/allowance-tracking/allowance-distribution> and the
+California Air Resources Board
+<https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/program-data/cap-and-invest-program-data-dashboard>.
+Files are saved, and downloaded again when there may be newer ones.
 
 ## See also
 
