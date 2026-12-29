@@ -38,7 +38,8 @@ such column:
 
 - `sold_at_auction`, `sold_from_reserve` (extra allowances, on top of
   the budget, that are sold when prices are high: the cost containment
-  reserve) and `sold_at_fixed_price`
+  reserve) and `sold_at_fixed_price`. To count all the allowances for a
+  year, add `sold_from_reserve` to `adjusted_budget`
 
 - `from_set_aside`, handed out by the state for purposes of its own,
   `left_in_set_aside` and `retired_set_aside`

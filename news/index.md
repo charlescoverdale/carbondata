@@ -60,7 +60,10 @@ in version 0.2.2.
   get general allowances, or aviation allowances with
   `allowance = "aviation"`. Four auctions since 2017 did not clear. They
   are left out, and a message gives their dates. Rows run from the
-  oldest to the newest.
+  oldest to the newest. The help now says that the auctions are those on
+  EEX. Until 2020 the United Kingdom sold its allowances on ICE Futures
+  Europe: 11 to 14 per cent of the volume of general allowances in 2017,
+  2018 and 2020.
 - [`co2_ukets()`](https://charlescoverdale.github.io/carbondata/reference/co2_ukets.md)
   returned one row for each account, with a column of text for each
   year. It now has a row for each account and year. Emissions are
@@ -86,6 +89,8 @@ in version 0.2.2.
   read, is gone: it could give you an old file without saying so. Now
   the saved copy is used, with a warning that gives its date, or the
   function stops and says why.
+- When a site limits how often it can be asked, the message says to wait
+  a minute.
 - A file is downloaded again when the publisher has a new one, or after
   1 to 30 days, depending on the source. Some were kept for ever.
 - A table whose headings or figures are not as expected stops with an

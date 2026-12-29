@@ -90,7 +90,7 @@
 <code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> and <code><a href="../reference/co2_euets_allocations.html">co2_euets_allocations()</a></code> left out free allowances from the new entrants’ reserve and for modernising power stations. The total for 2013 was 894.8 million and is now 1,046.0 million, with a column for each part. 2008 was missing, and is now there (1,873.6 million).</li>
 <li>The same two functions with an older <code>file_year</code> returned an empty cell as -1 tonne. It is now <code>NA</code>. In the 2023 file, some accounts in Cyprus and Malta share a number, which multiplied their rows: Cyprus’s emissions in 2022 were 51.9 million tonnes and are now 4.4 million.</li>
 <li>
-<code><a href="../reference/co2_euets_price.html">co2_euets_price()</a></code> mixed two products and included auctions that did not clear. You now get general allowances, or aviation allowances with <code>allowance = "aviation"</code>. Four auctions since 2017 did not clear. They are left out, and a message gives their dates. Rows run from the oldest to the newest.</li>
+<code><a href="../reference/co2_euets_price.html">co2_euets_price()</a></code> mixed two products and included auctions that did not clear. You now get general allowances, or aviation allowances with <code>allowance = "aviation"</code>. Four auctions since 2017 did not clear. They are left out, and a message gives their dates. Rows run from the oldest to the newest. The help now says that the auctions are those on EEX. Until 2020 the United Kingdom sold its allowances on ICE Futures Europe: 11 to 14 per cent of the volume of general allowances in 2017, 2018 and 2020.</li>
 <li>
 <code><a href="../reference/co2_ukets.html">co2_ukets()</a></code> returned one row for each account, with a column of text for each year. It now has a row for each account and year. Emissions are numbers, “EXCLUDED” is a column of its own (<code>excluded</code>), and columns have short names such as <code>verified_emissions_tco2e</code>.</li>
 <li>
@@ -102,6 +102,7 @@
 <ul><li>
 <code><a href="../reference/co2_euets_emissions.html">co2_euets_emissions()</a></code> warns when a result includes a year that is not complete, and says how much is missing. The file for 2025 was made before 1,098 accounts had reported. They emitted 89.8 million tonnes in 2024.</li>
 <li>Files are found on the publisher’s own page. The list of addresses that came with the package, and was used when the page could not be read, is gone: it could give you an old file without saying so. Now the saved copy is used, with a warning that gives its date, or the function stops and says why.</li>
+<li>When a site limits how often it can be asked, the message says to wait a minute.</li>
 <li>A file is downloaded again when the publisher has a new one, or after 1 to 30 days, depending on the source. Some were kept for ever.</li>
 <li>A table whose headings or figures are not as expected stops with an error. RGGI’s states must add up to its own total.</li>
 <li>Airlines have their name, not a number, in <code>installation_name</code>. <code>EL</code> and <code>UK</code> work for Greece and the United Kingdom.</li>

@@ -31,7 +31,8 @@ A data frame with one row for each account and year:
 - `installation_name`, `NA` for an airline
 
 - `first_year` and `last_year` of verified emissions. `last_year` is
-  `NA` for an open account.
+  `NA` for most open accounts, but not for all of them: `account_status`
+  says which are open
 
 - `nace` and `nace_description`, the industry
 

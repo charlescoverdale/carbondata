@@ -186,21 +186,22 @@ round(uk_total, 1)
 
 rggi <- co2_rggi_allowances(2024)
 c(EU = sum(last$verified_emissions_tco2e, na.rm = TRUE) / 1e6, UK = uk_total[["2024"]],
-  RGGI = sum(rggi$adjusted_budget) * 0.90718474 / 1e6) |> round(1)
+  RGGI = sum(rggi$adjusted_budget, rggi$sold_from_reserve) * 0.90718474 / 1e6) |> round(1)
 #>     EU     UK   RGGI 
-#> 1095.0   85.6   63.0
+#> 1095.0   85.6   70.6
 ```
 
 The EU’s market is by far the largest of the three. For the EU and the
 UK these are emissions in 2024. For RGGI it is the number of allowances
-for 2024, and RGGI covers only power stations.
+for 2024, with the 8.4 million short tons sold from its reserve, and
+RGGI covers only power stations.
 
 ## Functions
 
 | Market | What it covers | From | Unit |
 |----|----|----|----|
 | [EU ETS](https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en) | Emissions and free allowances of every account | 2008 | Metric tonnes |
-| [EU ETS auctions](https://public.eex-group.com/eex/eua-auction-report/) | Price and volume of every auction | 2017 | Euros a tonne |
+| [EU ETS auctions](https://public.eex-group.com/eex/eua-auction-report/) | Price and volume of every auction on the European Energy Exchange (EEX) | 2017 | Euros a tonne |
 | [UK ETS](https://reports.view-emissions-trading-registry.service.gov.uk/ets-reports.html) | Emissions and compliance of every account | 2021 | Metric tonnes |
 | [RGGI](https://www.rggi.org/allowance-tracking/allowance-distribution) | Allowances of each state | 2009 | Short tons |
 | [California](https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/program-data/cap-and-invest-program-data-dashboard) | Price at each quarterly auction | 2014 | US dollars a metric tonne |
@@ -248,9 +249,14 @@ for 2024, and RGGI covers only power stations.
   industries and gases joined in 2013
 - **Auctions that did not clear** have no price. They are left out, and
   a message gives their dates
+- **The UK’s auctions until 2020** were on another exchange, ICE, and
+  are not here. So
+  [`co2_euets_price()`](https://charlescoverdale.github.io/carbondata/reference/co2_euets_price.md)
+  has 11 to 14 per cent less volume than was sold in 2017, 2018 and 2020
 - **RGGI’s `adjusted_budget`** is the one to use for 2014 to 2025, when
   RGGI held back allowances to make up for those left over from earlier
-  years
+  years. When prices are high it sells more from a reserve: add
+  `sold_from_reserve`
 - **Saved files.** Downloads are kept in
   `tools::R_user_dir("carbondata", "cache")` for between a day and a
   month, or until there is a newer file. EEX’s reports for past years

@@ -183,10 +183,10 @@
 <span></span>
 <span><span class="va">rggi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/co2_rggi_allowances.html">co2_rggi_allowances</a></span><span class="op">(</span><span class="fl">2024</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>EU <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">last</span><span class="op">$</span><span class="va">verified_emissions_tco2e</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>, UK <span class="op">=</span> <span class="va">uk_total</span><span class="op">[[</span><span class="st">"2024"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>  RGGI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">rggi</span><span class="op">$</span><span class="va">adjusted_budget</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.90718474</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span>  RGGI <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">rggi</span><span class="op">$</span><span class="va">adjusted_budget</span>, <span class="va">rggi</span><span class="op">$</span><span class="va">sold_from_reserve</span><span class="op">)</span> <span class="op">*</span> <span class="fl">0.90718474</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     EU     UK   RGGI </span></span>
-<span><span class="co">#&gt; 1095.0   85.6   63.0</span></span></code></pre></div>
-<p>The EU’s market is by far the largest of the three. For the EU and the UK these are emissions in 2024. For RGGI it is the number of allowances for 2024, and RGGI covers only power stations.</p>
+<span><span class="co">#&gt; 1095.0   85.6   70.6</span></span></code></pre></div>
+<p>The EU’s market is by far the largest of the three. For the EU and the UK these are emissions in 2024. For RGGI it is the number of allowances for 2024, with the 8.4 million short tons sold from its reserve, and RGGI covers only power stations.</p>
 </div>
 </div>
 <div class="section level2">
@@ -214,7 +214,7 @@
 </tr>
 <tr>
 <td><a href="https://public.eex-group.com/eex/eua-auction-report/" class="external-link">EU ETS auctions</a></td>
-<td>Price and volume of every auction</td>
+<td>Price and volume of every auction on the European Energy Exchange (EEX)</td>
 <td>2017</td>
 <td>Euros a tonne</td>
 </tr>
@@ -337,7 +337,10 @@
 <li>
 <strong>Auctions that did not clear</strong> have no price. They are left out, and a message gives their dates</li>
 <li>
-<strong>RGGI’s <code>adjusted_budget</code></strong> is the one to use for 2014 to 2025, when RGGI held back allowances to make up for those left over from earlier years</li>
+<strong>The UK’s auctions until 2020</strong> were on another exchange, ICE, and are not here. So <code><a href="reference/co2_euets_price.html">co2_euets_price()</a></code> has 11 to 14 per cent less volume than was sold in 2017, 2018 and 2020</li>
+<li>
+<strong>RGGI’s <code>adjusted_budget</code></strong> is the one to use for 2014 to 2025, when RGGI held back allowances to make up for those left over from earlier years. When prices are high it sells more from a reserve: add <code>sold_from_reserve</code>
+</li>
 <li>
 <strong>Saved files.</strong> Downloads are kept in <code>tools::R_user_dir("carbondata", "cache")</code> for between a day and a month, or until there is a newer file. EEX’s reports for past years are kept for good. <code>options(carbondata.cache_dir = "path")</code> saves elsewhere, and <code>refresh = TRUE</code> downloads again</li>
 <li>

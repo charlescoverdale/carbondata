@@ -69,7 +69,8 @@ allowances of one short ton of CO2, and <code>NA</code> where RGGI has "N/A" or 
 <li><p><code>adjusted_budget</code>, the budget less the adjustment for allowances left over from
 earlier years, which RGGI made for 2014 to 2025. In other years it is the budget</p></li>
 <li><p><code>sold_at_auction</code>, <code>sold_from_reserve</code> (extra allowances, on top of the budget, that
-are sold when prices are high: the cost containment reserve) and <code>sold_at_fixed_price</code></p></li>
+are sold when prices are high: the cost containment reserve) and <code>sold_at_fixed_price</code>.
+To count all the allowances for a year, add <code>sold_from_reserve</code> to <code>adjusted_budget</code></p></li>
 <li><p><code>from_set_aside</code>, handed out by the state for purposes of its own, <code>left_in_set_aside</code>
 and <code>retired_set_aside</code></p></li>
 <li><p><code>retired_unsold</code> and <code>retired_sold</code>, retired after an auction, and <code>unsold</code>, offered
