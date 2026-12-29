@@ -28,6 +28,6 @@ for a newer file themselves, and `refresh = TRUE` downloads one now.
 ``` r
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 co2_clear_cache()
-#> Deleted 1 saved file from /tmp/Rtmp3iA4B8/carbondata.
+#> Deleted 1 saved file from /tmp/RtmppAUelP/carbondata.
 options(op)
 ```
