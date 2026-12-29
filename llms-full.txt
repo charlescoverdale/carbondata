@@ -251,7 +251,7 @@ A data frame with one row for each state and year. All figures are in allowances
 - `state` and `year`
 - `budget`, the allowances that the state set for the year
 - `adjusted_budget`, the budget less the adjustment for allowances left over from earlier years, which RGGI made for 2014 to 2025. In other years it is the budget
-- `sold_at_auction`, `sold_from_reserve` (extra allowances, on top of the budget, that are sold when prices are high: the cost containment reserve) and `sold_at_fixed_price`
+- `sold_at_auction`, `sold_from_reserve` (extra allowances, on top of the budget, that are sold when prices are high: the cost containment reserve) and `sold_at_fixed_price`. To count all the allowances for a year, add `sold_from_reserve` to `adjusted_budget`
 - `from_set_aside`, handed out by the state for purposes of its own, `left_in_set_aside` and `retired_set_aside`
 - `retired_unsold` and `retired_sold`, retired after an auction, and `unsold`, offered but neither sold nor retired
 - `early_reduction`, early reduction allowances for 2009 to 2011, on top of the budget. Only the table for 2009 has them
@@ -293,7 +293,7 @@ A data frame with one row for each account and year:
 - `regulator`: `EA` (England and most airlines), `SEPA` (Scotland), `NRW` (Wales), `DAERA` (Northern Ireland) or `OPRED` (offshore)
 - `account_holder`, `account_type`, `account_status`, `operator_id` and `permit_id`
 - `installation_name`, `NA` for an airline
-- `first_year` and `last_year` of verified emissions. `last_year` is `NA` for an open account.
+- `first_year` and `last_year` of verified emissions. `last_year` is `NA` for most open accounts, but not for all of them: `account_status` says which are open
 - `nace` and `nace_description`, the industry
 - `year`
 - `verified_emissions_tco2e`, in tonnes of CO2 equivalent. `NA` where the report has no figure: none was reported by the deadline, or the account was not in the scheme

@@ -174,6 +174,10 @@ request <- function(url, what) {
     fail(paste(host, "says that there is no such file."), "carbondata_missing",
          "Try again tomorrow. If it still fails, please report it at https://github.com/charlescoverdale/carbondata/issues.")
   }
+  if (status == 429L) {
+    fail(paste(host, "limits how often it can be asked (HTTP error 429)."), "carbondata_down",
+         "Wait a minute and try again. Files that are already saved are not downloaded a second time.")
+  }
   if (status >= 400L) {
     fail(sprintf("%s answered with HTTP error %d.", host, status), "carbondata_down", "Try again later.")
   }

@@ -57,7 +57,7 @@ test_that("without a connection or a saved copy every function stops and says wh
 test_that("an error page, a cut file, a missing file or a page without links is not data", {
   half <- fixture("euets_2025.xlsx")[1:4000]
   cases <- list(
-    list(EU, 503, "carbondata_down"), list(EU, page("/nothing"), "carbondata_changed"), list(EU, NULL, "carbondata_changed"),
+    list(EU, 503, "carbondata_down"), list(EU, 429, "carbondata_down"), list(EU, page("/nothing"), "carbondata_changed"), list(EU, NULL, "carbondata_changed"),
     list(EU, raw(0), "carbondata_changed"),
     list(EU_FILE, 403, "carbondata_down"), list(EU_FILE, NULL, "carbondata_missing"),
     list(EU_FILE, "<html>We are busy</html>", "carbondata_changed"), list(EU_FILE, half, "carbondata_changed")

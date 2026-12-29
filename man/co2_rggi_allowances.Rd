@@ -21,7 +21,8 @@ allowances of one short ton of CO2, and \code{NA} where RGGI has "N/A" or no suc
 \item \code{adjusted_budget}, the budget less the adjustment for allowances left over from
 earlier years, which RGGI made for 2014 to 2025. In other years it is the budget
 \item \code{sold_at_auction}, \code{sold_from_reserve} (extra allowances, on top of the budget, that
-are sold when prices are high: the cost containment reserve) and \code{sold_at_fixed_price}
+are sold when prices are high: the cost containment reserve) and \code{sold_at_fixed_price}.
+To count all the allowances for a year, add \code{sold_from_reserve} to \code{adjusted_budget}
 \item \code{from_set_aside}, handed out by the state for purposes of its own, \code{left_in_set_aside}
 and \code{retired_set_aside}
 \item \code{retired_unsold} and \code{retired_sold}, retired after an auction, and \code{unsold}, offered

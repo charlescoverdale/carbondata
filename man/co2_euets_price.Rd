@@ -46,6 +46,13 @@ There are several auctions a week. EEX adds each one to its report for the year.
 General allowances and aviation allowances were sold in separate auctions at separate
 prices, so you get one or the other. EEX last sold aviation allowances in 2024.
 
+Until the end of 2020 the United Kingdom sold its allowances on another exchange, ICE
+Futures Europe. Those auctions are not here, so \code{volume_t} does not add up to all that
+was sold. The Commission's \href{https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:52021DC0962}{report for 2020}
+has the totals in table 3. For general allowances EEX's auctions are 11 per cent short of
+them in 2017 and 2018 and 14 per cent short in 2020. For aviation allowances they are 15
+per cent short in 2017 and 2018 and 22 per cent short in 2020. In 2019 nothing is missing.
+
 Sometimes an auction is cancelled, for example when the bids are too low. It has no
 price and nothing is sold, so it is left out, and a message gives its date.
 

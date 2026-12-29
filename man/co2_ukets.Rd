@@ -17,7 +17,8 @@ A data frame with one row for each account and year:
 \code{DAERA} (Northern Ireland) or \code{OPRED} (offshore)
 \item \code{account_holder}, \code{account_type}, \code{account_status}, \code{operator_id} and \code{permit_id}
 \item \code{installation_name}, \code{NA} for an airline
-\item \code{first_year} and \code{last_year} of verified emissions. \code{last_year} is \code{NA} for an open account.
+\item \code{first_year} and \code{last_year} of verified emissions. \code{last_year} is \code{NA} for
+most open accounts, but not for all of them: \code{account_status} says which are open
 \item \code{nace} and \code{nace_description}, the industry
 \item \code{year}
 \item \code{verified_emissions_tco2e}, in tonnes of CO2 equivalent. \code{NA} where the report has no

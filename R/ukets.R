@@ -27,7 +27,8 @@
 #'   `DAERA` (Northern Ireland) or `OPRED` (offshore)
 #' * `account_holder`, `account_type`, `account_status`, `operator_id` and `permit_id`
 #' * `installation_name`, `NA` for an airline
-#' * `first_year` and `last_year` of verified emissions. `last_year` is `NA` for an open account.
+#' * `first_year` and `last_year` of verified emissions. `last_year` is `NA` for
+#'   most open accounts, but not for all of them: `account_status` says which are open
 #' * `nace` and `nace_description`, the industry
 #' * `year`
 #' * `verified_emissions_tco2e`, in tonnes of CO2 equivalent. `NA` where the report has no
