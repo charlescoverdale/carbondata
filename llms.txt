@@ -1,40 +1,31 @@
 # carbondata
 
-Read the official record of four carbon markets into R: the European
+**This package is experimental.** It reads files whose addresses and
+layouts change, so a function can stop working until the package is
+updated.
+
+Read the official records of four carbon markets into R: the European
 Union, the United Kingdom, the Regional Greenhouse Gas Initiative (RGGI)
 in the north-east of the United States, and California.
 
-## Europe names its big emitters, but the newest year is never complete
+## About the data
 
-Each April the European Commission publishes what the power stations,
-factories and airlines in its carbon market emitted the year before, one
-by one. In 2024 that came to 1,095 million tonnes.
+A carbon market sets a limit on emissions and issues that many
+allowances. Some are sold at auction and some are given away. Each year,
+every power station, factory or airline in the market hands in one
+allowance for each tonne it emitted. The public records show who emitted
+how much, and what allowances sold for.
 
-A carbon market sets a limit on emissions and hands out that many
-allowances. Some are sold at auction and some are given away. After the
-year is over, each emitter hands in one allowance for each tonne. So the
-record shows who emits, who pays, and what a tonne costs. The UK, RGGI
-and California publish theirs too.
+`carbondata` finds the newest file on each publisher’s own page, reads
+it, and returns the same columns for every year. Some things to know
+about the data:
 
-All of it is free to download, and easy to misread:
-
-- **The newest year is incomplete.** The EU’s file is made before
-  everybody has reported. Add it up and emissions fell by 9.4 per cent
-  in 2025. Among those that reported in both years, they fell by 1.5 per
-  cent. The Commission’s [later
-  count](https://data.consilium.europa.eu/doc/document/ST-15651-2026-INIT/en/pdf),
-  with shipping, was a fall of 2 per cent
-- **Who is covered changes.** The UK left the EU’s market after 2020,
-  and shipping joined in 2024. States have joined and left RGGI
-- **A ton is not always a tonne.** RGGI counts in short tons, which are
-  9 per cent lighter than metric tonnes
-- **Files move.** Each year’s file has a new address, and its headings
-  differ from the year before
-
-`carbondata` finds the newest file on the publisher’s own page, reads
-it, and gives every year the same columns. It warns you when a year is
-incomplete. If a publisher changes a file so that it can’t be read
-safely, you get an error that says so.
+- The newest year is usually incomplete, because not everybody has
+  reported when the file is made. The package warns you
+- The countries, states and sectors covered change over time. The UK
+  left the EU’s market after 2020, for example
+- RGGI counts in short tons, which are 9 per cent lighter than metric
+  tonnes
 
 ## How is this different from what already exists?
 
@@ -90,19 +81,13 @@ eu <- co2_euets_emissions(year = 2013:2024)
 eu <- eu[eu$country != "GB" & eu$activity != "10", ]              # 10 is aircraft
 eu$group <- ifelse(eu$activity %in% c("1", "20"), "Fuel burning, mostly power stations", "Other industry")
 trend <- tapply(eu$verified_emissions_tco2e, list(eu$year, eu$group), sum, na.rm = TRUE) / 1e6
-
-colours <- c("#1f4e79", "#5b8c5a")
-par(mar = c(2.5, 4.2, 2.5, 0.5), las = 1, bty = "l")
-matplot(as.integer(rownames(trend)), trend, type = "l", lty = 1, lwd = 2.5, col = colours, yaxs = "i",
-        ylim = c(0, 1400), xaxt = "n", xlab = "", ylab = "Million tonnes of CO2 equivalent")
-axis(1, 2013:2024)
-title("Emissions in the EU ETS without Great Britain and airlines", adj = 0, font.main = 1)
-text(2013, trend["2013", ] + 75, colnames(trend), col = colours, adj = 0)
 ```
 
 ![Line chart of emissions in the EU carbon market from 2013 to 2024
 without Great Britain and airlines, in million tonnes, for fuel burning
 and other industry](reference/figures/README-trend-1.png)
+
+_(The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/carbondata/blob/main/README.Rmd).)
 
 Yes, and most of the fall is in power. Emissions from burning fuel fell
 by 49 per cent between 2013 and 2024, and those of other industry by 16
