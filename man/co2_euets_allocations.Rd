@@ -2,7 +2,7 @@
 % Please edit documentation in R/euets.R
 \name{co2_euets_allocations}
 \alias{co2_euets_allocations}
-\title{EU ETS free allowance allocations}
+\title{Free allowances in the EU ETS}
 \usage{
 co2_euets_allocations(
   country = NULL,
@@ -13,70 +13,69 @@ co2_euets_allocations(
 )
 }
 \arguments{
-\item{country}{Optional character vector of two-letter registry
-codes to filter (e.g. \code{c("DE", "FR", "PL")}). Greece is \code{GR} and the
-United Kingdom \code{GB} in the file; \code{EL} and \code{UK} are accepted too.}
+\item{country}{Two-letter country codes, such as \code{c("DE", "PL")}. The default is
+all. \code{UK} and \code{EL} are taken as \code{GB} and \code{GR}.}
 
-\item{year}{Optional integer vector of emissions years, from 2008.
-When \code{NULL}, returns all years in the latest published file.}
+\item{year}{Years, from 2008. The default is all.}
 
-\item{file_year}{Compliance year of the DG CLIMA file to use, which is
-the last year of data in it: the 2025 file was published in April
-2026 and covers 2008 to 2025. Default is the latest year available
-(see \code{\link[=co2_euets_files]{co2_euets_files()}}).}
+\item{file_year}{The file to read, by its last year of data. The default is the
+newest. Older files show what was known at the time.}
 
-\item{scheme}{Which part of the file to return. \code{"ets1"} (default) is
-power, industry, and aviation. \code{"maritime"} is the shipping
-companies that joined the EU ETS for 2024. They are kept apart
-because they break the series, and because DG CLIMA reports their
-emissions in full, before the share that must be covered by
-allowances is applied (40\% for 2024, 70\% for 2025 and all of it from
-2026). \code{"ets2"} is the separate system for buildings, road
-transport, and small industry, which DG CLIMA has published in the
-same file as one account per member state; none of the files
-published as of December 2026 holds any. \code{"all"} returns every row:
-use the \code{scheme} column to keep the parts apart before summing.
-Accounts with an activity code this package does not know get the
-scheme \code{"unknown"}, appear only under \code{"all"}, and raise a warning.}
+\item{scheme}{\code{"ets1"} for power, industry and aviation, \code{"maritime"} for shipping,
+\code{"ets2"} for the coming system for buildings and road transport, or \code{"all"}. No
+file that the Commission offers today has any accounts of \code{"ets2"}. The column
+\code{scheme} keeps the parts of \code{"all"} apart.}
 
-\item{refresh}{Logical. Re-download? Default \code{FALSE}. The cached copy
-is refreshed automatically when it is more than 30 days old.}
+\item{refresh}{\code{TRUE} to download the file again. By default a saved copy is used
+for 30 days, unless the Commission publishes a new file.}
 }
 \value{
-A data frame with \code{country}, \code{installation_id},
-\code{installation_name}, \code{activity}, \code{scheme}, \code{year},
-\code{allocation_eua} (the total), and its parts
-\code{allocation_existing_eua} (Article 10a(1), or an aircraft operator's
-free allocation), \code{allocation_new_entrants_eua}, and
-\code{allocation_art10c_eua}. Before 2013 the file gives one figure, so
-the last two are \code{NA}.
+A data frame with one row for each account and year:
+\itemize{
+\item \code{country}, \code{installation_id}, \code{installation_name}, \code{activity}, \code{scheme} and \code{year},
+as in \code{\link[=co2_euets_emissions]{co2_euets_emissions()}}
+\item \code{allocation_eua}, all free allowances. \code{NA} where none were given.
+\item \code{allocation_existing_eua}, those for existing installations (Article 10a(1)) and for
+airlines
+\item \code{allocation_new_entrants_eua}, those from the new entrants' reserve (Article 10a(7))
+\item \code{allocation_art10c_eua}, those for modernising power stations (Article 10c)
+}
+
+The last two are \code{NA} before 2013, when the file has one figure.
 }
 \description{
-Returns free allowance allocations per installation per year, from
-2008. Same source file as \code{\link[=co2_euets_emissions]{co2_euets_emissions()}}.
+How many allowances every installation and airline in the EU Emissions Trading System
+received free of charge, for each year since 2008. It comes from the same file as
+\code{\link[=co2_euets_emissions]{co2_euets_emissions()}}.
 }
 \details{
-\code{allocation_eua} is the total an installation received free of charge.
-From 2013 the file splits it into three parts, returned beside the
-total: allowances for existing installations under Article 10a(1) of
-the EU ETS Directive, allowances from the new entrants' reserve
-(Article 10a(7)), and transitional allowances for modernising
-electricity generation (Article 10c). These are the definitions in the
-file's own notes.
+One allowance covers one tonne of CO2 equivalent. Operators who emit more than they
+get have to buy the rest, at auction or from others. Those who emit less can sell.
 
-Three small items in the file are not included: allowances issued to
-aircraft operators by Iceland (56,034 in 2025), Swiss ETS allowances, and
-the 2025 file's column for support for sustainable aviation fuel, which
-records none.
+Since 2013 the file has free allowances in three parts, and \code{allocation_eua} is their
+sum. The names of the articles are from the file's own notes and refer to the
+\href{https://eur-lex.europa.eu/eli/dir/2003/87/oj}{EU ETS Directive}.
 
-Later files revise the last year a little: 2024 went from 525.2 to 513.2
-million allowances between the 2024 and the 2025 file.
+Three small things in the file are left out: allowances that Iceland gives to airlines
+(56,034 for 2025), allowances of the Swiss system, and support for sustainable
+aviation fuel, of which the 2025 file has none.
 }
+\section{Source and licence}{
+
+European Commission,
+\href{https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en}{Union Registry},
+"Verified emissions". Content owned by the EU on that website is under the
+\href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0}
+licence unless it says otherwise: use it freely, name the source and say what you
+changed. See the Commission's \href{https://commission.europa.eu/legal-notice_en}{legal notice}.
+}
+
 \examples{
 \donttest{
 op <- options(carbondata.cache_dir = file.path(tempdir(), "carbondata"))
 try({
-  alloc <- co2_euets_allocations(country = "DE")
+  free <- co2_euets_allocations("DE", year = 2013:2025)
+  tapply(free$allocation_eua, free$year, sum, na.rm = TRUE)
 })
 options(op)
 }
@@ -84,9 +83,6 @@ options(op)
 \seealso{
 Other EU ETS:
 \code{\link[=co2_euets_emissions]{co2_euets_emissions()}},
-\code{\link[=co2_euets_files]{co2_euets_files()}},
-\code{\link[=co2_euets_installations]{co2_euets_installations()}},
-\code{\link[=co2_euets_price]{co2_euets_price()}},
-\code{\link[=co2_euets_surrendered]{co2_euets_surrendered()}}
+\code{\link[=co2_euets_price]{co2_euets_price()}}
 }
 \concept{EU ETS}

@@ -9,45 +9,24 @@ navbar:
     right: [search, github]
 
 reference:
-  - title: "Compliance Markets"
-    desc: "Emissions, allowances, and prices of emissions trading systems"
+  - title: "European Union"
     contents:
-      - co2_euets_price
-      - co2_euets_allocations
       - co2_euets_emissions
-      - co2_euets_surrendered
-      - co2_euets_installations
-      - co2_euets_files
+      - co2_euets_allocations
+      - co2_euets_price
+
+  - title: "United Kingdom"
+    contents:
       - co2_ukets
-      - co2_ukets_allocations
-      - co2_california_prices
-      - co2_california_caps
+
+  - title: "United States"
+    contents:
       - co2_rggi_allowances
-      - co2_rggi_state_proceeds
-      - co2_icap_prices
-      - co2_icap_systems
+      - co2_california_prices
 
-  - title: "Offset Registries"
-    desc: "Projects and credits of Verra, Gold Standard, and others"
+  - title: "Saved files"
     contents:
-      - co2_vrod
-      - co2_offsets_db
-      - co2_cad_trust
-
-  - title: "Policy and Pricing"
-    desc: "Carbon prices by country"
-    contents:
-      - co2_world_bank
-      - co2_rff_pricing
-      - co2_ecp_prices
-
-  - title: "General"
-    desc: "Market index and cache"
-    contents:
-      - co2_markets
-      - co2_cache_info
       - co2_clear_cache
-
 
   - title: "Package"
     contents:

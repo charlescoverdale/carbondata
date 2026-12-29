@@ -1,0 +1,32 @@
+# Once a week: does every function that downloads still work?
+# CRAN never runs these tests. A failure here means a website is down or has
+# changed, and GitHub sends an email about it.
+name: live-data
+
+on:
+  schedule:
+    - cron: "16 5 * * 1"
+  workflow_dispatch:
+
+jobs:
+  live-data:
+    runs-on: ubuntu-latest
+    env:
+      LIVE_CHECKS: "true"
+      NOT_CRAN: "true"
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::testthat, any::pkgload
+          needs: check
+
+      - name: Call each source once
+        run: testthat::test_local(".", filter = "live", reporter = "summary", stop_on_failure = TRUE)
+        shell: Rscript {0}

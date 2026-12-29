@@ -1,63 +1,77 @@
 ---
-output: github_document
+output:
+  github_document:
+    html_preview: false
+    md_extensions: -implicit_figures
 ---
 
-<!-- README.md is generated from README.Rmd. Please edit that file. -->
+<!-- README.md is made from README.Rmd. Edit that file, then run rmarkdown::render("README.Rmd"). -->
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE, comment = "#>", message = FALSE,
-  fig.path = "man/figures/README-", fig.width = 8, fig.height = 4, dpi = 150,
-  out.width = "100%"
-)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-",
+                      dev.args = list(type = "cairo"))
+options(width = 100)
 library(carbondata)
+fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
+total <- function(x) sum(x, na.rm = TRUE) / 1e6
 
-# The figures in the text, computed from the files the package reads.
-eua <- co2_euets_price(year = 2025)
-eua <- eua[!is.na(eua$price_eur), ]
-all_ets <- suppressWarnings(co2_euets_emissions(scheme = "all"))
-mt <- tapply(all_ets$verified_emissions_tco2e, list(all_ets$scheme, all_ets$year),
-             sum, na.rm = TRUE) / 1e6
-credits <- co2_vrod()
-issued <- sum(credits$`Total Credits Issued`, na.rm = TRUE)
-by_year <- colSums(credits[grepl("^issued_[0-9]{4}$", names(credits))], na.rm = TRUE)
-first_issue <- sub("issued_", "", names(by_year)[by_year > 0][1])
-for_compliance <- sum(credits$`Total Credits Issued`[
-  !is.na(credits$`ARB / WA Project`) & credits$`ARB / WA Project` != "No"], na.rm = TRUE)
-fmt <- function(x, d = 1) formatC(x, format = "f", digits = d, big.mark = ",")
+# The first trap: the newest year
+eu <- suppressWarnings(co2_euets_emissions())
+newest <- max(eu$year)
+by_year <- tapply(eu$verified_emissions_tco2e, eu$year, total)
+fall <- 100 * (1 - by_year[[as.character(newest)]] / by_year[[as.character(newest - 1)]])
+now <- eu[eu$year == newest, ]
+before <- eu[eu$year == newest - 1, ]
+stopifnot(identical(paste(now$country, now$installation_id), paste(before$country, before$installation_id)))
+both <- !is.na(now$verified_emissions_tco2e) & !is.na(before$verified_emissions_tco2e)
+real_fall <- 100 * (1 - sum(now$verified_emissions_tco2e[both]) / sum(before$verified_emissions_tco2e[both]))
+stopifnot(newest == 2025, round(by_year[["2024"]]) == 1095, fall > 9, real_fall > 1, real_fall < 2)
 ```
 
 # carbondata
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/carbondata)](https://CRAN.R-project.org/package=carbondata) [![R-CMD-check](https://github.com/charlescoverdale/carbondata/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/carbondata/actions/workflows/R-CMD-check.yaml) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/carbondata)](https://cran.r-project.org/package=carbondata) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/carbondata)](https://CRAN.R-project.org/package=carbondata) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/carbondata)](https://CRAN.R-project.org/package=carbondata) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/carbondata)](https://cran.r-project.org/package=carbondata) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/carbondata)](https://CRAN.R-project.org/package=carbondata) [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-Access carbon market data in R: prices, verified emissions, and allowances from emissions trading systems, credits from the offset registries, and carbon prices by country.
+Read the official record of four carbon markets into R: the European Union, the United Kingdom, the Regional Greenhouse Gas Initiative (RGGI) in the north-east of the United States, and California.
 
+## Europe names its big emitters, but the newest year is never complete
 
-## Carbon pricing covers over a quarter of global emissions. The data is a mess.
+Each April the European Commission publishes what the power stations, factories and airlines in its carbon market emitted the year before, one by one. In `r newest - 1` that came to `r fmt(by_year[[as.character(newest - 1)]])` million tonnes.
 
-In 2026 a carbon tax or an emissions trading system covered just over 29% of global greenhouse gas emissions ([World Bank](https://www.worldbank.org/en/news/press-release/2026/05/19/direct-carbon-pricing-covers-nearly-one-third-of-global-emissions)). On the data this package returns, EU ETS auctions raised EUR `r fmt(sum(eua$price_eur * eua$volume_t) / 1e9)`bn across `r nrow(eua)` auctions in 2025 at a mean settlement price of EUR `r fmt(mean(eua$price_eur), 2)`, the EU ETS covered `r fmt(mt["ets1", "2024"], 0)` million tonnes of verified emissions from installations and aircraft in 2024, and the main offset registries have issued `r fmt(issued / 1e9, 2)` billion credits since `r first_issue`, `r fmt(100 * for_compliance / issued, 0)`% of them for the compliance programmes of California and Washington.
+A carbon market sets a limit on emissions and hands out that many allowances. Some are sold at auction and some are given away. After the year is over, each emitter hands in one allowance for each tonne. So the record shows who emits, who pays, and what a tonne costs. The UK, RGGI and California publish theirs too.
 
-The catch is that the data are scattered across dozens of agencies and registries, each with its own format, access pattern, and quirks:
+All of it is free to download, and easy to misread:
 
-- **EU ETS**: verified emissions and allocations are XLSX files behind year-specific addresses on the DG CLIMA website; auction prices are yearly reports from EEX
-- **UK Emissions Trading Registry**: compliance and allocation reports are XLSX files whose names change with each edition
-- **RGGI**: allowance distributions and proceeds are XLSX files, one per year or per state; clearing prices are a table on a web page
-- **California Air Resources Board**: auction prices and allowance budgets are CSV files
-- **ICAP Allowance Price Explorer**: prices across trading systems come from an undocumented JSON feed
-- **World Bank Carbon Pricing Dashboard**: an XLSX file whose name carries its edition
-- **World Carbon Pricing Database**: one CSV file per country, on GitHub until May 2026 and now on the publisher's website
-- **Berkeley VROD**: six offset registries in one XLSX file, renewed about every two months
-- **CarbonPlan OffsetsDB**: Parquet snapshots of seven offset registries in a public bucket, paused since June 2026
+- **The newest year is incomplete.** The EU's file is made before everybody has reported. Add it up and emissions fell by `r fmt(fall, 1)` per cent in `r newest`. Among those that reported in both years, they fell by `r fmt(real_fall, 1)` per cent. The Commission's [later count](https://data.consilium.europa.eu/doc/document/ST-15651-2026-INIT/en/pdf), with shipping, was a fall of 2 per cent
+- **Who is covered changes.** The UK left the EU's market after 2020, and shipping joined in 2024. States have joined and left RGGI
+- **A ton is not always a tonne.** RGGI counts in short tons, which are 9 per cent lighter than metric tonnes
+- **Files move.** Each year's file has a new address, and its headings differ from the year before
 
-`carbondata` reads them all through one set of functions, and finds the current file, caches it, and tidies the columns for you.
+`carbondata` finds the newest file on the publisher's own page, reads it, and gives every year the same columns. It warns you when a year is incomplete. If a publisher changes a file so that it can't be read safely, you get an error that says so.
 
+## How is this different from what already exists?
+
+You can download the files yourself. For the EU that looks like this:
+
+```{r, eval = FALSE}
+# Without carbondata
+# ... open the Commission's Union Registry page and copy the address of the newest file ...
+download.file(address, "emissions.xlsx", mode = "wb")
+raw <- readxl::read_excel("emissions.xlsx", sheet = "data", skip = 2)
+# ... turn 85 columns into rows by year, "n/a" and "Excluded" into missing values,
+# add up three kinds of free allowance, set shipping apart, find the airlines' names ...
+
+# With carbondata
+emissions <- co2_euets_emissions()
+```
+
+A search of R-universe, which includes everything on CRAN, found no other package that reads these records.
 
 ## Installation
 
-```{r, eval = FALSE}
+```r
 install.packages("carbondata")
 
 # Or install the development version from GitHub
@@ -65,234 +79,190 @@ install.packages("carbondata")
 devtools::install_github("charlescoverdale/carbondata")
 ```
 
+This page describes the development version. **The version on CRAN gives wrong results for several functions**: the [change log](https://charlescoverdale.github.io/carbondata/news/) lists them.
 
-## Data sources covered
+## Examples
 
-| Source | Coverage |
-|---|---|
-| **EU Emissions Trading System** (DG CLIMA and EEX) | Verified emissions and free allocations (2008 to 2025), surrendered units, list of operators (April 2024), auction prices (2017 to present) |
-| **UK Emissions Trading Scheme** | Verified emissions and surrender status (2021 to 2025), free allocations (installations 2021 to 2027, aviation 2021 to 2025). Auction prices: `co2_icap_prices("UK ETS")` |
-| **Regional Greenhouse Gas Initiative** | Allowance distribution by state (2009 to present) and auction proceeds by state (2008 to present). Prices: `co2_icap_prices("RGGI")` |
-| **California Cap-and-Invest** (formerly Cap-and-Trade) | Auction settlement and reserve prices (joint auctions, late 2014 to present), allowance budgets by vintage (2013 to 2030) |
-| **ICAP Allowance Price Explorer** | Prices for more than 20 trading systems. Non-commercial use only |
-| **World Bank Carbon Pricing Dashboard** | Carbon taxes and trading systems worldwide |
-| **World Carbon Pricing Database** (Dolphin and Xiahou 2022) | Carbon prices by country, state, or province, sector, and fuel, 1989 to 2022. Non-commercial use only |
-| **Emissions-weighted carbon price** (Dolphin and Merkle 2024) | Average carbon prices and coverage by jurisdiction, in 2021 US dollars. The publisher's sector files are malformed and its regional file is missing (December 2026). Non-commercial use only |
-| **Berkeley VROD** | Credits issued and retired by project: Verra, Gold Standard, ACR, CAR, ART TREES, Isometric |
-| **CarbonPlan OffsetsDB** | Projects and credit transactions, the same six registries and Cercarbono, to June 2026 |
+Five questions, from all of Europe down to one tonne.
 
-All of them can be read without paying, but not all may be used commercially. ICAP, the World Carbon Pricing Database, and the emissions-weighted prices are for non-commercial use, and ICAP asks for written permission before its data are reproduced. Check the publisher's terms: this package's licence covers its code only.
+### 1. Are Europe's emissions falling?
 
+Leave out Great Britain in every year, because it left, and the last year, because it is incomplete. Leave out airlines too. Since Brexit, flights from Britain no longer count, and the accounts of British airlines have moved to Spain, Italy and other countries:
 
-## Quick start
-
-```{r}
+```{r trend, fig.width = 8, fig.height = 4.4, dpi = 150, fig.cap = "", fig.alt = "Line chart of emissions in the EU carbon market from 2013 to 2024 without Great Britain and airlines, in million tonnes, for fuel burning and other industry"}
 library(carbondata)
 
-# The latest EU ETS auctions
-prices <- co2_euets_price(from = "2024-01-01")
-tail(prices[c("date", "auction_name", "price_eur", "volume_t")])
+eu <- co2_euets_emissions(year = 2013:2024)
+eu <- eu[eu$country != "GB" & eu$activity != "10", ]              # 10 is aircraft
+eu$group <- ifelse(eu$activity %in% c("1", "20"), "Fuel burning, mostly power stations", "Other industry")
+trend <- tapply(eu$verified_emissions_tco2e, list(eu$year, eu$group), sum, na.rm = TRUE) / 1e6
+
+colours <- c("#1f4e79", "#5b8c5a")
+par(mar = c(2.5, 4.2, 2.5, 0.5), las = 1, bty = "l")
+matplot(as.integer(rownames(trend)), trend, type = "l", lty = 1, lwd = 2.5, col = colours, yaxs = "i",
+        ylim = c(0, 1400), xaxt = "n", xlab = "", ylab = "Million tonnes of CO2 equivalent")
+axis(1, 2013:2024)
+title("Emissions in the EU ETS without Great Britain and airlines", adj = 0, font.main = 1)
+text(2013, trend["2013", ] + 75, colnames(trend), col = colours, adj = 0)
 ```
 
-```{r prices, echo = FALSE, fig.alt = "Line chart of the settlement price of EU ETS auctions since 2017, in euros per tonne"}
-p <- co2_euets_price(from = "2017-01-01")
-p <- p[p$contract == "T3PA" & !is.na(p$price_eur), ]
-op <- par(mar = c(2.5, 3, 2.5, 1), mgp = c(3, 0.6, 0))
-years <- 2017:(as.integer(format(max(p$date), "%Y")) + 1)
-prices_at <- pretty(c(0, p$price_eur))
-plot(p$date, p$price_eur, type = "n", axes = FALSE, xaxs = "i", yaxs = "i",
-     xlab = "", ylab = "", ylim = range(prices_at),
-     xlim = as.Date(paste0(range(years), "-01-01")))
-abline(h = prices_at[-1], col = "grey88")
-axis(1, as.Date(paste0(years, "-01-01")), years, col = "grey30", tcl = -0.3)
-axis(2, prices_at, las = 1, tick = FALSE)
-lines(p$date, p$price_eur, col = "#1d70b8", lwd = 1.5)
-title("EU ETS auction settlement price, EUR per tonne", adj = 0)
-par(op)
+```{r, include = FALSE}
+change <- 100 * (trend["2024", ] / trend["2013", ] - 1)
+fell <- trend["2013", ] - trend["2024", ]
+stopifnot(change[["Fuel burning, mostly power stations"]] < -45, change[["Other industry"]] < -10,
+          fell[["Fuel burning, mostly power stations"]] > 0.8 * sum(fell), max(trend) < 1200)
 ```
+
+Yes, and most of the fall is in power. Emissions from burning fuel fell by `r fmt(-change[["Fuel burning, mostly power stations"]])` per cent between 2013 and 2024, and those of other industry by `r fmt(-change[["Other industry"]])` per cent.
+
+### 2. Who emits the most?
 
 ```{r}
-# Verified emissions of German installations and aircraft operators, 2022
-emissions <- co2_euets_emissions(country = "DE", year = 2022)
-sum(emissions$verified_emissions_tco2e, na.rm = TRUE) / 1e6
+last <- co2_euets_emissions(year = 2024)
+last <- last[order(-last$verified_emissions_tco2e), ]
 
-# UK ETS emissions by year, in million tonnes
+data.frame(country = last$country, name = last$installation_name, activity = last$activity,
+           million_tonnes = round(last$verified_emissions_tco2e / 1e6, 1))[1:6, ]
+```
+
+```{r, include = FALSE}
+stopifnot(last$country[1] == "PL", last$activity[1] == "20", grepl("Ryanair", last$installation_name[3]))
+top <- 100 * sum(last$verified_emissions_tco2e[1:100]) / sum(last$verified_emissions_tco2e, na.rm = TRUE)
+```
+
+A power station in Poland. An airline is third: it counts as one emitter, with all its flights that the EU's market covers. (Activity 20 is burning fuel and 10 is aircraft.) The 100 largest made `r fmt(top)` per cent of all emissions.
+
+### 3. Who gets allowances free?
+
+```{r}
+kind <- c("10" = "Airlines", "20" = "Burning fuel", "21" = "Oil refining", "24" = "Iron and steel", "29" = "Cement")
+some <- last[last$activity %in% names(kind), ]
+
+free <- rowsum(some[c("verified_emissions_tco2e", "allocation_eua")], kind[some$activity], na.rm = TRUE) / 1e6
+free$free_pct <- 100 * free$allocation_eua / free$verified_emissions_tco2e
+round(free, 1)
+```
+
+```{r, include = FALSE}
+stopifnot(free["Burning fuel", "free_pct"] < 15, free["Iron and steel", "free_pct"] > 120)
+```
+
+Power stations have to buy most of theirs. Steelworks got more than they emitted. That can happen, [the Commission says](https://data.consilium.europa.eu/doc/document/ST-15651-2026-INIT/en/pdf), when output falls or when another plant burns their waste gases. `co2_euets_allocations()` splits the free allowances by the reason they were given for.
+
+### 4. What does a tonne cost?
+
+```{r, eval = FALSE}
+eu_price <- co2_euets_price(year = 2025)                 # every auction, in euros
+weighted.mean(eu_price$price_eur, eu_price$volume_t)     # the mean price of an allowance
+
+california <- co2_california_prices()                    # every quarter since 2014, in US dollars
+plot(california$settlement_price_usd, type = "l")
+lines(california$reserve_price_usd, lty = 2)             # the lowest price allowed
+```
+
+The results are not shown here, because the publishers do not allow it or ask people not to: see [Licence](#licence). Run the code and you get the prices from them.
+
+### 5. How do the other markets compare?
+
+RGGI counts in short tons, so convert before you compare:
+
+```{r}
 uk <- co2_ukets()
-round(tapply(uk$`Recorded emissions`, uk$year, sum, na.rm = TRUE) / 1e6, 1)
+uk_total <- tapply(uk$verified_emissions_tco2e, uk$year, sum, na.rm = TRUE) / 1e6
+round(uk_total, 1)
 
-# Every source at a glance
-co2_markets()[c("market", "name", "coverage_start")]
+rggi <- co2_rggi_allowances(2024)
+c(EU = sum(last$verified_emissions_tco2e, na.rm = TRUE) / 1e6, UK = uk_total[["2024"]],
+  RGGI = sum(rggi$adjusted_budget) * 0.90718474 / 1e6) |> round(1)
 ```
 
-
-## A trap: the latest EU ETS year is incomplete
-
-DG CLIMA extracts its file on about 1 April, before every operator has reported. The function says how much is missing:
-
-```{r, warning = TRUE}
-eu <- co2_euets_emissions()
+```{r, include = FALSE}
+stopifnot(abs(uk_total[["2021"]] - 107.87) < 0.1, sum(rggi$adjusted_budget) == 69401609)
 ```
 
-```{r}
-total <- tapply(eu$verified_emissions_tco2e, eu$year, sum, na.rm = TRUE) / 1e6
-round(total[c("2023", "2024", "2025")], 1)
-```
-
-So the apparent fall of `r fmt(100 * (1 - total["2025"] / total["2024"]))`% in 2025 is mostly missing reports. Compare the accounts that reported in both years instead:
-
-```{r}
-key <- c("country", "installation_id")
-both <- merge(eu[eu$year == 2024, c(key, "verified_emissions_tco2e")],
-              eu[eu$year == 2025, c(key, "verified_emissions_tco2e")],
-              by = key, suffixes = c("_2024", "_2025"))
-both <- both[complete.cases(both), ]
-change <- sum(both$verified_emissions_tco2e_2025) /
-  sum(both$verified_emissions_tco2e_2024) - 1
-round(100 * change, 1)
-```
-
-
-## Another trap: shipping
-
-Shipping companies joined the EU ETS in 2024, and DG CLIMA lists them in the same file as installations and aircraft operators. Their emissions (`r fmt(mt["maritime", "2024"])` Mt in 2024) are given in full, before the phase-in share: allowances were due on 40% of 2024 emissions and 70% of 2025 emissions, rising to 100% from 2026. Adding them in hides the trend: installations and aircraft fell `r fmt(100 * (1 - mt["ets1", "2024"] / mt["ets1", "2023"]))`% from 2023 to 2024.
-
-`carbondata` keeps them apart. The default is power, industry, and aviation:
-
-```{r, eval = FALSE}
-co2_euets_emissions(country = "DE", year = 2024)                       # power, industry, aviation
-co2_euets_emissions(country = "DE", year = 2024, scheme = "maritime")  # shipping companies
-co2_euets_emissions(country = "DE", year = 2024, scheme = "all")       # everything, see the scheme column
-```
-
-EU ETS2 (buildings, road transport, small industry) appeared in an earlier version of the 2024 file. The files DG CLIMA serves in December 2026 hold no ETS2 accounts, so `scheme = "ets2"` returns no rows and says so.
-
-
-## Comparing trading systems
-
-ICAP's feed puts more than 20 systems side by side. `price` is in each system's own currency, named in `currency`; `price_usd` and `price_eur` are ICAP's conversions at monthly average rates. ICAP updates the feed about once a quarter. Its terms do not allow the data to be reproduced here, so run this to see the chart:
-
-```{r, eval = FALSE}
-icap <- co2_icap_prices(c("EU ETS", "UK ETS", "California"))
-icap <- icap[icap$market_type == "secondary", ]
-system <- factor(sub(" \\(.*", "", icap$jurisdiction))  # the EU series is in two parts
-
-plot(icap$date, icap$price_usd, col = system, pch = 20, cex = 0.4,
-     xlab = "", ylab = "USD per tonne of CO2e")
-legend("topleft", legend = levels(system), col = seq_along(levels(system)), pch = 20)
-```
-
-Short names such as `"EU ETS"` and `"RGGI"` stand for the full names ICAP uses. `co2_icap_systems()` lists every system with its dates.
-
-**Units.** A RGGI allowance is for one short ton of CO2, but ICAP gives RGGI prices per metric tonne, 10.2% higher than the clearing price. Divide them by 1.1023 before multiplying by `co2_rggi_allowances()`.
-
-
-## Offset credits by project
-
-VROD counts credits and holds no prices.
-
-```{r}
-vrod <- co2_vrod()
-forestry <- vrod[vrod$`Voluntary Registry` == "VCS" &
-                   vrod$Scope == "Forestry & Land Use", ]
-nrow(forestry)
-sum(forestry$`Total Credits Issued`, na.rm = TRUE) / 1e6
-```
-
-Registry codes are `VCS` (Verra), `GOLD`, `ACR`, `CAR`, `ART`, and `ISO`. Column names come from the workbook, with line breaks taken out. The four blocks of year columns, which the sheet names only by year, are called `issued_vintage_2024`, `retired_2024`, `remaining_2024`, and `issued_2024`.
-
+The EU's market is by far the largest of the three. For the EU and the UK these are emissions in 2024. For RGGI it is the number of allowances for 2024, and RGGI covers only power stations.
 
 ## Functions
 
-### EU ETS (DG CLIMA and EEX)
+| Market | What it covers | From | Unit |
+|---|---|---|---|
+| [EU ETS](https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en) | Emissions and free allowances of every account | 2008 | Metric tonnes |
+| [EU ETS auctions](https://public.eex-group.com/eex/eua-auction-report/) | Price and volume of every auction | 2017 | Euros a tonne |
+| [UK ETS](https://reports.view-emissions-trading-registry.service.gov.uk/ets-reports.html) | Emissions and compliance of every account | 2021 | Metric tonnes |
+| [RGGI](https://www.rggi.org/allowance-tracking/allowance-distribution) | Allowances of each state | 2009 | Short tons |
+| [California](https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/program-data/cap-and-invest-program-data-dashboard) | Price at each quarterly auction | 2014 | US dollars a metric tonne |
 
-| Function | What it returns |
+### European Union
+
+| Function | Description |
 |---|---|
-| `co2_euets_emissions()` | Verified emissions by installation and year |
-| `co2_euets_allocations()` | Free allowance allocations |
-| `co2_euets_surrendered()` | Surrendered units and compliance status |
-| `co2_euets_price()` | Auction settlement prices and volumes |
-| `co2_euets_installations()` | List of operators, April 2024 or August 2012 |
-| `co2_euets_files()` | DG CLIMA files available |
+| `co2_euets_emissions()` | Emissions of each power station, factory, airline and shipping company, by year |
+| `co2_euets_allocations()` | Their free allowances, by the reason they were given for |
+| `co2_euets_price()` | Price and volume of each auction, for general or aviation allowances |
 
-### Other compliance markets
+### United Kingdom
 
-| Function | What it returns |
+| Function | Description |
 |---|---|
-| `co2_ukets()` | UK ETS verified emissions and surrender status |
-| `co2_ukets_allocations()` | UK ETS free allocations (installations or aviation) |
-| `co2_rggi_allowances()` | RGGI allowance distribution by state |
-| `co2_rggi_state_proceeds()` | RGGI auction proceeds by state, one row per auction |
-| `co2_california_prices()` | California auction settlement prices |
-| `co2_california_caps()` | California allowance budgets by vintage |
+| `co2_ukets()` | Emissions of each installation and airline by year, and whether enough allowances were handed in |
 
-### Prices across markets
+### United States
 
-| Function | What it returns |
+| Function | Description |
 |---|---|
-| `co2_icap_prices()` | ICAP Allowance Price Explorer |
-| `co2_icap_systems()` | ICAP systems with date ranges and observation counts |
-| `co2_world_bank()` | World Bank Carbon Pricing Dashboard |
-| `co2_rff_pricing()` | World Carbon Pricing Database, release `v2025.0.0` |
-| `co2_ecp_prices()` | Emissions-weighted carbon prices and coverage |
+| `co2_rggi_allowances()` | How many allowances each state had, and what became of them |
+| `co2_california_prices()` | Price and lowest allowed price at each auction that California holds with Québec |
 
-### Offset registries
+### Saved files
 
-| Function | What it returns |
+| Function | Description |
 |---|---|
-| `co2_vrod()` | Berkeley Voluntary Registry Offsets Database |
-| `co2_offsets_db()` | CarbonPlan OffsetsDB, as the path of a Parquet file |
-| `co2_cad_trust()` | Climate Action Data Trust (not supported, see below) |
+| `co2_clear_cache()` | Delete the files the package has saved |
 
-### Helpers
+### Good to know
 
-| Function | What it returns |
-|---|---|
-| `co2_markets()` | List of sources |
-| `co2_clear_cache()` | Delete the files this package has downloaded |
-| `co2_cache_info()` | Show cached files |
+- **Not all emissions are here.** The EU ETS covered about 37 per cent of the EU's greenhouse gases in 2025. Road transport, homes and farming are not in it
+- **Shipping is left out** of EU results unless you ask for `scheme = "maritime"` or `"all"`, because it only joined in 2024
+- **Northern Ireland's power stations** are in the EU ETS, as `XI`. The rest of the UK's emitters are in `co2_ukets()` from 2021, and in the EU ETS as `GB` until 2020. British airlines are in both, because flights to Britain count in the EU's market
+- **Years before 2013** can't be compared with later ones: more industries and gases joined in 2013
+- **Auctions that did not clear** have no price. They are left out, and a message gives their dates
+- **RGGI's `adjusted_budget`** is the one to use for 2014 to 2025, when RGGI held back allowances to make up for those left over from earlier years
+- **Saved files.** Downloads are kept in `tools::R_user_dir("carbondata", "cache")` for between a day and a month, or until there is a newer file. EEX's reports for past years are kept for good. `options(carbondata.cache_dir = "path")` saves elsewhere, and `refresh = TRUE` downloads again
+- **When a website is down,** you get the saved copy and a warning with its date
+- **Old figures change too.** Publishers correct past years, so the same call can give slightly different totals later. `co2_euets_emissions(file_year = 2020)` reads an older file
 
+## Academic references
 
-## Source availability
-
-Carbon market publishers move files without notice. As of December 2026:
-
-- **World Bank Carbon Pricing Dashboard**: the host refuses automated requests from some networks (HTTP 403), while others, GitHub's servers among them, get the file. Where it is blocked, download the data file from [the dashboard](https://carbonpricingdashboard.worldbank.org/about-us) in a browser and pass its location: `co2_world_bank(path = "~/Downloads/file.xlsx")`.
-- **World Carbon Pricing Database**: new releases left GitHub on 30 May 2026. `co2_rff_pricing()` reads the last one there. `co2_ecp_prices()` gives average prices by jurisdiction from the publisher's current release.
-- **CarbonPlan OffsetsDB**: updates are paused, and the last snapshot is dated 1 June 2026. `co2_offsets_db()` looks for anything newer, falls back to that snapshot when it finds none, and warns when what it returns is more than a fortnight old.
-- **Climate Action Data Trust**: no open API. `co2_cad_trust()` stops with directions to the ways in.
-- **New year**: the first EU ETS auction of a year is held between 7 and 29 January, and RGGI's table comes out later. Until then `co2_euets_price()` and `co2_rggi_allowances()` return the year before by default, with a message.
-
-A weekly GitHub Actions job tries every source and opens an issue when one breaks. Run it yourself with:
-
-```bash
-Rscript inst/canary/check-endpoints.R
-```
-
-
-## Caching
-
-Downloads are kept in `tools::R_user_dir("carbondata", "cache")`. Choose another folder with `options(carbondata.cache_dir = "/path/to/dir")`. `co2_clear_cache()` deletes only files this package downloaded and leaves anything else in the folder.
-
-Files that change under a stable name are fetched again: the ICAP feed and the current year's EEX report after a day, and the DG CLIMA, UK ETS, RGGI, California, and ECP files after 30 days. `co2_ukets()`, `co2_ukets_allocations()`, `co2_vrod()`, and `co2_offsets_db()` look for a newer edition on each call. Without a connection, the newest cached copy is used and a warning gives its date or age. Everything else is kept until you pass `refresh = TRUE`.
-
+- Bayer, P. and Aklin, M. (2020). The European Union Emissions Trading System reduced CO2 emissions despite low prices. *Proceedings of the National Academy of Sciences*, 117(16), 8804-8812. [doi:10.1073/pnas.1918128117](https://doi.org/10.1073/pnas.1918128117). Compares sectors in the EU's market with an estimate of what they would have emitted without it.
+- Borenstein, S., Bushnell, J., Wolak, F. A. and Zaragoza-Watkins, M. (2019). Expecting the unexpected: emissions uncertainty and environmental market design. *American Economic Review*, 109(11), 3953-3977. [doi:10.1257/aer.20161218](https://doi.org/10.1257/aer.20161218). Explains why the price in California's market was likely to sit at its lowest or highest allowed level.
+- Colmer, J., Martin, R., Muûls, M. and Wagner, U. J. (2025). Does pricing carbon mitigate climate change? Firm-level evidence from the European Union Emissions Trading System. *Review of Economic Studies*, 92(3), 1625-1660. [doi:10.1093/restud/rdae055](https://doi.org/10.1093/restud/rdae055). Finds that French manufacturing firms in the EU's market cut emissions by 14 to 16 per cent, with no sign that they produced less.
 
 ## Related packages
 
-| Package | Description |
-|---------|-------------|
-| [cer](https://github.com/charlescoverdale/cer) | Australian Clean Energy Regulator (ACCUs, Safeguard, NGER) |
-| [aemo](https://github.com/charlescoverdale/aemo) | Australian Energy Market Operator (NEM prices, dispatch) |
-| [climatekit](https://github.com/charlescoverdale/climatekit) | Climate indices (temperature, precipitation, drought) |
-| [readnoaa](https://github.com/charlescoverdale/readnoaa) | NOAA climate and weather data |
-| [inflateR](https://github.com/charlescoverdale/inflateR) | Convert prices to real terms |
-| [carbonr](https://cran.r-project.org/package=carbonr) | Carbon footprint calculator (activity to tCO2e) |
+| Package | What it adds |
+|---|---|
+| [cer](https://github.com/charlescoverdale/cer) | Emissions limits and carbon credits in Australia, from its Clean Energy Regulator |
+| [climatekit](https://github.com/charlescoverdale/climatekit) | Climate indices from daily weather data |
+| [eurostat](https://CRAN.R-project.org/package=eurostat) | Statistics from Eurostat |
+| [hockeystick](https://CRAN.R-project.org/package=hockeystick) | Data and charts on global heating |
+| [intensegRid](https://CRAN.R-project.org/package=intensegRid) | The carbon intensity of electricity in Great Britain |
 
+## Licence
 
-## Issues
+The package is under the MIT licence, which covers its code. It is not connected with any of the publishers. It downloads their files from their websites to your computer, and each has its own terms:
 
-Report bugs or request features at [GitHub Issues](https://github.com/charlescoverdale/carbondata/issues).
+| Data | Terms |
+|---|---|
+| EU emissions and free allowances | © European Union. [Creative Commons Attribution 4.0](https://commission.europa.eu/legal-notice_en): use them freely, name the source and say what you changed |
+| UK emissions | The registry's page names no licence. The [default](https://www.nationalarchives.gov.uk/information-management/re-using-public-sector-information/uk-government-licensing-framework/crown-copyright/) for most UK government information is the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/): use it freely and name the source |
+| EU auction prices, from the European Energy Exchange (EEX) | [Not open](https://www.eex.com/en/disclaimer): one copy for personal, non-commercial use. Anything more needs EEX's written approval |
+| RGGI | [Terms of use](https://www.rggi.org/sites/default/files/Uploads/RGGI-Inc-Documents/Website_Terms_Of_Use.pdf) offer the data for information and say nothing about reuse |
+| California, from the California Air Resources Board | [Conditions of use](https://ww2.arb.ca.gov/privacy-conditions-use) ask you to link to its website and not to copy information to another one |
 
+The tables and the chart on this page are based on data from the European Commission and the UK Emissions Trading Registry, changed by adding up and rearranging.
+
+Please report problems at [GitHub Issues](https://github.com/charlescoverdale/carbondata/issues).
 
 ## Keywords
 
-carbon markets, emissions trading, EU ETS, UK ETS, RGGI, California Cap-and-Invest, Verra, Gold Standard, ICAP, World Bank carbon pricing, voluntary carbon markets, climate finance, CO2, greenhouse gas, sustainability disclosure, TCFD, CSRD, SFDR, ISSB
+carbon markets, emissions trading, EU ETS, UK ETS, RGGI, California Cap-and-Invest, carbon price, carbon allowances, verified emissions, greenhouse gas emissions

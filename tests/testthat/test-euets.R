@@ -1,89 +1,114 @@
-test_that("co2_euets_emissions validates year", {
-  expect_error(co2_euets_emissions(year = 1900))
-  expect_error(co2_euets_emissions(year = "2020"))
+# The figures are those of the Commission's own file for the same accounts.
+
+test_that("emissions come as one row for each account and year", {
+  local_site()
+  e <- quiet(co2_euets_emissions())
+  expect_named(e, c("country", "installation_id", "installation_name", "activity", "scheme", "year",
+                    "verified_emissions_tco2e", "allocation_eua"))
+  expect_equal(range(e$year), c(2008L, 2025L))
+  expect_false(anyDuplicated(e[c("country", "installation_id", "year")]) > 0)
+  plant <- e[e$country == "PL" & e$installation_id == "1", ]
+  expect_equal(plant$verified_emissions_tco2e[plant$year %in% c(2020, 2024, 2025)], c(30088805, 27173418, 25103854))
+  expect_equal(plant$allocation_eua[plant$year == 2024], 17340)
+  # An airline's own name, not its number
+  expect_false(any(grepl("^[0-9]+$", e$installation_name)))
 })
 
-test_that("co2_euets_files returns valid data frame", {
-  f <- co2_euets_files()
-  expect_s3_class(f, "data.frame")
-  expect_true(nrow(f) >= 5)
-  expect_named(f, c("kind", "file_year", "uuid"))
-  expect_true(all(f$kind %in% c("verified_emissions", "compliance")))
+test_that("shipping is apart from power and industry", {
+  local_site()
+  expect_false("50" %in% quiet(co2_euets_emissions())$activity)
+  ships <- quiet(co2_euets_emissions(scheme = "maritime"))
+  expect_equal(ships$verified_emissions_tco2e[ships$year %in% 2023:2025], c(NA, 1835345, 1671050))
+  expect_setequal(quiet(co2_euets_emissions(scheme = "all"))$scheme, c("ets1", "maritime"))
 })
 
-test_that(".euets_resolve_file_year picks latest by default", {
-  expect_true(.euets_resolve_file_year(NULL) >= 2024L)
+test_that("Great Britain stops after 2020 and Northern Ireland goes on", {
+  local_site()
+  gb <- quiet(co2_euets_emissions("UK"))
+  expect_equal(gb$verified_emissions_tco2e[gb$year == 2020], 6069842)
+  expect_true(all(is.na(gb$verified_emissions_tco2e[gb$year > 2020])))
+  xi <- quiet(co2_euets_emissions("xi", year = 2025))
+  expect_equal(xi$verified_emissions_tco2e, 524083)
+  expect_warning(co2_euets_emissions("GB", year = 2023), "Every figure in the result is missing")
 })
 
-test_that(".euets_resolve_file_year rejects unknown year", {
-  expect_error(.euets_resolve_file_year(1900))
+test_that("a warning says how much of the last year is missing", {
+  local_site()
+  # Two of the five Polish plants have not reported for 2025.
+  e <- NULL
+  w <- expect_warning(e <- co2_euets_emissions("PL"), class = "carbondata_incomplete")
+  gone <- is.na(e$verified_emissions_tco2e[e$year == 2025])
+  was <- e$verified_emissions_tco2e[e$year == 2024]
+  expect_match(conditionMessage(w), sprintf("%d accounts", sum(gone & was > 0)))
+  expect_match(conditionMessage(w), sprintf("%.1f million tonnes, %.1f%%", sum(was[gone]) / 1e6, 100 * sum(was[gone]) / sum(was)))
+  expect_no_warning(co2_euets_emissions("PL", year = 2024))
 })
 
-test_that("co2_euets_emissions rejects an unknown scheme", {
-  expect_error(co2_euets_emissions(scheme = "ets3"))
+test_that("free allowances add up from their parts", {
+  local_site()
+  a <- quiet(co2_euets_allocations(c("GB", "PL")))
+  expect_named(a, c("country", "installation_id", "installation_name", "activity", "scheme", "year", "allocation_eua",
+                    "allocation_existing_eua", "allocation_new_entrants_eua", "allocation_art10c_eua"))
+  steel <- a[a$country == "GB" & a$year == 2020, ]
+  expect_equal(steel$allocation_existing_eua, 5416917)
+  expect_equal(steel$allocation_new_entrants_eua, 661235)
+  expect_equal(steel$allocation_eua, 5416917 + 661235)
+  # One figure before 2013, and nothing at all once the country has left
+  expect_true(all(is.na(a$allocation_new_entrants_eua[a$year < 2013])))
+  expect_true(all(is.na(a$allocation_eua[a$country == "GB" & a$year > 2020])))
 })
 
-test_that(".euets_filter_scheme separates ETS1 from ETS2", {
-  df <- data.frame(
-    scheme = c("ets1", "ets1", "ets2"),
-    value = c(1, 2, 100),
-    stringsAsFactors = FALSE
-  )
-  expect_equal(nrow(.euets_filter_scheme(df, "ets1")), 2L)
-  expect_equal(nrow(.euets_filter_scheme(df, "ets2")), 1L)
-  expect_equal(nrow(.euets_filter_scheme(df, "all")), 3L)
+test_that("an older file reads the same way, with its own headings", {
+  local_site()
+  e <- quiet(co2_euets_emissions(file_year = 2015, year = 2015))
+  expect_equal(e$verified_emissions_tco2e[e$installation_id == "1606"], 32069617)
+  expect_equal(e$allocation_eua[e$installation_id == "1649"], 18910 + 90966)
+  a <- quiet(co2_euets_allocations(file_year = 2015, year = 2015))
+  expect_equal(a$allocation_new_entrants_eua[a$installation_id == "1649"], 90966)
 })
 
-test_that("co2_euets_emissions live fetch", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not(nzchar(Sys.getenv("CARBONDATA_LIVE_TESTS")),
-              "Set CARBONDATA_LIVE_TESTS=1 to run live EU ETS tests.")
-  df <- quietly(co2_euets_emissions(country = "DE"))
-  expect_s3_class(df, "data.frame")
-  expect_true(nrow(df) > 0)
-  expect_true(all(c("scheme", "verified_emissions_tco2e", "allocation_eua") %in% names(df)))
-  # Default must exclude the ETS2 national accounts, which otherwise
-  # roughly double any country-year total from 2024 onwards.
-  expect_true(all(df$scheme == "ets1"))
-})
-
-test_that("co2_euets_emissions parses every published vintage", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not(nzchar(Sys.getenv("CARBONDATA_LIVE_TESTS")),
-              "Set CARBONDATA_LIVE_TESTS=1 to run live EU ETS tests.")
-  # Vintages differ in sheet name, preamble depth, and allocation column
-  # spelling. 2015 emissions should agree across files that report them.
-  for (fy in c(2025L, 2021L, 2016L)) {
-    df <- co2_euets_emissions(country = "DE", year = 2015L, file_year = fy)
-    mt <- sum(df$verified_emissions_tco2e, na.rm = TRUE) / 1e6
-    expect_gt(mt, 400, label = paste("file_year", fy))
-    expect_lt(mt, 500, label = paste("file_year", fy))
+test_that("wrong arguments stop with what is allowed", {
+  asked <- local_site()
+  for (f in list(co2_euets_emissions, co2_euets_allocations)) {
+    expect_error(f("Germany"), "country.*two-letter")
+    expect_error(f(NA), "country")
+    expect_error(f(character()), "country")
+    expect_error(f(year = 2007), "year.*2008")
+    expect_error(f(year = "2020"), "year.*2008")
+    expect_error(f(year = NA_real_), "year")
+    expect_error(f(year = 2020.5), "year")
+    expect_error(f(scheme = "ets3"), "scheme.*maritime")
+    expect_error(f(scheme = NA), "scheme")
+    expect_error(f(refresh = "yes"), "refresh")
   }
+  # None of them needed the internet
+  expect_length(asked(), 0L)
+  expect_error(co2_euets_emissions(file_year = 2010), "file_year.*2015 to 2025")
+  expect_error(co2_euets_emissions(file_year = c(2015, 2025)), "file_year.*one year")
+  expect_error(quiet(co2_euets_emissions("CH")), "CH")
+  expect_error(quiet(co2_euets_emissions(year = 2020, file_year = 2015)), "2008 to 2015.*2020")
 })
 
-test_that("co2_euets_surrendered parses older compliance vintages", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not(nzchar(Sys.getenv("CARBONDATA_LIVE_TESTS")),
-              "Set CARBONDATA_LIVE_TESTS=1 to run live EU ETS tests.")
-  # The 2015 file puts its header below a preamble, which used to yield
-  # NA identifiers and therefore zero rows after filtering.
-  df <- co2_euets_surrendered(country = "FR", file_year = 2015L)
-  expect_gt(nrow(df), 100L)
-  expect_true(all(df$country == "FR"))
-})
+test_that("a changed file stops, and a new kind of account stays out of the totals", {
+  local_site()
+  alter_table(function(d) {
+    d$MAIN_ACTIVITY_TYPE_CODE[1] <- "77"
+    d
+  })
+  expect_warning(expect_warning(e <- co2_euets_emissions("PL"), "77"), class = "carbondata_incomplete")
+  expect_false("1" %in% e$installation_id)
+  expect_true("unknown" %in% quiet(co2_euets_emissions("PL", scheme = "all"))$scheme)
 
-test_that("co2_euets_emissions keeps ETS1 country totals plausible", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not(nzchar(Sys.getenv("CARBONDATA_LIVE_TESTS")),
-              "Set CARBONDATA_LIVE_TESTS=1 to run live EU ETS tests.")
-  df <- co2_euets_emissions(country = "DE", year = 2024L)
-  total_mt <- sum(df$verified_emissions_tco2e, na.rm = TRUE) / 1e6
-  # German ETS1 emissions have run 250-400 Mt across recent years; the
-  # ETS2 leak pushed this above 550 Mt.
-  expect_gt(total_mt, 150)
-  expect_lt(total_mt, 450)
+  for (change in list(
+    function(d) stats::setNames(d, sub("VERIFIED", "REPORTED", names(d))),
+    function(d) d[names(d) != "REGISTRY_CODE"],
+    function(d) {
+      d$VERIFIED_EMISSIONS_2020[2] <- "about 5000"
+      d
+    }
+  )) {
+    forget()
+    alter_table(change)
+    expect_error(quiet(co2_euets_emissions()), class = "carbondata_changed")
+  }
 })

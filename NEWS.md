@@ -1,164 +1,102 @@
 # carbondata (development version)
 
-## Bug fixes
+## Cut to seven functions
 
-These came from an audit of every exported function against the
-publishers' own files.
+The package had 23 functions over 19 sources. It now does one thing: it reads what
+the administrators of four carbon markets (EU, UK, RGGI and California) publish
+themselves. Fewer functions can be checked more thoroughly.
 
-* Four examples stopped with an error when the publisher's website was down or
-  had changed. They now report the problem and carry on, as CRAN's policy on
-  internet resources asks.
+Most of what went passed on collections that other people make. Some also have
+licences that limit what you may do with them. The World Carbon Pricing Database
+(CC BY-NC-SA 4.0) and the emissions-weighted carbon price (ECP, CC BY-NC-ND 4.0) do
+not allow commercial use, and the ECP may not be shared in a changed version. ICAP
+allows non-commercial use only, with its written permission first.
 
-* `co2_euets_emissions()` warns when the last year of the file is in the
-  result, because DG CLIMA extracts the file before every operator has
-  reported. For 2025, 1,098 accounts with 89.8 Mt in 2024 have no figure, so
-  the default totals of 1,095.0 Mt for 2024 and 992.0 Mt for 2025 cannot be
-  compared. Accounts that reported in both years fell by 1.5%, not 9.4%.
+| Removed | Use instead |
+|---|---|
+| `co2_euets_surrendered()`, `co2_euets_installations()`, `co2_euets_files()` | The compliance files, the list of operators and all other files on the Commission's [Union Registry page](https://climate.ec.europa.eu/areas-action/carbon-markets/eu-emissions-trading-system-eu-ets/union-registry_en) |
+| `co2_ukets_allocations()` | The allocation tables for [installations](https://www.gov.uk/government/publications/uk-ets-allocation-table-for-operators-of-installations) and [airlines](https://www.gov.uk/government/publications/uk-ets-aviation-allocation-table) on GOV.UK |
+| `co2_rggi_state_proceeds()` | The files for each state on RGGI's [auction results page](https://www.rggi.org/auctions/auction-results) |
+| `co2_california_caps()` | The allowance budgets on CARB's [data dashboard](https://ww2.arb.ca.gov/our-work/programs/cap-and-trade-program/program-data/cap-and-invest-program-data-dashboard) |
+| `co2_icap_prices()`, `co2_icap_systems()` | ICAP's [Allowance Price Explorer](https://icapcarbonaction.com/en/ets-prices). For the EU and California: `co2_euets_price()` and `co2_california_prices()`. For RGGI: its [prices and volumes](https://www.rggi.org/auctions/auction-results/prices-volumes) |
+| `co2_rff_pricing()` | The [World Carbon Pricing Database](https://worldcarbonpricing.org/developers) |
+| `co2_ecp_prices()` | The [ECP repository](https://github.com/g-dolphin/ECP) |
+| `co2_world_bank()` | The World Bank's Carbon Pricing Dashboard, at carbonpricingdashboard.worldbank.org |
+| `co2_vrod()` | Berkeley's [Voluntary Registry Offsets Database](https://gspp.berkeley.edu/berkeley-carbon-trading-project/offsets-database) |
+| `co2_offsets_db()` | CarbonPlan's [OffsetsDB](https://carbonplan.org/research/offsets-db) |
+| `co2_cad_trust()` | The Climate Action Data Trust's [dashboard](https://climateactiondata.org/data-dashboard/). The function never returned data |
+| `co2_markets()` | The table of sources in the [README](https://github.com/charlescoverdale/carbondata#functions) |
+| `co2_cache_info()` | `list.files(tools::R_user_dir("carbondata", "cache"))` |
 
-* `co2_euets_price()` and `co2_rggi_allowances()` with their defaults
-  stopped with an error from 1 January until the first file of the year was
-  published. They now return the year before, with a message, and a longer
-  range of prices keeps the years there are.
+arrow, jsonlite, nanoparquet and writexl are no longer needed. rlang is, for error messages.
 
-* `co2_euets_price()` returns the oldest auction first. **Row order
-  changes**: each year ran newest first, with the years in order, so
-  `head()` and `tail()` of a range gave neither the first nor the last
-  auction, and a line chart zigzagged.
+## Results that change
 
-* `co2_euets_installations()` reads DG CLIMA's list of April 2024, not the
-  one of August 2012. **Results change**: 16,394 operators, aircraft
-  operators, Croatia, and Northern Ireland among them, with new columns
-  `company_number`, `lei`, and `permit_revoked`. The United Kingdom is only
-  in the old list: `snapshot = "2012"`.
+**Please run your code again if you used one of these.** The faults are in version
+0.2.2.
 
-* `co2_ukets_allocations()` includes the 2027 allocations published on 22
-  December 2026, which are in a file of their own. The two tables are
-  joined by installation, and rows are in order of installation number.
+* `co2_euets_emissions()` counted shipping as power, industry and aviation. The total
+  for 2024 was 1,185.4 million tonnes and is now 1,095.0 million. Shipping, which
+  joined in 2024, has its own value: `scheme = "maritime"`.
+* `co2_euets_emissions()` and `co2_euets_allocations()` left out free allowances from
+  the new entrants' reserve and for modernising power stations. The total for 2013 was
+  894.8 million and is now 1,046.0 million, with a column for each part. 2008 was
+  missing, and is now there (1,873.6 million).
+* The same two functions with an older `file_year` returned an empty cell as -1
+  tonne. It is now `NA`. In the 2023 file, some accounts in Cyprus and Malta share a
+  number, which multiplied their rows: Cyprus's emissions in 2022 were 51.9 million
+  tonnes and are now 4.4 million.
+* `co2_euets_price()` mixed two products and included auctions that did not clear. You
+  now get general allowances, or aviation allowances with `allowance = "aviation"`. Four
+  auctions since 2017 did not clear. They are left out, and a message gives their
+  dates. Rows run from the oldest to the newest.
+* `co2_ukets()` returned one row for each account, with a column of text for each year.
+  It now has a row for each account and year. Emissions are numbers, "EXCLUDED" is a
+  column of its own (`excluded`), and columns have short names such as
+  `verified_emissions_tco2e`.
+* `co2_rggi_allowances()` has the same columns for every year, with short names, and a
+  `year`, so several years can be asked for at once. The row "Total" is gone, because
+  it doubled any sum.
+* A year, country or date that a source does not have now stops with an error that
+  says what there is. Before, you got an empty table. A country and scheme with nothing
+  in common give an empty table and a warning.
 
-* `co2_rff_pricing()` finds the files for states and provinces, such as
-  `"California"`, which it said did not exist, and accepts spaces in names.
-  The files for Canada and the United States hold national schemes only and
-  so show no price: the function now says so.
+## Fixes
 
-* `co2_ukets()`, `co2_ukets_allocations()`, `co2_vrod()`, and
-  `co2_offsets_db()` can be used without a connection. They stopped, even
-  with the file in the cache; they now use the newest cached copy and warn.
+* `co2_euets_emissions()` warns when a result includes a year that is not complete, and
+  says how much is missing. The file for 2025 was made before 1,098 accounts had
+  reported. They emitted 89.8 million tonnes in 2024.
+* Files are found on the publisher's own page. The list of addresses that came with the
+  package, and was used when the page could not be read, is gone: it could give you an
+  old file without saying so. Now the saved copy is used, with a warning that gives its
+  date, or the function stops and says why.
+* A file is downloaded again when the publisher has a new one, or after 1 to 30 days,
+  depending on the source. Some were kept for ever.
+* A table whose headings or figures are not as expected stops with an error. RGGI's
+  states must add up to its own total.
+* Airlines have their name, not a number, in `installation_name`. `EL` and `UK` work for
+  Greece and the United Kingdom.
+* The functions work in January, before the first file of the year is there.
+* `co2_clear_cache()` deleted everything in the folder, including files of your own. It
+  now deletes only what carbondata saved, by any version.
+* The help says what each figure counts and leaves out, its unit, and the terms of its
+  source. RGGI's allowances are for short tons.
+* The examples carry on when a website is down.
 
-* `co2_world_bank(path = )` reads a file in the same way as a download.
-  Line breaks stayed in column names, and a column blank for its first
-  1,000 rows lost its values. When the host refuses the request, the
-  message points to the dashboard page, not to a file from 2025.
+## If you used a removed function
 
-* `co2_vrod()` leaves out two working columns of the publisher's.
+These faults are in version 0.2.2:
 
-* `co2_icap_prices()` takes a name as text, not as a pattern, so
-  `"(from 2019)"` works.
-
-* A server that asks for a wait of more than 20 seconds is reported at
-  once. R waited for as long as it was told to.
-
-* Clear messages for a missing or repeated argument, a year that is not a
-  whole number, and a `from` after `to`.
-
-* `co2_icap_prices()` returned US dollar prices labelled with each
-  system's own currency. **Results change** for every system not priced in
-  dollars: `price` is now in the currency named in `currency`. The EU
-  auction of 11 June 2024 was 75.65 "EUR" and is now 70.31, the price EEX
-  published. New columns `price_usd` and `price_eur` hold ICAP's
-  conversions, so earlier results are now in `price_usd`.
-
-* `co2_icap_prices()` gives `NA`, not 0, as the price of an auction that
-  did not clear. **Results change**: the mean of New Zealand's auctions
-  from 2023 was USD 6.32 across all 12, and is now NZD 64 across the two
-  that cleared (with `na.rm = TRUE`). Swiss auctions since November 2020
-  are labelled EUR, the currency they are held in.
-
-* `co2_euets_emissions()` no longer counts shipping as power, industry, and
-  aviation. **Results change** from 2024: the default total for 2024 was
-  1,185.4 Mt and is now 1,095.0 Mt. Shipping (90.4 Mt, before the phase-in
-  share) has its own value, `scheme = "maritime"`. An activity code the
-  package does not know gives a warning and stays out of the totals.
-
-* `co2_euets_allocations()` and `co2_euets_emissions()` return all free
-  allocation, in its three parts. **Results change** for 2013
-  onwards: the 2013 total was 894.8 million and is now 1,045.9 million.
-  Free allocation from the new entrants' reserve and under Article 10c was
-  left out. `co2_euets_allocations()` has a column for each part.
-
-* Free allocation for 2008 is returned (1,873.6 million). It was missing
-  because that column is spelled differently in the file.
-
-* `co2_euets_emissions()` and `co2_euets_allocations()` with an older
-  `file_year`: **results change**. Files up to 2024 mark an empty cell with
-  -1, which was returned as emissions of -1 tonne and is now `NA`. The 2023
-  file gives several Cypriot and Maltese installations the same identifier,
-  which multiplied their rows: Cyprus's 2022 emissions were 51.9 Mt and are
-  now 4.4 Mt.
-
-* `co2_euets_surrendered()`: `compliance_status` held a year and now holds
-  the status in words, with the year in a new column `compliance_year`. New
-  columns `activity` and `scheme` tell shipping apart. The 2018 and 2019
-  files can be read again, the 2012 totals are no longer all `NA`, and the
-  help says which years the totals cover.
-
-* Aircraft operators have their name as `installation_name` in
-  `co2_euets_emissions()` and `co2_euets_allocations()`, not a number.
-
-* EU ETS functions accept `EL` for Greece and `UK` for the United Kingdom,
-  and warn when a country, year, or scheme matches nothing.
-
-* `co2_euets_price()` with only `to` returned nothing. It now starts in
-  2017, the first year EEX publishes, and earlier dates stop with a clear
-  message.
-
-* `co2_ukets_allocations("aviation")` returned the HTML of a web page and
-  now returns the table. A web page is never cached as data.
-
-* `co2_ukets()` returns one row per account and year, as its help said,
-  with numeric emissions, for the years with any (2021 to 2025). **Results change**: it returned one row per
-  account with a text column for each year. "EXCLUDED" is now in
-  `Emissions note`.
-
-* `co2_rggi_state_proceeds()` returns numbers, one row per auction, with
-  the same columns for every state. **Results change**: the state's "All
-  Auctions" total is no longer a row, so summing New York's proceeds gives
-  USD 4,021m, not twice that. The first column is called `auction`. The
-  figures are per auction; the help called them cumulative.
-
-* `co2_vrod()` names its year columns for what they count, such as
-  `retired_2024`. They were `2024...83` and the like, with nothing to tell
-  four blocks apart.
-
-* `co2_ecp_prices()` stops with an explanation when the publisher's sector
-  file has all countries run together, as it has at the moment. The message
-  for the missing regional file no longer fails itself.
-
-* `co2_clear_cache()` deletes only the files this package downloaded. It
-  deleted everything in the cache folder, including your own files if the
-  folder was one you use. `co2_cache_info()` counts the same files.
-
-* Files that publishers replace under the same name (DG CLIMA, UK ETS,
-  RGGI, California) are downloaded again after 30 days. They were kept for
-  ever. If the download fails, the old copy is used and a warning gives its
-  age.
-
-* A failed refresh no longer deletes the cached copy, and offline errors
-  say that there was no connection rather than blaming the country, the
-  report, or the publisher.
-
-* `co2_rggi_allowances()` strips all footnote marks from names, such as
-  "Retired4,5".
-
-* Help and README: corrected what each source covers and the README's EU
-  ETS total for 2024 (1,095 million tonnes, not 1,190). The World Carbon
-  Pricing Database is credited to Dolphin and Xiahou (2022), and the
-  emissions-weighted prices to Dolphin and Merkle (2024). The help now gives
-  the units of those prices (2021 US dollars), says that RGGI allowances
-  are for short tons while ICAP's RGGI prices are per metric tonne, says
-  when the United Kingdom left the EU ETS figures, and names the sources
-  that do not allow commercial use. The README is built from code.
-
-* httr2 1.2.2 or later is needed.
+* `co2_icap_prices()` gave prices in US dollars with the name of another currency, such
+  as "EUR" for the EU. Auctions in New Zealand that did not clear had a price of 0.
+* `co2_rggi_state_proceeds()` had the state's total as a row, so a sum was twice too
+  high.
+* `co2_euets_installations()` read a list of 2012. The Commission has one of April 2024.
+* `co2_euets_surrendered()` had a year in the column `compliance_status`.
+* `co2_ukets_allocations("aviation")` returned the text of a web page.
+* `co2_rff_pricing()` said that the files for states and provinces did not exist.
+* `co2_vrod()` had year columns with names such as `2024...83`, which did not say what
+  they counted.
 
 # carbondata 0.2.2
 
